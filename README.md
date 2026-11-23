@@ -19,6 +19,8 @@ AI agents are a primary consumer of this feed. Public reads need no API key and 
 - **Atom:** `/feeds/atom.xml` and `/feeds/{entityId}/atom.xml`. Optional Pro private feed (token only if one was already issued): `/feeds/private/{token}.xml`.
 - **Local MCP plugin** (stdio in `plugins/releaselog-trends/`, not a hosted `/mcp` endpoint): `RELEASELOG_API_BASE=https://releaselog.site node scripts/releaselog-mcp.mjs`. Tools include `release_log_trending_now`, `release_log_latest_releases`, and `release_log_trends`.
 
+Tutorials: [搞懂AI · gaodong.ai](https://gaodong.ai/) — free step-by-step AI tutorials, including [breakdowns of the AI labs tracked here](https://gaodong.ai/ai-companies/1-start/00-hub) (OpenAI, Anthropic, Google DeepMind, xAI, DeepSeek) and [how to build your own agent](https://gaodong.ai/agent-dev/1-start/00-hub).
+
 Related catalog: [Agent-Native Index](https://theagentnative.com) (`Read https://theagentnative.com/skill.md`) and [haoruilee/awesome-agent-native-services](https://github.com/haoruilee/awesome-agent-native-services).
 
 Set **`NEXT_PUBLIC_SITE_URL`** to your canonical origin (e.g. `https://your-domain.com`) so feeds and emails use correct absolute links.
