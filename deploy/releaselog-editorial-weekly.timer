@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ReleaseLog weekly original analysis briefing Sundays 03:30 UTC
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00 UTC
+RandomizedDelaySec=60
+Persistent=true
+Unit=releaselog-editorial-weekly.service
+
+[Install]
+WantedBy=timers.target

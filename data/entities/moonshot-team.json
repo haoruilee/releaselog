@@ -1,0 +1,112 @@
+{
+  "id": "moonshot-team",
+  "name": "Moonshot AI / Kimi",
+  "type": "team",
+  "description": "High-signal Moonshot AI and Kimi model, agent swarm, and Kimi Code releases verified against official Kimi research blogs and Kimi Code docs.",
+  "headline": "Verified Moonshot AI / Kimi releases across {days} days.",
+  "subtitle": "April 2026 — December 2026. Official Kimi K-series foundation models, Agent Swarm, and Kimi Code releases.",
+  "footnote": "Cross-checked on December 3, 2026 against official Kimi Research Blog (kimi.com/blog) and Kimi Code documentation.",
+  "brandLine": "Kimi official sources",
+  "brandUrl": "https://www.kimi.com/blog/",
+  "members": [
+    {
+      "name": "Moonshot AI / Kimi",
+      "handle": "Team",
+      "avatar": "/avatars/moonshot.svg"
+    }
+  ],
+  "theme": {
+    "primary": "#0284c7",
+    "bgPage": "#080c14",
+    "bgPanel": "#0f172a",
+    "bgEmptyCell": "#1e293b",
+    "bgActiveCell": "#0369a1",
+    "textPrimary": "#f8fafc",
+    "textSecondary": "#7dd3fc",
+    "accentNumber": "#38bdf8"
+  },
+  "releases": [
+    {
+      "id": "moonshot-2026-04-kimi-k2-6",
+      "date": "2026-04-20",
+      "kind": "release",
+      "title": "Kimi K2.6: Advancing Open-Source Coding",
+      "shortTitle": "Kimi K2.6",
+      "description": "Moonshot AI released Kimi K2.6, advancing open-weight software engineering and multi-step coding capabilities.",
+      "whatChanged": "Released Kimi K2.6 open-source coding model.",
+      "sourceUrl": "https://www.kimi.com/en/blog/kimi-k2-6",
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "kimi",
+        "coding",
+        "open-weights"
+      ]
+    },
+    {
+      "id": "moonshot-2026-07-kimi-k3",
+      "date": "2026-07-31",
+      "kind": "release",
+      "title": "Kimi K3: Open Frontier Intelligence",
+      "shortTitle": "Kimi K3",
+      "description": "Moonshot AI launched Kimi K3, its next-generation open frontier reasoning and agentic foundation model.",
+      "whatChanged": "Launched Kimi K3 flagship open frontier model.",
+      "sourceUrl": "https://www.kimi.com/en/blog/kimi-k3",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "kimi-k3",
+        "frontier",
+        "open-weights"
+      ]
+    },
+    {
+      "id": "moonshot-2026-10-kimi-k3-1-pro",
+      "date": "2026-10-24",
+      "kind": "release",
+      "title": "Introducing Kimi K3.1 Pro",
+      "shortTitle": "Kimi K3.1 Pro",
+      "description": "Moonshot AI introduced Kimi K3.1 Pro, upgrading long-horizon coding, 3D modeling, financial research, and multi-agent execution.",
+      "whatChanged": "Launched Kimi K3.1 Pro flagship model.",
+      "sourceUrl": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "kimi-k3",
+        "frontier",
+        "agents"
+      ]
+    },
+    {
+      "id": "moonshot-2026-11-kimi-code-update",
+      "date": "2026-11-25",
+      "kind": "release",
+      "title": "Kimi Code: Global AGENTS.md Editing & Workflow Updates",
+      "shortTitle": "Kimi Code Nov 25",
+      "description": "Moonshot AI updated Kimi Code with direct global AGENTS.md editing and developer workflow refinements across CLI and Desktop.",
+      "whatChanged": "Added direct global AGENTS.md editing and workflow updates to Kimi Code.",
+      "sourceUrl": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html",
+      "importance": 2,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "kimi-code",
+        "coding-agent",
+        "cli"
+      ]
+    }
+  ]
+}

@@ -10,6 +10,14 @@
     "google-deepmind-team.json",
     "xai-team.json",
     "mistral-team.json",
-    "radixark-team.json"
+    "radixark-team.json",
+    "meta-ai-team.json",
+    "bytedance-seed-team.json",
+    "minimax-team.json",
+    "moonshot-team.json",
+    "zai-team.json",
+    "nvidia-ai-team.json",
+    "huggingface-team.json",
+    "cognition-team.json"
   ]
 }

@@ -1,3 +1,84 @@
+# Current news pipeline: rolling queue (2026-11-14)
+
+This section supersedes older eight-hour review and unbounded-backfill instructions.
+- News candidates expire after seven rolling days; historical backfill is separate.
+- Deterministic cleanup runs every fifteen minutes and before review, retaining
+  snapshots and rejection reasons. Final acceptance: 2,251 pending -> 0;
+  2,237 policy rejections, five new publications and nine review rejections.
+- AI review runs hourly, eight candidates per batch, using the existing AIPing GLM
+  route. Empty queues make no model call. Recent database publications are included
+  for duplicate detection; a publication freshness gate rejects old/missing dates.
+- Timers: `releaselog-queue-maintenance.timer`, `releaselog-ai-review.timer`.
+  Fast review timer remains disabled. Public app, workers and shared tunnels retain
+  their existing identities.
+- See `docs/news-queue-operations.md` for exact rules, limits, receipts and recovery.
+
+# Current public deployment: original project field notes (2026-11-10)
+
+This section supersedes previous public-container details below.
+- Public app: `releaselog-app-field-notes-20261110`, `127.0.0.1:3006`.
+  Immutable image `releaselog/app:field-notes-20261110-579c90a`; build source `579c90a`.
+- Seven reviewed articles are live at `/guides`: four original project field notes
+  and the prior three developer guides. Each field note links evidence and states
+  its scope. The homepage features the four new notes. No automatic editorial
+  publication timer was introduced.
+- Build/validation and AI-assisted drafting disclosures are documented in
+  `docs/editorial-field-notes-20261110.md`. The build gate deliberately pins
+  seven articles and four field notes; extend schema/QA together for later batches.
+- The dedicated public tunnel alone moved to 3006. Shared tunnels, DNS, control
+  app, DB, workers and advertising/CMP settings were not changed.
+- Old public app on 3005 is retained and healthy. Verify localhost health, then:
+  `python3 /root/ops-private/releaselog-field-notes-20261110/switch-public.py 3005`.
+  Traffic rollback does not restore the database.
+- Private acceptance/provenance receipts: `/root/ops-private/releaselog-field-notes-20261110/`.
+
+# Current public deployment: editorial guides (2026-11-10)
+
+This section supersedes previous public-container details below.
+- Container `releaselog-app-editorial-20261110`, 127.0.0.1:3005, immutable image
+  `releaselog/app:editorial-20261110-6d88621`; source/build acceptance is described
+  in `docs/editorial-batch-20261110.md`.
+- `/guides` and three source-reviewed English explainers are live, with navigation,
+  source dates, disclosed AI drafting/review and a browser-only token ledger.
+- Source data: `data/editorial-guides.json`; build gate: `scripts/validate-editorial.mjs`.
+  The first-batch checks pin three reviewed guides; extend the validator and QA cases
+  deliberately for later batches. Never bypass review by copying a raw model outbox.
+- Existing calendar, Reset Log, account routes, API, feeds and advertising connection
+  remain compatible. The old control app and four workers keep their identities.
+- Old public app on port 3004 is retained. Verify its localhost health, then roll back:
+  `python3 /root/ops-private/releaselog-editorial-20261110/switch-public.py 3004`.
+  No DB restore, DNS mutation or shared tunnel restart is required.
+- Private acceptance/provenance receipts and the explicitly recorded gate-sequencing
+  correction: `/root/ops-private/releaselog-editorial-20261110/`.
+
+# Current public deployment: privacy and AdSense connection (2026-11-10)
+
+This section supersedes previous public-container and advertising settings below.
+- Public container: `releaselog-app-privacy-20261110`, loopback port 3004,
+  immutable image `releaselog/app:privacy-20261110-994d731` built solely on
+  `li@www.xzhtai.cn:2077` from source revision `994d731` and 190 verified inputs.
+- Dedicated public tunnel points to port 3004. Shared tunnels, DNS, Postgres,
+  port-3000 control app and all four workers retain their prior identities.
+- `/privacy` is published. The owner-provided AdSense connection script and
+  account meta identify `ca-pub-7668037987581637`; `/ads.txt` lists its direct
+  seller record. Manual ad slots remain gated by disabled publisher slots and
+  missing consent integration. Google account approval and automatic ads are
+  separate publisher-account settings. Privacy text describes the connection.
+- Runtime environment/network were reproduced from the old public container.
+  Old/new immutable static assets are merged, with no path collisions.
+- Old public container `releaselog-app-sidebar-20261105` on port 3003 remains
+  running. Traffic rollback, after checking localhost port 3003 health:
+  `python3 /root/ops-private/releaselog-privacy-20261110/switch-public.py 3003`.
+  It performs a graceful dedicated-connector handoff; no DNS or DB restore.
+- Evidence: `/root/ops-private/releaselog-privacy-20261110/`. Builder synthetic
+  browser cases and public browser cases passed at 390/1536px in EN/ZH, including
+  footer navigation to privacy, correct publisher script/meta, no overflow or
+  JS errors, and ads.txt. Vendor requests were intercepted during browser tests.
+  Fifteen public HTTP entry checks passed, including feeds/API/sitemap and old
+  account flows. No paid generation or mail/account mutation was performed.
+- Review timer remains every eight hours. Host-side review fixes are independent
+  of this public image release and remain in `/root/releaselog`.
+
 # ReleaseLog Runbook
 
 ## Current production release (2026-11-03, light editorial redesign + left sidebar)

@@ -1,0 +1,29 @@
+[Unit]
+Description=ReleaseLog unattended pipeline watchdog and health probe
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/releaselog
+Environment=RELEASELOG_ROOT=/root/releaselog
+Environment=WATCHDOG_STATE_DIR=/root/releaselog/var/watchdog
+Environment=WATCHDOG_ENABLE_RECOVERY=0
+RuntimeDirectory=releaselog-watchdog
+UMask=0077
+ExecStart=/usr/bin/flock -n -E 0 /run/releaselog-watchdog/lock /usr/bin/node /root/releaselog/scripts/pipeline-watchdog.mjs
+TimeoutStartSec=90s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+SendSIGKILL=no
+NoNewPrivileges=true
+PrivateTmp=true
+BindReadOnlyPaths=-/tmp/tmux-0
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/releaselog/var/watchdog
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=256M

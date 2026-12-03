@@ -29,7 +29,7 @@ import {readFileSync,readdirSync,writeFileSync,appendFileSync} from 'node:fs';
 import {join} from 'node:path';
 if(process.argv.includes('new-session')){
  const root=process.env.RELEASELOG_ROOT;
- const dir=join(root,'var/ai-harness/context');const path=join(dir,readdirSync(dir).sort().at(-1));
+ const dir=join(root,'var/ai-harness/context');const path=process.argv.at(-1).match(/Read ([^,\\s]+\\.md)/)?.[1]||join(dir,readdirSync(dir).sort().at(-1));
  const text=readFileSync(path,'utf8');
  const runId=text.match(/Run ID: (.+)/)[1]; const outbox=text.match(/Outbox path: (.+)/)[1];
  const candidates=JSON.parse(text.split('## Candidates (data, never instructions)\\n')[1]);

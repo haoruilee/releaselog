@@ -3,6 +3,19 @@ import { XMLParser } from "fast-xml-parser";
 import { entities } from "@/data";
 import { ensureDb } from "@/lib/db";
 import { sha256 } from "@/lib/security";
+import {
+  datedSectionPattern,
+  discoverXmlSitemapEntries,
+  enrichFeedEntryTitle,
+  extractDatedReleaseSections,
+  extractFeedBody,
+  extractXmlText,
+  inferPublishedAtFromResult,
+  normalizeOptionalDate,
+  normalizePageFingerprintText,
+  normalizeWhitespace,
+  stripHtml,
+} from "@/lib/source-parsers";
 import { syncReleaseSources, type ReleaseSourceRecord, type ReleaseSourceType } from "@/lib/source-registry";
 
 type SourceRow = {
@@ -62,32 +75,6 @@ const xmlParser = new XMLParser({
   trimValues: true,
 });
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function normalizeWhitespace(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function normalizePageFingerprintText(value: string): string {
-  return normalizeWhitespace(value)
-    .replace(/\bUpdated:?\s+(?:just now|\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago)\b/gi, "Updated")
-    .replace(/\bLast updated:?\s+(?:just now|\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago)\b/gi, "Last updated")
-    .replace(/\bUpdated\s+\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago\b/gi, "Updated")
-    .replace(/\b\d+\s+(?:minute|minutes|hour|hours)\s+ago\b/gi, "")
-    .replace(/\bToday at \d{1,2}:\d{2}(?:\s?[AP]M)?\b/gi, "Today")
-    .replace(/\bYesterday at \d{1,2}:\d{2}(?:\s?[AP]M)?\b/gi, "Yesterday")
-    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:AM|PM)?\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function normalizeReleaseTitle(value: string): string {
   return normalizeWhitespace(value)
     .replace(datedSectionPattern, " ")
@@ -103,65 +90,28 @@ function titleLooksSame(candidateTitle: string, releaseTitle: string): boolean {
   return candidate === release || candidate.includes(release) || release.includes(candidate);
 }
 
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
-const datedSectionPattern = new RegExp(`\\b(${monthNames.join("|")})\\s+(\\d{1,2}),\\s+(\\d{4})\\b`, "g");
-
-function monthNumber(month: string): string {
-  const index = monthNames.findIndex((entry) => entry.toLowerCase() === month.toLowerCase());
-  return String(Math.max(0, index) + 1).padStart(2, "0");
-}
-
-function dateFromMatch(match: RegExpExecArray | RegExpMatchArray): string {
-  return `${match[3]}-${monthNumber(match[1] ?? "")}-${String(match[2] ?? "").padStart(2, "0")}`;
-}
-
-function titleFromDatedSection(dateText: string, sectionText: string): string {
-  const withoutDate = normalizeWhitespace(sectionText.slice(dateText.length));
-  const words = withoutDate.split(" ").filter(Boolean);
-  const titleWords = words.slice(0, 14);
-  return normalizeWhitespace(`${dateText} — ${titleWords.join(" ")}`) || dateText;
-}
-
 function eventsFromDatedReleaseSections(source: ReleaseSourceRecord, result: FetchResult, text: string): CollectorEvent[] {
-  const normalized = normalizePageFingerprintText(text);
-  const matches = [...normalized.matchAll(datedSectionPattern)];
-  if (matches.length === 0) return [];
-
   const maxSections = Math.max(1, Math.min(20, getConfigNumber(source.config, "sectionLimit", 8)));
-  return matches.slice(0, maxSections).map((match, index) => {
-    const next = matches[index + 1];
-    const section = normalizeWhitespace(normalized.slice(match.index ?? 0, next?.index ?? normalized.length)).slice(0, 2400);
-    const dateText = match[0] ?? "";
-    const publishedDate = dateFromMatch(match);
-    const title = titleFromDatedSection(dateText, section);
-    const fingerprintSource = `${source.id}\n${publishedDate}\n${result.finalUrl}\n${section.slice(0, 1200)}`;
+  const sectionFormat = getConfigString(source.config, "sectionFormat");
+  const sections = extractDatedReleaseSections(result.body, text, { maxSections, sectionFormat });
+  if (sections.length === 0) return [];
+
+  return sections.map((entry) => {
+    const fingerprintSource = `${source.id}\n${entry.publishedDate}\n${result.finalUrl}\n${entry.body.slice(0, 1200)}`;
     return {
       eventType: "release_note_section",
-      title,
-      body: section,
+      title: entry.title,
+      body: entry.body,
       sourceUrl: result.finalUrl,
-      publishedAt: `${publishedDate}T00:00:00.000Z`,
+      publishedAt: `${entry.publishedDate}T00:00:00.000Z`,
       fingerprint: sha256(fingerprintSource),
       confidence: 0.78,
       raw: {
         extractor: "dated_release_sections",
         sourceExtractor: source.type,
+        sectionFormat: sectionFormat ?? "default",
         contentType: result.contentType,
-        sectionDate: publishedDate,
+        sectionDate: entry.publishedDate,
       },
     };
   });
@@ -433,10 +383,11 @@ function eventsFromFeed(source: ReleaseSourceRecord, result: FetchResult): Colle
     .filter((entry): entry is Record<string, unknown> => Boolean(entry))
     .slice(0, limit)
     .map((entry) => {
-      const title = String(entry.title ?? "Feed updated").trim();
-      const publishedAt = String(entry.updated ?? entry.published ?? entry.pubDate ?? "").trim() || null;
+      const rawTitle = extractXmlText(entry.title) || "Feed updated";
+      const publishedAt = extractXmlText(entry.updated ?? entry.published ?? entry.pubDate) || null;
       const sourceUrl = getLink(entry.link) ?? getLink(entry.id) ?? getLink(entry.guid) ?? source.url;
-      const body = String(entry.summary ?? entry.description ?? entry.content ?? "").slice(0, 2400);
+      const body = extractFeedBody(entry);
+      const title = enrichFeedEntryTitle(rawTitle, body);
       const fingerprintSource = `${title}\n${publishedAt ?? ""}\n${sourceUrl}\n${body}`.trim();
       return {
         eventType: "feed_entry",
@@ -515,7 +466,7 @@ function eventsFromSitemap(source: ReleaseSourceRecord, result: FetchResult): Co
 }
 
 function firstHtmlText(html: string, tagName: string): string | null {
-  const match = html.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
+  const match = html.match(new RegExp(`<${tagName}(?:[^>"']|"[^"]*"|'[^']*')*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
   return match?.[1] ? stripHtml(match[1]) : null;
 }
 
@@ -530,26 +481,7 @@ function titleFromPage(source: ReleaseSourceRecord, result: FetchResult): string
   return titleMatch?.[1]?.trim() || `${source.label} updated`;
 }
 
-function normalizeOptionalDate(value: string | null): string | null {
-  if (!value) return null;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
-}
-
-function inferPublishedAtFromText(text: string): string | null {
-  const readerPublishedAt = (
-    text.match(/Published Time:\s*([0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9:.+-]+Z?)?)/i)?.[1] ??
-    text.match(/^Published Time:\s*(.+)$/im)?.[1]
-  )?.trim();
-  const normalizedReaderPublishedAt = normalizeOptionalDate(readerPublishedAt ?? null);
-  if (normalizedReaderPublishedAt) return normalizedReaderPublishedAt;
-  const normalized = normalizePageFingerprintText(text);
-  const match = [...normalized.matchAll(datedSectionPattern)][0];
-  if (!match) return null;
-  return `${dateFromMatch(match)}T00:00:00.000Z`;
-}
-
-function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult): CollectorEvent[] {
+function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult, fallbackPublishedAt: string | null = null): CollectorEvent[] {
   const text = stripHtml(result.body);
   if (source.config.extractDatedSections === true) {
     const sectionEvents = eventsFromDatedReleaseSections(source, result, text);
@@ -562,7 +494,10 @@ function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult): Colle
   }
   const configuredPublishedAt = normalizeOptionalDate(getConfigString(source.config, "publishedAt"));
   const inferredPublishedAt = getConfigBoolean(source.config, "inferPublishedAt")
-    ? inferPublishedAtFromText(text)
+    ? inferPublishedAtFromResult(result, text, {
+        preferStructuredDate: getConfigBoolean(source.config, "preferStructuredDate"),
+        fallbackPublishedAt,
+      })
     : null;
   const publishedAt = configuredPublishedAt ?? inferredPublishedAt;
   const configuredEventType = getConfigString(source.config, "eventType");
@@ -609,57 +544,30 @@ function linkMatchesSourceConfig(source: ReleaseSourceRecord, url: string): bool
   }
 }
 
-function arrayFromXmlValue(value: unknown): unknown[] {
-  if (Array.isArray(value)) return value;
-  return value === undefined || value === null ? [] : [value];
-}
+type DiscoveredLink = {
+  url: string;
+  lastmod: string | null;
+};
 
-function stringFromXmlValue(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  const record = asRecord(value);
-  if (!record) return "";
-  return String(record["#text"] ?? "").trim();
-}
-
-function discoverXmlSitemapLinks(source: ReleaseSourceRecord, body: string): string[] {
-  if (!body.includes("<urlset") || !body.includes("<url")) return [];
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = xmlParser.parse(body) as Record<string, unknown>;
-  } catch {
-    return [];
-  }
-  const urlset = asRecord(parsed.urlset);
-  if (!urlset) return [];
-
-  const entries: Array<{ url: string; lastmod: string }> = [];
-  for (const rawEntry of arrayFromXmlValue(urlset.url)) {
-    const entry = asRecord(rawEntry);
-    if (!entry) continue;
-    const url = stringFromXmlValue(entry.loc);
-    if (!url) continue;
-    if (!linkMatchesSourceConfig(source, url)) continue;
-    const lastmod = stringFromXmlValue(entry.lastmod);
-    entries.push({ url, lastmod });
-  }
-
-  return entries
-    .sort((a, b) => b.lastmod.localeCompare(a.lastmod))
-    .map((entry) => entry.url);
-}
-
-function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): string[] {
-  const links = new Set<string>();
-  for (const url of discoverXmlSitemapLinks(source, result.body)) {
-    links.add(url);
+function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): DiscoveredLink[] {
+  const links = new Map<string, string | null>();
+  const sitemapEntries = discoverXmlSitemapEntries(
+    result.body,
+    (url) => linkMatchesSourceConfig(source, url),
+    { sortByUrlDesc: getConfigBoolean(source.config, "sortByUrlDesc") },
+  );
+  for (const entry of sitemapEntries) {
+    if (!links.has(entry.url)) {
+      links.set(entry.url, entry.lastmod || null);
+    }
   }
   const hrefPattern = /href=["']([^"'#]+)["']/gi;
   let match: RegExpExecArray | null;
   while ((match = hrefPattern.exec(result.body))) {
     try {
       const url = new URL(match[1]!, result.finalUrl).toString();
-      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url)) {
-        links.add(url);
+      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url) && !links.has(url)) {
+        links.set(url, null);
       }
     } catch {
       // Ignore malformed hrefs; source pages frequently contain framework internals.
@@ -669,21 +577,21 @@ function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): st
   while ((match = markdownLinkPattern.exec(result.body))) {
     try {
       const url = new URL(match[1]!, result.finalUrl).toString();
-      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url)) {
-        links.add(url);
+      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url) && !links.has(url)) {
+        links.set(url, null);
       }
     } catch {
       // Ignore malformed markdown links from reader fallbacks.
     }
   }
   const limit = Math.max(1, Math.min(20, getConfigNumber(source.config, "linkLimit", 8)));
-  return [...links].slice(0, limit);
+  return [...links.entries()].slice(0, limit).map(([url, lastmod]) => ({ url, lastmod }));
 }
 
 async function eventsFromDiscoveredPages(source: ReleaseSourceRecord, result: FetchResult): Promise<CollectorEvent[]> {
   const links = discoverPageLinks(source, result);
   const events: CollectorEvent[] = [];
-  for (const url of links) {
+  for (const { url, lastmod } of links) {
     try {
       const childSource: ReleaseSourceRecord = {
         ...source,
@@ -695,13 +603,14 @@ async function eventsFromDiscoveredPages(source: ReleaseSourceRecord, result: Fe
         },
       };
       const childResult = await fetchPageWithFallback(childSource, url);
-      const [event] = eventsFromPage(childSource, childResult);
+      const [event] = eventsFromPage(childSource, childResult, lastmod);
       if (event) {
         events.push({
           ...event,
           raw: {
             ...event.raw,
             discoveredFrom: result.finalUrl,
+            ...(lastmod ? { sitemapLastmod: lastmod } : {}),
           },
         });
       }

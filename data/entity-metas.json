@@ -256,5 +256,229 @@
       "textSecondary": "#67e8f9",
       "accentNumber": "#22d3ee"
     }
+  },
+  {
+    "id": "meta-ai-team",
+    "name": "Meta AI Team",
+    "type": "team",
+    "description": "High-signal Meta AI model, research, and developer platform launches verified against official Meta AI Research and Meta AI Developers channels.",
+    "headline": "Verified Meta AI releases across {days} days.",
+    "subtitle": "August 2026 — December 2026. Official Meta AI Research and Meta AI Developers model and platform launches.",
+    "footnote": "Cross-checked on December 3, 2026 against official Meta AI Research (research.meta.ai) and Meta AI Developers (dev.meta.ai) announcements.",
+    "brandLine": "Meta AI official sources",
+    "brandUrl": "https://research.meta.ai/",
+    "members": [
+      {
+        "name": "Meta AI",
+        "handle": "Team",
+        "avatar": "/avatars/meta-ai.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#0064e0",
+      "bgPage": "#080d18",
+      "bgPanel": "#0e1729",
+      "bgEmptyCell": "#15233d",
+      "bgActiveCell": "#0055bf",
+      "textPrimary": "#eff6ff",
+      "textSecondary": "#93c5fd",
+      "accentNumber": "#60a5fa"
+    }
+  },
+  {
+    "id": "bytedance-seed-team",
+    "name": "ByteDance Seed",
+    "type": "team",
+    "description": "High-signal ByteDance Seed foundation model, multimodal, video, image, and audio releases verified against official ByteDance Seed publications.",
+    "headline": "Verified ByteDance Seed releases across {days} days.",
+    "subtitle": "June 2026 — December 2026. Official ByteDance Seed foundation models (Seed 2.1, Seedance, Seedream, SeedRealtime).",
+    "footnote": "Cross-checked on December 3, 2026 against official ByteDance Seed announcements at seed.bytedance.com.",
+    "brandLine": "ByteDance Seed official sources",
+    "brandUrl": "https://seed.bytedance.com/en/blog",
+    "members": [
+      {
+        "name": "ByteDance Seed",
+        "handle": "Team",
+        "avatar": "/avatars/bytedance-seed.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#2563eb",
+      "bgPage": "#070c17",
+      "bgPanel": "#0d1628",
+      "bgEmptyCell": "#152340",
+      "bgActiveCell": "#1d4ed8",
+      "textPrimary": "#eff6ff",
+      "textSecondary": "#7dd3fc",
+      "accentNumber": "#38bdf8"
+    }
+  },
+  {
+    "id": "minimax-team",
+    "name": "MiniMax Team",
+    "type": "team",
+    "description": "High-signal MiniMax language, multimodal, video, image, and music model releases verified against official MiniMax news and developer release notes.",
+    "headline": "Verified MiniMax releases across {days} days.",
+    "subtitle": "June 2026 — December 2026. Official MiniMax M-series language models, H3 video/image models, and Music releases.",
+    "footnote": "Cross-checked on December 3, 2026 against official MiniMax news (minimax.io/news) and MiniMax Platform release notes.",
+    "brandLine": "MiniMax official sources",
+    "brandUrl": "https://www.minimax.io/news",
+    "members": [
+      {
+        "name": "MiniMax",
+        "handle": "Team",
+        "avatar": "/avatars/minimax.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#e11d48",
+      "bgPage": "#13090c",
+      "bgPanel": "#1e0f14",
+      "bgEmptyCell": "#2f1720",
+      "bgActiveCell": "#be123c",
+      "textPrimary": "#fff1f2",
+      "textSecondary": "#fda4af",
+      "accentNumber": "#fb7185"
+    }
+  },
+  {
+    "id": "moonshot-team",
+    "name": "Moonshot AI / Kimi",
+    "type": "team",
+    "description": "High-signal Moonshot AI and Kimi model, agent swarm, and Kimi Code releases verified against official Kimi research blogs and Kimi Code docs.",
+    "headline": "Verified Moonshot AI / Kimi releases across {days} days.",
+    "subtitle": "April 2026 — December 2026. Official Kimi K-series foundation models, Agent Swarm, and Kimi Code releases.",
+    "footnote": "Cross-checked on December 3, 2026 against official Kimi Research Blog (kimi.com/blog) and Kimi Code documentation.",
+    "brandLine": "Kimi official sources",
+    "brandUrl": "https://www.kimi.com/blog/",
+    "members": [
+      {
+        "name": "Moonshot AI / Kimi",
+        "handle": "Team",
+        "avatar": "/avatars/moonshot.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#0284c7",
+      "bgPage": "#080c14",
+      "bgPanel": "#0f172a",
+      "bgEmptyCell": "#1e293b",
+      "bgActiveCell": "#0369a1",
+      "textPrimary": "#f8fafc",
+      "textSecondary": "#7dd3fc",
+      "accentNumber": "#38bdf8"
+    }
+  },
+  {
+    "id": "zai-team",
+    "name": "Z.ai / Zhipu GLM",
+    "type": "team",
+    "description": "High-signal Z.ai (Zhipu AI) GLM foundation model and developer platform launches verified against official Z.ai developer documentation and release notes.",
+    "headline": "Verified Z.ai / GLM releases across {days} days.",
+    "subtitle": "June 2026 — December 2026. Official GLM-5 series language, multimodal, and coding model releases from Z.ai.",
+    "footnote": "Cross-checked on December 3, 2026 against official Z.ai Developer Documentation (docs.z.ai) and GLM model announcements.",
+    "brandLine": "Z.ai official sources",
+    "brandUrl": "https://docs.z.ai/release-notes/new-released",
+    "members": [
+      {
+        "name": "Z.ai / Zhipu",
+        "handle": "GLM Team",
+        "avatar": "/avatars/zai.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#0d9488",
+      "bgPage": "#071211",
+      "bgPanel": "#0d1f1d",
+      "bgEmptyCell": "#13302d",
+      "bgActiveCell": "#0f766e",
+      "textPrimary": "#f0fdfa",
+      "textSecondary": "#5eead4",
+      "accentNumber": "#2dd4bf"
+    }
+  },
+  {
+    "id": "nvidia-ai-team",
+    "name": "NVIDIA AI",
+    "type": "team",
+    "description": "High-signal NVIDIA AI inference engine (TensorRT-LLM), Nemotron open models, and developer platform releases verified against official NVIDIA channels.",
+    "headline": "Verified NVIDIA AI releases across {days} days.",
+    "subtitle": "November 2026 — December 2026. Official TensorRT-LLM releases, Nemotron open models, and NVIDIA Developer AI launches.",
+    "footnote": "Cross-checked on December 3, 2026 against official NVIDIA TensorRT-LLM GitHub Releases and the NVIDIA Technical Blog.",
+    "brandLine": "NVIDIA AI official sources",
+    "brandUrl": "https://developer.nvidia.com/blog/",
+    "members": [
+      {
+        "name": "NVIDIA AI",
+        "handle": "Team",
+        "avatar": "/avatars/nvidia-ai.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#76b900",
+      "bgPage": "#090f07",
+      "bgPanel": "#111b0d",
+      "bgEmptyCell": "#1b2b14",
+      "bgActiveCell": "#5a8f00",
+      "textPrimary": "#f7fee7",
+      "textSecondary": "#bef264",
+      "accentNumber": "#a3e635"
+    }
+  },
+  {
+    "id": "huggingface-team",
+    "name": "Hugging Face",
+    "type": "team",
+    "description": "High-signal Hugging Face open-weight ecosystem releases across Transformers, Hugging Face Hub, and official Hugging Face research and engineering blogs.",
+    "headline": "Verified Hugging Face releases across {days} days.",
+    "subtitle": "October 2026 — December 2026. Official Transformers, huggingface_hub, and Hugging Face engineering launches.",
+    "footnote": "Cross-checked on December 3, 2026 against official Hugging Face GitHub Releases (transformers, huggingface_hub) and the official Hugging Face Blog.",
+    "brandLine": "Hugging Face official sources",
+    "brandUrl": "https://huggingface.co/blog",
+    "members": [
+      {
+        "name": "Hugging Face",
+        "handle": "Team",
+        "avatar": "/avatars/huggingface.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#d97706",
+      "bgPage": "#120d06",
+      "bgPanel": "#1d150a",
+      "bgEmptyCell": "#2e2110",
+      "bgActiveCell": "#b45309",
+      "textPrimary": "#fffbeb",
+      "textSecondary": "#fcd34d",
+      "accentNumber": "#fbbf24"
+    }
+  },
+  {
+    "id": "cognition-team",
+    "name": "Cognition (Devin)",
+    "type": "team",
+    "description": "High-signal Cognition launches across SWE coding models, Devin cloud engineering agent, and Devin Desktop (formerly Windsurf), verified against official Cognition and Devin documentation.",
+    "headline": "Verified Cognition / Devin releases across {days} days.",
+    "subtitle": "September 2026 — December 2026. Official SWE-2 models, Devin cloud updates, and Devin Desktop (Windsurf) changelogs.",
+    "footnote": "Cross-checked on December 3, 2026 against official Cognition Blog (cognition.com/blog) and Devin documentation release notes (docs.devin.ai).",
+    "brandLine": "Cognition official sources",
+    "brandUrl": "https://cognition.com/blog",
+    "members": [
+      {
+        "name": "Cognition",
+        "handle": "Devin Team",
+        "avatar": "/avatars/cognition.svg"
+      }
+    ],
+    "theme": {
+      "primary": "#0369a1",
+      "bgPage": "#071018",
+      "bgPanel": "#0d1b28",
+      "bgEmptyCell": "#152a3d",
+      "bgActiveCell": "#0284c7",
+      "textPrimary": "#f0f9ff",
+      "textSecondary": "#7dd3fc",
+      "accentNumber": "#38bdf8"
+    }
   }
 ]
