@@ -124,6 +124,7 @@ export default async function GuidesPage({ searchParams }: PageProps) {
           >
             {zh ? "分析 Atom 订阅源 ↗" : "Editorial Atom feed ↗"}
           </a>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/api/v1/editorial"
             className="text-secondary hover:text-primary hover:underline"
