@@ -32,7 +32,7 @@ yarn-error.log*
 
 # local database backups
 /backups/
-/var/ai-harness/
+/var/
 
 # vercel
 .vercel

@@ -1,3 +1,18 @@
+# Current news pipeline: rolling queue (2026-11-14)
+
+This section supersedes older eight-hour review and unbounded-backfill instructions.
+- News candidates expire after seven rolling days; historical backfill is separate.
+- Deterministic cleanup runs every fifteen minutes and before review, retaining
+  snapshots and rejection reasons. Final acceptance: 2,251 pending -> 0;
+  2,237 policy rejections, five new publications and nine review rejections.
+- AI review runs hourly, eight candidates per batch, using the existing AIPing GLM
+  route. Empty queues make no model call. Recent database publications are included
+  for duplicate detection; a publication freshness gate rejects old/missing dates.
+- Timers: `releaselog-queue-maintenance.timer`, `releaselog-ai-review.timer`.
+  Fast review timer remains disabled. Public app, workers and shared tunnels retain
+  their existing identities.
+- See `docs/news-queue-operations.md` for exact rules, limits, receipts and recovery.
+
 # Current public deployment: original project field notes (2026-11-10)
 
 This section supersedes previous public-container details below.
@@ -86,9 +101,14 @@ tags, and keep traffic rollback independent of database restoration.
   available for immediate traffic rollback. Old control app `releaselog-app-1`
   on port 3000 and its four HTTP-only workers retain the compatible background
   plane. Do not start duplicate schedulers, senders or collectors.
-- AI review: only `releaselog-ai-review.timer`, once per hour, explicit
+- AI review: only `releaselog-ai-review.timer`, every eight hours (00:00, 08:00, 16:00 UTC), explicit
   `AI_HARNESS_INTENT=release_publish`. The fast timer is disabled. Native CLI
   project settings are private/ignored under `.claude/settings.local.json`.
+- Review prompts include the complete decision contract and skip repository exploration.
+  Per-candidate evidence fingerprints suppress unchanged failed/blocked work for
+  24 hours and successful work for seven days, even when batch membership changes.
+  Changed evidence is eligible immediately; database terminal status remains authoritative.
+  A 50-item pending window is filtered before selecting the bounded eight-item batch.
 - Source archives refresh lazily with a one-hour public-fetch cache. Published
   historical seed records remain available if archives fail. No SQL migration
   or paid LLM request is required for the Reset Log public feeds.
@@ -940,7 +960,7 @@ systemctl is-active cloudflared-releaselog.service
 # Notification timers
 systemctl list-timers --all | grep releaselog
 
-# AI review timers: hourly deep review plus fast pending-candidate review
+# AI review: eight-hour review only; fast timer remains disabled
 systemctl list-timers --all 'releaselog-ai-review*' --no-pager
 systemctl is-active releaselog-ai-review.timer releaselog-ai-review-fast.timer
 

@@ -1,37 +1,48 @@
 #!/usr/bin/env node
-import { autonomousReviewPolicy, normalizeAutonomousOutbox, reviewFingerprint, skipUnchangedBlocked, compactReviewCandidates } from "./ai-autonomy.mjs";
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { applyFreshnessPolicy } from "./queue-policy.mjs";
+import { autonomousReviewPolicy, normalizeAutonomousOutbox, reviewFingerprint, skipUnchangedBlocked, compactReviewCandidates, selectReviewCandidates, rememberCandidateReviews, releaseReviewContext } from "./ai-autonomy.mjs";
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
+  captureSessionTail,
   commandExists,
   ensureProviderSession,
+  getSessionPaneState,
   loadEnvFile,
   restartProviderSessionWithPrompt,
+  stopProviderSession,
 } from "./ai-session-send.mjs";
+import { resolvePublicOrigin, verifyPublishedReleases } from "./publish-verify.mjs";
 
 const root = process.env.RELEASELOG_ROOT || "/root/releaselog";
 const envFile = process.env.RELEASELOG_ENV_FILE || `${root}/.env.docker`;
 loadEnvFile(envFile);
 
 const baseUrl = (process.env.AI_REVIEW_BASE_URL || process.env.RELEASELOG_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const explicitPublicOriginUrl = process.env.AI_HARNESS_PUBLIC_ORIGIN_URL?.trim() || null;
 const publicUrl = (process.env.AI_HARNESS_PUBLIC_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://releaselog.site").replace(/\/$/, "");
 const harnessRoot = process.env.AI_HARNESS_DIR || join(root, "var/ai-harness");
 const contextDir = join(harnessRoot, "context");
 const outboxDir = join(harnessRoot, "outbox");
 const stateDir = join(harnessRoot, "state");
 const activeRunPath = join(stateDir, "active-run.json");
+const candidateCheckpointPath = join(stateDir, "candidate-review-checkpoint.json");
 const reviewCheckpointPath = join(stateDir, "review-checkpoint.json");
+const lastPublishVerifyPath = join(stateDir, "last-publish-verification.json");
 const limit = Number.parseInt(process.env.AI_HARNESS_BATCH_LIMIT || process.env.AI_REVIEW_BATCH_LIMIT || "8", 10);
 const dryRun = process.argv.includes("--dry-run") || process.env.AI_HARNESS_DRY_RUN === "1" || process.env.AI_REVIEW_DRY_RUN === "1";
 const rawIntentArg = process.argv.find((arg) => arg.startsWith("--intent="))?.slice("--intent=".length);
 const rawIntent = rawIntentArg || process.env.AI_HARNESS_INTENT || "auto";
 const waitTimeoutMs = Number.parseInt(process.env.AI_HARNESS_WAIT_TIMEOUT_MS || "2700000", 10);
+const primaryWaitTimeoutMsRaw = Number.parseInt(process.env.AI_HARNESS_PRIMARY_WAIT_TIMEOUT_MS || "", 10);
 const pollMs = Number.parseInt(process.env.AI_HARNESS_POLL_MS || "5000", 10);
 const busyTimeoutMs = Number.parseInt(process.env.AI_HARNESS_BUSY_TIMEOUT_MS || "3300000", 10);
 const goalPrefix = process.env.AI_HARNESS_GOAL_PREFIX || "/goal";
 const skipNoCandidateRecord = process.env.AI_HARNESS_SKIP_NO_CANDIDATE_RECORD === "1";
+const disableFallback = process.env.AI_HARNESS_DISABLE_FALLBACK === "1";
+const verifyPublishEnabled = process.env.AI_HARNESS_VERIFY_PUBLISH !== "0";
 
 function ensureDirs() {
   for (const path of [contextDir, outboxDir, stateDir]) {
@@ -123,7 +134,7 @@ async function recordHarnessEvent({ runId, provider, sessionName, intent, phase,
 }
 
 async function listCandidates() {
-  const response = await fetchJson(`${baseUrl}/api/cron/ai-review?limit=${Number.isFinite(limit) ? limit : 8}`);
+  const response = await fetchJson(`${baseUrl}/api/cron/ai-review?limit=50`);
   return response.candidates ?? [];
 }
 
@@ -133,7 +144,9 @@ function readJsonFile(path) {
 
 function writeJsonFile(path, value) {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  const tempPath = `${path}.tmp.${process.pid}`;
+  writeFileSync(tempPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  renameSync(tempPath, path);
 }
 
 function clearActiveRun() {
@@ -163,6 +176,19 @@ function activeRunIsBusy(active) {
 async function collectContext({ runId, intent, candidates, outboxPath, provider }) {
   const localHealth = await fetchText(`${baseUrl}/`).catch((error) => ({ status: 0, ok: false, text: String(error) }));
   const remoteHealth = await fetchText(`${publicUrl}/`).catch((error) => ({ status: 0, ok: false, text: String(error) }));
+  if (intent === "release_publish") {
+    let recentPublished = [];
+    const sweepPath = join(root, "var/queue-maintenance/last-sweep.json");
+    if (existsSync(sweepPath)) {
+      const sweep = readJsonFile(sweepPath);
+      if (sweep.status === "completed" && Date.now() - Date.parse(sweep.finishedAt) < 3600000)
+        recentPublished = (sweep.recentPublished || []).filter(p => candidates.some(c => c.entityId === p.entityId) && p.date >= new Date(Date.now()-14*86400000).toISOString().slice(0,10)).sort((a,b) => b.date.localeCompare(a.date)).slice(0,80);
+    }
+    const text = releaseReviewContext({ runId, provider, outboxPath, candidates, recentPublished,
+      localHealth: { ok: localHealth.ok, status: localHealth.status },
+      remoteHealth: { ok: remoteHealth.ok, status: remoteHealth.status } });
+    return { text, localHealth, remoteHealth };
+  }
   const commands = [
     capture("docker", ["compose", "--env-file", ".env.docker", "-f", "compose.yaml", "-f", "compose.prod.yaml", "-f", "compose.workers.yaml", "ps"]),
     capture("systemctl", ["is-active", "releaselog-ai-review.timer"]),
@@ -171,7 +197,7 @@ async function collectContext({ runId, intent, candidates, outboxPath, provider 
     capture("git", ["status", "--short"]),
   ];
 
-  return `# ReleaseLog AI Harness Context
+  const text = `# ReleaseLog AI Harness Context
 
 Run ID: ${runId}
 Intent: ${intent}
@@ -248,12 +274,15 @@ Public health: ${JSON.stringify(remoteHealth)}
 ${JSON.stringify(commands, null, 2)}
 \`\`\`
 `;
+  return { text, localHealth, remoteHealth };
 }
 
 function buildGoalPrompt(contextPath, context) {
   const outboxMatch = context.match(/Outbox path: (.+)/);
+  const runIdMatch = context.match(/Run ID: (.+)/);
   const outboxPath = outboxMatch?.[1]?.trim() || "the outbox path named in the context file";
-  return `Goal marker ${goalPrefix}: ReleaseLog autonomous harness task. Read ${contextPath}, follow the Required Protocol, and write exactly one JSON object to ${outboxPath}. Do not publish releases or deploy Docker/systemd directly; the harness will validate ready state and run gates.`;
+  const runIdHint = runIdMatch?.[1]?.trim() ? ` Copy runId "${runIdMatch[1].trim()}" verbatim.` : "";
+  return `Goal marker ${goalPrefix}: ReleaseLog autonomous harness task. Read ${contextPath}, follow the Required Protocol, and write exactly one JSON object to ${outboxPath}.${runIdHint} Do not publish releases or deploy Docker/systemd directly; the harness will validate ready state and run gates.`;
 }
 
 function chooseIntent(candidates) {
@@ -261,27 +290,76 @@ function chooseIntent(candidates) {
   return candidates.length > 0 ? "release_publish" : "code_deploy";
 }
 
-async function chooseProvider() {
+function resolveProviderOrder() {
   const primary = (process.env.AI_HARNESS_PRIMARY_CLI || process.env.AI_REVIEW_CLI || "codex").trim().toLowerCase();
-  const fallback = (process.env.AI_HARNESS_FALLBACK_CLI || (primary === "codex" ? "claude" : "codex")).trim().toLowerCase();
-  for (const provider of [primary, fallback]) {
-    if (provider !== "codex" && provider !== "claude") continue;
-    try {
-      return await ensureProviderSession(provider, { root });
-    } catch (error) {
-      console.warn(`ai-harness: ${provider} unavailable: ${error instanceof Error ? error.message : String(error)}`);
+  const rawFallback = process.env.AI_HARNESS_FALLBACK_CLI;
+  const fallback = rawFallback !== undefined
+    ? rawFallback.trim().toLowerCase()
+    : (primary === "codex" ? "claude" : "codex");
+  const candidates = disableFallback || fallback === "none" || fallback === ""
+    ? [primary]
+    : [primary, fallback];
+  const ordered = [];
+  for (const provider of candidates) {
+    if ((provider === "codex" || provider === "claude") && !ordered.includes(provider)) {
+      ordered.push(provider);
     }
   }
-  throw new Error("no_ai_cli_session_available");
+  return ordered;
 }
 
-async function waitForOutbox(outboxPath, timeoutMs) {
+function isNonFallbackError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return message === "outbox_high_risk_blocked" || message === "tmux_not_found";
+}
+
+async function waitForOutbox(outboxPath, timeoutMs, { sessionName } = {}) {
   const deadline = Date.now() + timeoutMs;
+  let parseFailures = 0;
+  let missingSessionPolls = 0;
+
   while (Date.now() < deadline) {
     if (existsSync(outboxPath)) {
-      return readJsonFile(outboxPath);
+      try {
+        return readJsonFile(outboxPath);
+      } catch (error) {
+        parseFailures += 1;
+        if (parseFailures >= 3 || Date.now() + Math.min(pollMs, 500) >= deadline) {
+          throw new Error(`outbox_invalid_json:${error instanceof Error ? error.message : String(error)}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, Math.min(pollMs, 500)));
+        continue;
+      }
     }
+
+    if (sessionName) {
+      const pane = getSessionPaneState(sessionName);
+      if (pane.dead) {
+        // Give the filesystem a brief grace beat in case the CLI wrote the outbox
+        // immediately before exiting.
+        await new Promise((resolve) => setTimeout(resolve, Math.min(pollMs, 250)));
+        if (existsSync(outboxPath)) continue;
+        if (pane.exists) {
+          throw new Error(`provider_session_exited:${pane.exitCode ?? "unknown"}`);
+        }
+        missingSessionPolls += 1;
+        if (missingSessionPolls >= 2) {
+          throw new Error("provider_session_exited:session_missing");
+        }
+      } else {
+        missingSessionPolls = 0;
+      }
+    }
+
     await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+
+  if (existsSync(outboxPath)) {
+    try {
+      return readJsonFile(outboxPath);
+    } catch (error) {
+      throw new Error(`outbox_invalid_json:${error instanceof Error ? error.message : String(error)}`);
+    }
   }
   throw new Error(`outbox_timeout:${outboxPath}`);
 }
@@ -437,8 +515,13 @@ async function main() {
     throw new Error("tmux_not_found");
   }
 
-  const candidates = await listCandidates();
-  const intent = chooseIntent(candidates);
+  const pending = await listCandidates();
+  const intent = chooseIntent(pending);
+  let candidateCheckpoint = {};
+  try { if (existsSync(candidateCheckpointPath)) candidateCheckpoint = readJsonFile(candidateCheckpointPath); } catch { /* corrupt cache must not prevent review */ }
+  const candidates = intent === "release_publish"
+    ? selectReviewCandidates(pending, candidateCheckpoint, Number.isFinite(limit) ? limit : 8)
+    : pending.slice(0, Number.isFinite(limit) ? limit : 8);
   const runId = randomUUID();
   const contextPath = join(contextDir, `${runId}.md`);
   const outboxPath = join(outboxDir, `${runId}.json`);
@@ -505,114 +588,285 @@ async function main() {
     console.log(JSON.stringify({ ok: true, status: "unchanged_batch_cooldown", noModelRequest: true }));
     return;
   }
-  const rememberReview = (status) => { if (fingerprint && !dryRun) writeJsonFile(reviewCheckpointPath, { fingerprint, status, runId, at: Date.now() }); };
+  const rememberReview = (status) => {
+    if (fingerprint && !dryRun) {
+      writeJsonFile(reviewCheckpointPath, { fingerprint, status, runId, at: Date.now() });
+      candidateCheckpoint = rememberCandidateReviews(candidateCheckpoint, candidates, status, runId);
+      writeJsonFile(candidateCheckpointPath, candidateCheckpoint);
+    }
+  };
 
-  const session = await chooseProvider();
-  await recordHarnessRun({
-    id: runId,
-    provider: session.provider,
-    sessionName: session.sessionName,
-    intent,
-    status: "queued",
-    ready: null,
-    contextPath,
-    outboxPath,
-    metadata: { dryRun, candidateCount: candidates.length },
-  });
-  await recordHarnessEvent({
-    runId,
-    provider: session.provider,
-    sessionName: session.sessionName,
-    intent,
-    phase: "queued",
-    message: "Harness run queued",
-    metadata: { dryRun, candidateCount: candidates.length },
-  });
-
-  const context = await collectContext({ runId, intent, candidates, outboxPath, provider: session.provider });
-  writeFileSync(contextPath, context, "utf8");
-  await recordHarnessEvent({
-    runId,
-    provider: session.provider,
-    sessionName: session.sessionName,
-    intent,
-    phase: "context_written",
-    message: "Dev/runtime context written for agent",
-    metadata: { contextPath, outboxPath, contextBytes: context.length },
-  });
-  const prompt = buildGoalPrompt(contextPath, context);
-  const goalSession = await restartProviderSessionWithPrompt(session.provider, prompt, { root });
-  const deadlineAt = new Date(Date.now() + Math.min(waitTimeoutMs, busyTimeoutMs)).toISOString();
-  writeJsonFile(activeRunPath, { runId, provider: goalSession.provider, sessionName: goalSession.sessionName, intent, outboxPath, injectedAt: new Date().toISOString(), deadlineAt });
-  await recordHarnessRun({
-    id: runId,
-    provider: goalSession.provider,
-    sessionName: goalSession.sessionName,
-    intent,
-    status: "injected",
-    ready: null,
-    contextPath,
-    outboxPath,
-    metadata: { deadlineAt },
-  });
-  await recordHarnessEvent({
-    runId,
-    provider: goalSession.provider,
-    sessionName: goalSession.sessionName,
-    intent,
-    phase: "goal_injected",
-    message: "Agent session started with harness goal",
-    metadata: { contextPath, outboxPath, deadlineAt, prompt },
-  });
-
-  if (process.env.AI_HARNESS_INJECT_ONLY === "1") {
-    console.log(JSON.stringify({ ok: true, status: "injected", runId, outboxPath }));
-    return;
+  const providerOrder = resolveProviderOrder();
+  if (providerOrder.length === 0) {
+    throw new Error("no_ai_cli_provider_configured");
   }
 
-  let outbox;
+  const overallDeadline = Date.now() + waitTimeoutMs;
+  const providerAttempts = [];
+  let activeSession = null;
+  let activeContextPath = contextPath;
+  let activeOutboxPath = outboxPath;
+  let outbox = null;
   let checks = [];
+
   try {
-    await recordHarnessEvent({
-      runId,
-      provider: goalSession.provider,
-      sessionName: goalSession.sessionName,
-      intent,
-      phase: "waiting_for_outbox",
-      message: "Waiting for agent ready outbox",
-      metadata: { outboxPath, timeoutMs: waitTimeoutMs },
-    });
-    outbox = normalizeAutonomousOutbox(await waitForOutbox(outboxPath, waitTimeoutMs), candidates);
-    await recordHarnessEvent({
-      runId,
-      provider: goalSession.provider,
-      sessionName: goalSession.sessionName,
-      intent,
-      phase: "outbox_received",
-      message: outbox.summary || "Agent wrote outbox",
-      metadata: { outbox, decisionCounts: decisionCounts(outbox) },
-    });
-    validateOutbox(outbox, { runId, intent, candidates });
-    await recordHarnessEvent({
-      runId,
-      provider: goalSession.provider,
-      sessionName: goalSession.sessionName,
-      intent,
-      phase: "outbox_validated",
-      message: "Outbox passed harness validation",
-      metadata: { riskLevel: outbox.riskLevel, ready: outbox.ready, decisionCounts: decisionCounts(outbox) },
-    });
+    for (let attemptIndex = 0; attemptIndex < providerOrder.length; attemptIndex += 1) {
+      const candidateProvider = providerOrder[attemptIndex];
+      const hasMoreProviders = attemptIndex < providerOrder.length - 1;
+      const attemptContextPath = attemptIndex === 0
+        ? contextPath
+        : join(contextDir, `${runId}.retry-${attemptIndex}-${candidateProvider}.md`);
+      const attemptOutboxPath = attemptIndex === 0
+        ? outboxPath
+        : join(outboxDir, `${runId}.retry-${attemptIndex}-${candidateProvider}.json`);
+      const remainingMs = Math.max(200, overallDeadline - Date.now());
+      const attemptTimeoutMs = hasMoreProviders
+        ? Math.min(
+            remainingMs,
+            Number.isFinite(primaryWaitTimeoutMsRaw) && primaryWaitTimeoutMsRaw > 0
+              ? primaryWaitTimeoutMsRaw
+              : Math.max(200, Math.floor(waitTimeoutMs * 0.6)),
+          )
+        : remainingMs;
+
+      let goalSession = null;
+      let attemptOutbox = null;
+      const attemptStartedAt = Date.now();
+      try {
+        const ensured = await ensureProviderSession(candidateProvider, { root });
+        activeSession = ensured;
+        activeContextPath = attemptContextPath;
+        activeOutboxPath = attemptOutboxPath;
+
+        if (attemptIndex === 0) {
+          await recordHarnessRun({
+            id: runId,
+            provider: ensured.provider,
+            sessionName: ensured.sessionName,
+            intent,
+            status: "queued",
+            ready: null,
+            contextPath: attemptContextPath,
+            outboxPath: attemptOutboxPath,
+            metadata: { dryRun, candidateCount: candidates.length, providerOrder },
+          });
+          await recordHarnessEvent({
+            runId,
+            provider: ensured.provider,
+            sessionName: ensured.sessionName,
+            intent,
+            phase: "queued",
+            message: "Harness run queued",
+            metadata: { dryRun, candidateCount: candidates.length, providerOrder },
+          });
+        }
+
+        const collected = await collectContext({
+          runId,
+          intent,
+          candidates,
+          outboxPath: attemptOutboxPath,
+          provider: ensured.provider,
+        });
+        writeFileSync(attemptContextPath, collected.text, "utf8");
+        await recordHarnessEvent({
+          runId,
+          provider: ensured.provider,
+          sessionName: ensured.sessionName,
+          intent,
+          phase: "context_written",
+          message: "Dev/runtime context written for agent",
+          metadata: {
+            attempt: attemptIndex + 1,
+            contextPath: attemptContextPath,
+            outboxPath: attemptOutboxPath,
+            contextBytes: collected.text.length,
+          },
+        });
+
+        const prompt = buildGoalPrompt(attemptContextPath, collected.text);
+        goalSession = await restartProviderSessionWithPrompt(ensured.provider, prompt, { root });
+        activeSession = goalSession;
+        const deadlineAt = new Date(Math.min(overallDeadline, Date.now() + Math.min(attemptTimeoutMs, busyTimeoutMs))).toISOString();
+        writeJsonFile(activeRunPath, {
+          runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          outboxPath: attemptOutboxPath,
+          attempt: attemptIndex + 1,
+          injectedAt: new Date().toISOString(),
+          deadlineAt,
+        });
+        await recordHarnessRun({
+          id: runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          status: "injected",
+          ready: null,
+          contextPath: attemptContextPath,
+          outboxPath: attemptOutboxPath,
+          metadata: { deadlineAt, attempt: attemptIndex + 1, providerAttempts },
+        });
+        await recordHarnessEvent({
+          runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          phase: "goal_injected",
+          message: "Agent session started with harness goal",
+          metadata: {
+            attempt: attemptIndex + 1,
+            contextPath: attemptContextPath,
+            outboxPath: attemptOutboxPath,
+            deadlineAt,
+            prompt,
+          },
+        });
+
+        if (process.env.AI_HARNESS_INJECT_ONLY === "1") {
+          console.log(JSON.stringify({ ok: true, status: "injected", runId, provider: goalSession.provider, outboxPath: attemptOutboxPath }));
+          return;
+        }
+
+        await recordHarnessEvent({
+          runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          phase: "waiting_for_outbox",
+          message: "Waiting for agent ready outbox",
+          metadata: { attempt: attemptIndex + 1, outboxPath: attemptOutboxPath, timeoutMs: attemptTimeoutMs },
+        });
+
+        const rawOutbox = await waitForOutbox(attemptOutboxPath, attemptTimeoutMs, { sessionName: goalSession.sessionName });
+        attemptOutbox = normalizeAutonomousOutbox(rawOutbox, candidates);
+        attemptOutbox = applyFreshnessPolicy(attemptOutbox, candidates);
+        await recordHarnessEvent({
+          runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          phase: "outbox_received",
+          message: attemptOutbox.summary || "Agent wrote outbox",
+          metadata: { attempt: attemptIndex + 1, outbox: attemptOutbox, decisionCounts: decisionCounts(attemptOutbox) },
+        });
+        validateOutbox(attemptOutbox, { runId, intent, candidates });
+        await recordHarnessEvent({
+          runId,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          intent,
+          phase: "outbox_validated",
+          message: "Outbox passed harness validation",
+          metadata: {
+            attempt: attemptIndex + 1,
+            riskLevel: attemptOutbox.riskLevel,
+            ready: attemptOutbox.ready,
+            decisionCounts: decisionCounts(attemptOutbox),
+          },
+        });
+
+        // If primary returned ready=false while local/remote health are both ok,
+        // give the fallback provider one chance in case the primary hit a provider/API outage.
+        if (attemptOutbox.ready !== true && hasMoreProviders && collected.localHealth.ok && collected.remoteHealth.ok) {
+          throw new Error(`provider_reported_not_ready:${truncate(attemptOutbox.summary || "ready_false", 200)}`);
+        }
+
+        outbox = attemptOutbox;
+        providerAttempts.push({
+          attempt: attemptIndex + 1,
+          provider: goalSession.provider,
+          sessionName: goalSession.sessionName,
+          status: outbox.ready === true ? "ready" : "blocked",
+          durationMs: Date.now() - attemptStartedAt,
+          outboxPath: attemptOutboxPath,
+        });
+        break;
+      } catch (attemptError) {
+        const reason = attemptError instanceof Error ? attemptError.message : String(attemptError);
+        const sessionNameForDiag = goalSession?.sessionName || activeSession?.sessionName || null;
+        const paneTail = sessionNameForDiag ? captureSessionTail(sessionNameForDiag, 30, 1500) : "";
+        if (reason.startsWith("outbox_timeout:") && sessionNameForDiag) {
+          stopProviderSession(sessionNameForDiag);
+        }
+        providerAttempts.push({
+          attempt: attemptIndex + 1,
+          provider: candidateProvider,
+          sessionName: sessionNameForDiag,
+          status: "failed",
+          error: reason,
+          durationMs: Date.now() - attemptStartedAt,
+          outboxPath: attemptOutboxPath,
+        });
+        outbox = attemptOutbox;
+
+        await recordHarnessEvent({
+          runId,
+          provider: candidateProvider,
+          sessionName: sessionNameForDiag,
+          intent,
+          phase: "provider_attempt_failed",
+          level: "warn",
+          message: `Provider ${candidateProvider} failed: ${reason}`,
+          metadata: {
+            attempt: attemptIndex + 1,
+            provider: candidateProvider,
+            error: reason,
+            outboxPath: attemptOutboxPath,
+            paneTail: paneTail || undefined,
+          },
+        });
+
+        if (hasMoreProviders && !isNonFallbackError(attemptError)) {
+          const nextProvider = providerOrder[attemptIndex + 1];
+          console.warn(`ai-harness: ${candidateProvider} failed (${reason}); falling back to ${nextProvider}`);
+          await recordHarnessEvent({
+            runId,
+            provider: nextProvider,
+            sessionName: null,
+            intent,
+            phase: "provider_fallback",
+            level: "warn",
+            message: `Falling back from ${candidateProvider} to ${nextProvider} after ${reason}`,
+            metadata: {
+              failedProvider: candidateProvider,
+              fallbackProvider: nextProvider,
+              reason,
+              failedOutboxPath: attemptOutboxPath,
+              attempt: attemptIndex + 2,
+            },
+          });
+          outbox = null;
+          continue;
+        }
+
+        throw attemptError;
+      }
+    }
+
+    if (!activeSession || !outbox) {
+      throw new Error("no_ai_cli_session_available");
+    }
+
+    const fallbackUsed = providerAttempts.length > 1;
     await recordHarnessRun({
       id: runId,
-      provider: session.provider,
-      sessionName: session.sessionName,
+      provider: activeSession.provider,
+      sessionName: activeSession.sessionName,
       intent,
       status: outbox.ready === true ? "ready" : "blocked",
       ready: outbox.ready === true,
       riskLevel: outbox.riskLevel ?? null,
-      contextPath,
-      outboxPath,
-      metadata: { summary: outbox.summary, checksExpected: outbox.checksExpected ?? [] },
+      contextPath: activeContextPath,
+      outboxPath: activeOutboxPath,
+      metadata: {
+        summary: outbox.summary,
+        checksExpected: outbox.checksExpected ?? [],
+        fallbackUsed,
+        providerAttempts,
+      },
     });
 
     if (outbox.ready !== true) {
@@ -620,137 +874,265 @@ async function main() {
       clearActiveRun();
       await recordHarnessRun({
         id: runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         status: "blocked",
         ready: false,
         riskLevel: outbox.riskLevel ?? null,
-        contextPath,
-        outboxPath,
+        contextPath: activeContextPath,
+        outboxPath: activeOutboxPath,
         error: outbox.summary || "ready_false",
-        metadata: { outbox, decisionCounts: decisionCounts(outbox) },
+        metadata: { outbox, decisionCounts: decisionCounts(outbox), fallbackUsed, providerAttempts },
         finished: true,
       });
       await recordHarnessEvent({
         runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         phase: "blocked",
         level: "warn",
         message: outbox.summary || "Agent returned ready=false",
-        metadata: { outbox, decisionCounts: decisionCounts(outbox) },
+        metadata: { outbox, decisionCounts: decisionCounts(outbox), fallbackUsed, providerAttempts },
       });
-      console.log(JSON.stringify({ ok: true, status: "blocked", runId }));
+      console.log(JSON.stringify({ ok: true, status: "blocked", runId, provider: activeSession.provider, fallbackUsed }));
       return;
     }
 
     if (intent === "release_publish") {
       await recordHarnessEvent({
         runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         phase: "apply_started",
         message: "Applying AI review decisions through app API",
-        metadata: { decisionCounts: decisionCounts(outbox), dryRun },
+        metadata: { decisionCounts: decisionCounts(outbox), dryRun, fallbackUsed },
       });
-      const apply = await publishReleaseDecisions({ provider: session.provider, outbox });
+      const apply = await publishReleaseDecisions({ provider: activeSession.provider, outbox });
       if (apply.needsReview > 0 || apply.skipped?.length > 0) throw new Error("automatic_review_not_terminal:" + JSON.stringify({ needsReview: apply.needsReview, skipped: apply.skipped }));
       rememberReview("published");
       checks = [{ name: "ai_review_apply", ok: true, response: apply }];
       await recordHarnessEvent({
         runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         phase: "apply_completed",
         message: "AI review apply completed",
-        metadata: { apply, dryRun },
+        metadata: { apply, dryRun, fallbackUsed },
       });
+
+      const approvedCandidateIds = (Array.isArray(outbox.decisions) ? outbox.decisions : [])
+        .filter((d) => d.action === "approve")
+        .map((d) => d.candidateId);
+
+      let postPublishVerification;
+      if (!dryRun && verifyPublishEnabled && apply.approved > 0 && approvedCandidateIds.length > 0) {
+        const resolvedPublicOrigin = resolvePublicOrigin({ explicitUrl: explicitPublicOriginUrl });
+        await recordHarnessEvent({
+          runId,
+          provider: activeSession.provider,
+          sessionName: activeSession.sessionName,
+          intent,
+          phase: "post_publish_verify_started",
+          message: `Verifying ${approvedCandidateIds.length} newly published release(s) across DB, :3000, :${resolvedPublicOrigin.port}, and public site`,
+          metadata: {
+            approvedCandidateIds,
+            localBaseUrl: baseUrl,
+            publicOriginUrl: resolvedPublicOrigin.url,
+            publicOriginPort: resolvedPublicOrigin.port,
+            publicOriginSource: resolvedPublicOrigin.source,
+            publicUrl,
+          },
+        });
+
+        postPublishVerification = await verifyPublishedReleases({
+          approvedCandidateIds,
+          localBaseUrl: baseUrl,
+          publicOriginUrl: explicitPublicOriginUrl,
+          publicUrl,
+        });
+
+        writeJsonFile(lastPublishVerifyPath, {
+          runId,
+          provider: activeSession.provider,
+          fallbackUsed,
+          ...postPublishVerification,
+        });
+        checks.push(...postPublishVerification.checks);
+
+        await recordHarnessEvent({
+          runId,
+          provider: activeSession.provider,
+          sessionName: activeSession.sessionName,
+          intent,
+          phase: postPublishVerification.ok ? "post_publish_verify_passed" : "post_publish_verify_failed",
+          level: postPublishVerification.ok ? "info" : "error",
+          message: postPublishVerification.ok
+            ? `Verified ${postPublishVerification.publishedReleases.length} published release(s) on DB, :3000, :${resolvedPublicOrigin.port}, and ${publicUrl}`
+            : `Post-publish verification failed: ${postPublishVerification.failedChecks.join(", ")}`,
+          metadata: { postPublishVerification },
+        });
+
+        if (!postPublishVerification.ok) {
+          const verifyErrorMessage = `post_publish_verification_failed:${postPublishVerification.failedChecks.join(",")}`;
+          await recordHarnessRun({
+            id: runId,
+            provider: activeSession.provider,
+            sessionName: activeSession.sessionName,
+            intent,
+            status: "publish_verification_failed",
+            ready: true,
+            riskLevel: outbox.riskLevel,
+            contextPath: activeContextPath,
+            outboxPath: activeOutboxPath,
+            checks,
+            error: verifyErrorMessage,
+            metadata: {
+              apply,
+              decisionCounts: decisionCounts(outbox),
+              fallbackUsed,
+              providerAttempts,
+              postPublishVerification,
+            },
+            finished: true,
+          });
+          clearActiveRun();
+          console.log(JSON.stringify({
+            ok: false,
+            status: "publish_verification_failed",
+            runId,
+            provider: activeSession.provider,
+            fallbackUsed,
+            apply,
+            postPublishVerification,
+          }));
+          const verifyError = new Error(verifyErrorMessage);
+          verifyError.alreadyRecorded = true;
+          throw verifyError;
+        }
+      } else {
+        postPublishVerification = {
+          ok: true,
+          skipped: true,
+          reason: dryRun ? "dry_run" : !verifyPublishEnabled ? "disabled" : "no_approved_releases",
+        };
+        checks.push({ name: "post_publish_verify", ...postPublishVerification });
+      }
+
       await recordHarnessRun({
         id: runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         status: dryRun ? "dry_run" : "published",
         ready: true,
         riskLevel: outbox.riskLevel,
-        contextPath,
-        outboxPath,
+        contextPath: activeContextPath,
+        outboxPath: activeOutboxPath,
         checks,
-        metadata: { apply, decisionCounts: decisionCounts(outbox) },
+        metadata: {
+          apply,
+          decisionCounts: decisionCounts(outbox),
+          fallbackUsed,
+          providerAttempts,
+          postPublishVerification,
+        },
         finished: true,
       });
       await recordHarnessEvent({
         runId,
-        provider: session.provider,
-        sessionName: session.sessionName,
+        provider: activeSession.provider,
+        sessionName: activeSession.sessionName,
         intent,
         phase: dryRun ? "dry_run_completed" : "published",
         message: dryRun ? "Dry run completed" : "Harness published release decisions",
-        metadata: { apply, decisionCounts: decisionCounts(outbox) },
+        metadata: { apply, decisionCounts: decisionCounts(outbox), fallbackUsed, postPublishVerification },
       });
       clearActiveRun();
-      console.log(JSON.stringify({ ok: true, status: dryRun ? "dry_run" : "published", runId, apply }));
+      console.log(JSON.stringify({
+        ok: true,
+        status: dryRun ? "dry_run" : "published",
+        runId,
+        provider: activeSession.provider,
+        fallbackUsed,
+        apply,
+        postPublishVerification,
+      }));
       return;
     }
 
-    checks = await executeDeployGates({ runId, provider: session.provider, sessionName: session.sessionName, intent });
+    checks = await executeDeployGates({ runId, provider: activeSession.provider, sessionName: activeSession.sessionName, intent });
     await recordHarnessRun({
       id: runId,
-      provider: session.provider,
-      sessionName: session.sessionName,
+      provider: activeSession.provider,
+      sessionName: activeSession.sessionName,
       intent,
       status: dryRun ? "dry_run" : "deployed",
       ready: true,
       riskLevel: outbox.riskLevel,
-      contextPath,
-      outboxPath,
+      contextPath: activeContextPath,
+      outboxPath: activeOutboxPath,
       checks,
-      metadata: { summary: outbox.summary, decisionCounts: decisionCounts(outbox) },
+      metadata: { summary: outbox.summary, decisionCounts: decisionCounts(outbox), fallbackUsed, providerAttempts },
       finished: true,
     });
     await recordHarnessEvent({
       runId,
-      provider: session.provider,
-      sessionName: session.sessionName,
+      provider: activeSession.provider,
+      sessionName: activeSession.sessionName,
       intent,
       phase: dryRun ? "dry_run_completed" : "deployed",
       message: dryRun ? "Deploy dry run completed" : "Harness deploy gates completed",
-      metadata: { checks },
+      metadata: { checks, fallbackUsed },
     });
     clearActiveRun();
-    console.log(JSON.stringify({ ok: true, status: dryRun ? "dry_run" : "deployed", runId }));
+    console.log(JSON.stringify({ ok: true, status: dryRun ? "dry_run" : "deployed", runId, provider: activeSession.provider, fallbackUsed }));
   } catch (error) {
+    if (error?.alreadyRecorded) {
+      throw error;
+    }
     rememberReview("failed");
     clearActiveRun();
     checks = error?.checks ?? checks;
+    const failedProvider = activeSession?.provider || providerOrder[0] || "unknown";
+    const failedSessionName = activeSession?.sessionName ?? null;
     await recordHarnessRun({
       id: runId,
-      provider: session.provider,
-      sessionName: session.sessionName,
+      provider: failedProvider,
+      sessionName: failedSessionName,
       intent,
       status: "failed",
       ready: false,
       riskLevel: outbox?.riskLevel ?? null,
-      contextPath,
-      outboxPath,
+      contextPath: activeContextPath,
+      outboxPath: activeOutboxPath,
       checks,
       error: error instanceof Error ? error.message : String(error),
-      metadata: { outbox: outbox ?? null, decisionCounts: decisionCounts(outbox) },
+      metadata: {
+        outbox: outbox ?? null,
+        decisionCounts: decisionCounts(outbox),
+        fallbackUsed: providerAttempts.length > 1,
+        providerAttempts,
+      },
       finished: true,
     });
     await recordHarnessEvent({
       runId,
-      provider: session.provider,
-      sessionName: session.sessionName,
+      provider: failedProvider,
+      sessionName: failedSessionName,
       intent,
       phase: "failed",
       level: "error",
       message: error instanceof Error ? error.message : String(error),
-      metadata: { checks, outbox: outbox ?? null, decisionCounts: decisionCounts(outbox) },
+      metadata: {
+        checks,
+        outbox: outbox ?? null,
+        decisionCounts: decisionCounts(outbox),
+        providerAttempts,
+      },
     });
     throw error;
   }

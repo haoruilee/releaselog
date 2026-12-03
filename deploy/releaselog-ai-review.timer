@@ -1,10 +1,8 @@
 [Unit]
-Description=Run ReleaseLog autonomous AI review hourly
-
+Description=Review fresh ReleaseLog candidates hourly; no model call for empty queues
 [Timer]
-OnCalendar=hourly
+OnCalendar=*-*-* *:00:00 UTC
 Persistent=true
 Unit=releaselog-ai-review.service
-
 [Install]
 WantedBy=timers.target
