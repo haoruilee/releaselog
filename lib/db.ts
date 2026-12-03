@@ -295,6 +295,36 @@ async function initSchema(sql: Sql): Promise<boolean> {
       primary key (user_id, period_start, channel)
     );
     create index if not exists idx_sent_digests_period on sent_digests (period_start);
+
+    alter table published_releases add column if not exists editorial_take text;
+    alter table published_releases add column if not exists editorial_take_zh text;
+
+    create table if not exists editorial_articles (
+      slug text primary key,
+      genre text not null default 'commentary',
+      status text not null default 'draft',
+      title text not null,
+      description text not null,
+      entity_ids jsonb not null default '[]'::jsonb,
+      release_ids jsonb not null default '[]'::jsonb,
+      source_ids jsonb not null default '[]'::jsonb,
+      sources jsonb not null default '[]'::jsonb,
+      key_takeaways jsonb not null default '[]'::jsonb,
+      sections jsonb not null default '[]'::jsonb,
+      data_tables jsonb not null default '[]'::jsonb,
+      zh jsonb,
+      author_method text,
+      published_at text not null,
+      reviewed_at text not null,
+      featured boolean not null default false,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+
+    create index if not exists idx_editorial_articles_status_published
+      on editorial_articles (status, published_at desc, updated_at desc);
+    create index if not exists idx_editorial_articles_genre_status
+      on editorial_articles (genre, status, published_at desc);
   `);
   return true;
 }

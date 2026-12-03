@@ -4,7 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import { format } from "date-fns";
 import type { ReleaseItem } from "@/data/types";
 import { getSourceLabel } from "@/lib/source-label";
-import { useT } from "@/components/I18nProvider";
+import { useLocale, useT } from "@/components/I18nProvider";
 
 type Props = {
   dateStr: string | null;
@@ -16,6 +16,7 @@ type Props = {
 
 export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
   const t = useT();
+  const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -77,6 +78,19 @@ export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
                   ? `feed-${entityId}-${item.id}`
                   : undefined;
 
+              const takeText =
+                locale === "zh"
+                  ? item.editorialTakeZh?.trim() || item.editorialTake?.trim()
+                  : item.editorialTake?.trim() || item.editorialTakeZh?.trim();
+              const takeLang =
+                locale === "zh"
+                  ? item.editorialTakeZh?.trim()
+                    ? "zh"
+                    : "en"
+                  : item.editorialTake?.trim()
+                    ? "en"
+                    : "zh";
+
               return (
                 <li
                   key={item.id}
@@ -116,6 +130,23 @@ export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
                     <p className="mt-1 text-sm leading-relaxed text-secondary">
                       {item.description}
                     </p>
+                  )}
+                  {takeText && (
+                    <aside
+                      data-releaselog-take
+                      aria-label={t("day.releaselog_take")}
+                      className="mt-3 rounded-xl border-l-4 border-accent bg-amber-50/70 px-4 py-3 ring-1 ring-amber-200/80"
+                    >
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                        {t("day.releaselog_take")}
+                      </p>
+                      <p
+                        lang={takeLang}
+                        className="mt-1.5 text-sm leading-relaxed text-primary"
+                      >
+                        {takeText}
+                      </p>
+                    </aside>
                   )}
                   {audiences.length > 0 && (
                     <p className="mt-2 text-xs text-secondary">

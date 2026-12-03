@@ -6,7 +6,7 @@
     "pricing": "定价",
     "subscribe": "订阅",
     "privacy": "隐私政策",
-    "guides": "解读指南",
+    "guides": "深度分析",
     "back_home": "← ReleaseLog"
   },
   "headline": {
@@ -43,7 +43,8 @@
     "close": "关闭",
     "for": "面向:",
     "before": "前置条件:",
-    "event_badge": "事件"
+    "event_badge": "事件",
+    "releaselog_take": "ReleaseLog 点评"
   },
   "footer": {
     "subscribe_label": "订阅",
@@ -126,9 +127,11 @@
     "editorial": "所有广告均明确标注。赞助合作不会影响内容判断，也不会改变我们收录的事件。"
   },
   "site": {
-    "guides_title": "从更新到实践",
-    "guides_intro": "官方资料支持的英文指南：适用场景、实施取舍与核验步骤。",
-    "guides_link": "阅读解读指南",
+    "guides_title": "深度分析与指南",
+    "guides_intro": "基于一手追踪数据的原创 AI 发布评论、节奏数据简报、开发者指南与项目手记。",
+    "guides_link": "浏览全部深度分析与指南",
+    "entity_analysis_title": "{name} 相关分析与指南",
+    "editorial_feed": "分析订阅源",
     "calendar": "发布日历",
     "navigation": "主导航",
     "menu": "打开导航",

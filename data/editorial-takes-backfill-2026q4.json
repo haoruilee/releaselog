@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03",
+  "scope": "Top 35 Q4 2026 published_releases rows across 10 labs in Postgres (2026-10-01 to 2026-12-02)",
+  "items": [
+    {
+      "id": "openai-team-2026-10-07-gpt-6-and-intelligent-ui-roll-out-to-everyone-in-chatgpt-780f0032",
+      "entityId": "openai-team",
+      "date": "2026-10-07",
+      "title": "GPT-6 and Intelligent UI roll out to everyone in ChatGPT",
+      "editorialTake": "Splitting ChatGPT Chat across Sol, Luna, and Astra signals OpenAI is decoupling interactive UI rendering from heavy reasoning. Because Pro reasoning on GPT-6 Astra omits Intelligent UI, product teams benchmarking chat UX versus deep-thinking quality should test each tier separately rather than treating GPT-6 as one uniform model.",
+      "editorialTakeZh": "将 ChatGPT 对话拆分为 Sol、Luna 与 Astra，标志着 OpenAI 把交互式界面渲染与重度推理正式解耦。由于 GPT-6 Astra 暂不支持 Intelligent UI，团队评测体验与推理深度时必须分档对照。"
+    },
+    {
+      "id": "openai-team-2026-11-17-introducing-gpt-6-2-astra-and-sol-5d3d40fa",
+      "entityId": "openai-team",
+      "date": "2026-11-17",
+      "title": "Introducing GPT-6.2 Astra and Sol",
+      "editorialTake": "Shipping GPT-6.2 just six weeks after GPT-6 compresses model evaluation cycles to sprint length. Lower unit costs across ChatGPT Work, Codex, and the API reward teams with automated eval harnesses, while making hardcoded model strings and quarterly-only prompt reviews an operational liability.",
+      "editorialTakeZh": "GPT-6 发布仅六周便迭代至 GPT-6.2，已将模型评估周期压缩到双周迭代级别。更低成本固然利好 Codex 与 API 场景，但也让硬编码模型名和按季度人工评测的做法彻底失效。"
+    },
+    {
+      "id": "openai-team-2026-11-10-retiring-advanced-and-standard-voice-in-chatgpt-3c0242c6",
+      "entityId": "openai-team",
+      "date": "2026-11-10",
+      "title": "Retiring Advanced and Standard Voice in ChatGPT",
+      "editorialTake": "Retiring both legacy ChatGPT voice tiers on December 11 proves native speech-to-speech has won consumer voice, but the carve-out matters operationally: live video and screen-sharing still rely on Advanced Voice. Organizations documenting support or training workflows should separate audio-only migration from visual screen-sharing parity.",
+      "editorialTakeZh": "12 月 11 日下线旧语音模式证明原生端到端语音已成定局，但例外条款值得警惕：实时视频与屏幕共享仍暂靠高级语音支撑，企业迁移操作手册时必须区分纯语音与视觉协作链路。"
+    },
+    {
+      "id": "openai-team-2026-11-23-openai-and-cisco-introduce-shirudo-392b1ce0",
+      "entityId": "openai-team",
+      "date": "2026-11-23",
+      "title": "OpenAI and Cisco introduce Shirudo",
+      "editorialTake": "As frontier models accelerate vulnerability discovery, patch-deployment lag becomes the critical enterprise risk window. Co-releasing Shirudo as an open-source Linux runtime with Cisco shows frontier labs moving beyond vulnerability reports toward defensive infrastructure that buys operations teams breathing room while patches roll out.",
+      "editorialTakeZh": "前沿模型大幅提速漏洞挖掘后，补丁发布到全网落地的空窗期成为最大风险点。OpenAI 联合 Cisco 开源 Linux 防护运行时 Shirudo，标志着头部实验室正从漏洞披露延伸至运行时主动防御。"
+    },
+    {
+      "id": "openai-team-2026-10-29-openai-doubles-work-and-codex-usage-on-pro-and-business-premium-plans-3a0dc6dd",
+      "entityId": "openai-team",
+      "date": "2026-10-29",
+      "title": "OpenAI doubles Work and Codex usage on Pro and Business Premium plans",
+      "editorialTake": "Canceling the planned Pro 200 reduction while doubling Work and Codex quotas highlights how fiercely coding-agent seats are now contested. For engineering leaders, seat-bundled agent allowances are becoming a real FinOps lever—worth benchmarking against metered API spend before renewing multi-vendor developer licenses.",
+      "editorialTakeZh": "取消 Pro 200 缩容并翻倍 Work 与 Codex 配额，折射出编码智能体席位争夺已白热化。对研发管理者而言，订阅套餐自带的智能体额度正成为关键成本杠杆，续费前应与按量 API 账单统一核算。"
+    },
+    {
+      "id": "google-deepmind-team-2026-12-02-gemini-4-live-and-gemini-4-live-translate-released-on-the-gemini-live-api-deda7d64",
+      "entityId": "google-deepmind-team",
+      "date": "2026-12-02",
+      "title": "Gemini 4 Live and Gemini 4 Live Translate released on the Gemini Live API",
+      "editorialTake": "Unifying low-latency dialogue and asynchronous background reasoning under one thinking_level parameter fixes the hardest architectural split in voice agents. Pairing upgraded telephony VAD and mid-session send_context_update with sub-two-second 70-language Live Translate turns the Live API into a credible call-center primitive—provided teams cap thinking_level on simple turns.",
+      "editorialTakeZh": "用单一 thinking_level 参数统一低延迟对话与异步后台推理，直击语音智能体最痛的架构割裂。叠加电话级 VAD、会话中上下文热更新及 70 语种实时同传，Live API 已具备客服生产级门槛，但需严控简单轮次的思考开销。"
+    },
+    {
+      "id": "google-deepmind-team-2026-12-01-gemini-2-5-flash-deprecation-and-gemini-3-8-flash-migration-0b01b237",
+      "entityId": "google-deepmind-team",
+      "date": "2026-12-01",
+      "title": "Gemini 2.5 Flash deprecation and Gemini 3.8 Flash migration",
+      "editorialTake": "Silent auto-routing from gemini-2.5-flash to gemini-3.5-flash-lite avoids immediate 404 outages but trades predictability for a weaker substitute tier. Moving properly to gemini-3.8-flash is a real code migration—requiring thought_signature validation, replacing thinking_budget with thinking_level, and removing prefilled model turns and legacy sampling flags.",
+      "editorialTakeZh": "将 2.5 Flash 自动路由至 3.5 Flash-Lite 虽免于报错，却会悄然降档；正统迁往 3.8 Flash 涉及 thought_signature、thinking_level 与采样参数变更，须专项排期。"
+    },
+    {
+      "id": "google-deepmind-team-2026-11-30-agent-studio-security-update-fixes-ssrf-and-confused-deputy-vulnerability-bc9cb76b",
+      "entityId": "google-deepmind-team",
+      "date": "2026-11-30",
+      "title": "Agent Studio security update fixes SSRF and confused deputy vulnerability",
+      "editorialTake": "This advisory exposes a blind spot in low-code agent platforms: patching the generator does not remediate already-deployed /api-proxy endpoints. Any enterprise that shipped Agent Studio App Builder frontends before September 2, 2026 must treat them like vulnerable microservices and actively regenerate and redeploy every instance.",
+      "editorialTakeZh": "该公告暴露了低代码智能体平台的经典盲区：平台侧打补丁并不会自动修复已部署的 /api-proxy 端点。凡在 2026 年 9 月 2 日前通过 App Builder 上线的应用，都必须视同高危微服务逐一重新生成与发布。"
+    },
+    {
+      "id": "google-deepmind-team-2026-11-11-gemini-decision-1-and-the-decisions-api-released-48d11e5f",
+      "entityId": "google-deepmind-team",
+      "date": "2026-11-11",
+      "title": "Gemini Decision 1 and the Decisions API released",
+      "editorialTake": "Emitting zero output tokens for calibrated binary, categorical, and rubric judgments across text, audio, video, and PDFs eliminates the JSON-parsing boilerplate and output-token tax of generative routers. Teams running high-volume triage, moderation, or agent guardrails can cut both tail latency and decode spend by peeling classification off flagship LLMs.",
+      "editorialTakeZh": "以零输出令牌对文本、音视频与 PDF 输出校准后的二分类、多分类与量表判定，彻底省去生成式路由的 JSON 解析和昂贵输出费用。高并发审核、工单分诊与智能体护栏应优先从旗舰大模型剥离。"
+    },
+    {
+      "id": "google-deepmind-team-2026-10-28-gemini-4-carbon-our-next-frontier-model-28cf6a81",
+      "entityId": "google-deepmind-team",
+      "date": "2026-10-28",
+      "title": "Gemini 4 Carbon: our next frontier model",
+      "editorialTake": "Staging Gemini 4 Carbon first through cyber defenders and the Fairwind Program codifies capability-gated rollouts as standard frontier practice. With introductory $2/$10 pricing doubling to $4/$20 on December 1, architects should budget Carbon strictly for multi-hour agentic coding and security audits rather than general interactive traffic.",
+      "editorialTakeZh": "先向网络防御者与 Fairwind 伙伴分阶段开放 Gemini 4 Carbon，标志着高能力分级放行走向常态化。鉴于其优惠价 $2/$10 已于 12 月 1 日翻倍至 $4/$20，架构上应将其严格限定于长程编码与安全审计。"
+    },
+    {
+      "id": "google-deepmind-team-2026-10-26-gemini-api-generate-content-api-request-storage-on-by-default-for-new-paid-tier--fb6df360",
+      "entityId": "google-deepmind-team",
+      "date": "2026-10-26",
+      "title": "Gemini API: Generate Content API request storage on by default for new paid-tier projects",
+      "editorialTake": "Flipping store=true on for new paid projects while leaving existing projects untouched creates silent compliance drift across multi-project cloud orgs. Security teams cannot rely on historical project audits; enforcing store=false in shared SDK wrappers and GCP provisioning templates is now mandatory to prevent unintended payload logging.",
+      "editorialTakeZh": "新建付费项目默认开启 store=true 而存量项目保持不变，极易在多项目企业内诱发静默合规漂移。安全团队不能依赖历史审计结论，必须在公共 SDK 封装层和项目开通模板中强制锁定 store=false。"
+    },
+    {
+      "id": "api-team-2026-12-02-claude-managed-agents-launched-in-beta-on-amazon-bedrock-9bb16a7d",
+      "entityId": "api-team",
+      "date": "2026-12-02",
+      "title": "Claude Managed Agents launched in beta on Amazon Bedrock",
+      "editorialTake": "Moving Claude Managed Agents onto AWS-operated Bedrock infrastructure with native AWS IAM and direct billing removes the procurement and identity friction that stalled enterprise agent pilots. The trade-off is feature lag and platform coupling: teams should verify tool-version parity between Bedrock and Anthropic's direct API before standardizing.",
+      "editorialTakeZh": "由 AWS 直接运营计费并接入原生 IAM 的 Bedrock 版托管智能体，清除了企业试点最头疼的采购与身份治理阻力。选型时需权衡平台绑定与特性滞后，上线前务必核对与直连 API 的工具版本一致性。"
+    },
+    {
+      "id": "api-team-2026-11-30-claude-sonnet-4-5-retired-on-the-claude-api-78e727df",
+      "entityId": "api-team",
+      "date": "2026-11-30",
+      "title": "Claude Sonnet 4.5 retired on the Claude API",
+      "editorialTake": "Unlike Google's auto-routing deprecations, Anthropic enforces hard errors on retired Claude Sonnet 4.5 IDs—preferring loud failure over silent model substitution. While safer for deterministic outputs, hard cutoffs punish unmonitored long-tail services; teams still carrying 4.x model strings should audit every worker and batch job immediately.",
+      "editorialTakeZh": "不同于 Google 的静默自动路由，Anthropic 对退役的 Claude Sonnet 4.5 直接返回报错，宁可显性中断也不暗中替换模型。这对输出确定性更负责，但要求工程团队立刻排查批处理脚本中的旧模型字符串。"
+    },
+    {
+      "id": "api-team-2026-11-23-enterprise-frontier-safeguards-efs-launched-in-beta-140d5fc3",
+      "entityId": "api-team",
+      "date": "2026-11-23",
+      "title": "Enterprise Frontier Safeguards (EFS) launched in beta",
+      "editorialTake": "Routing encrypted Sealed Safety Data into a customer-owned cloud bucket turns Zero Data Retention from a passive legal clause into an active cloud integration. Because daily bucket checks emit external_storage.failed and recovered webhooks, compliance teams now need SRE alerting on storage permissions and key rotation.",
+      "editorialTakeZh": "将加密 Sealed Safety Data 写入客户自有云存储桶，使零数据留存从静态法务条款演变为动态运维链路。由于系统按日巡检并推送 external_storage 异常 Webhook，合规存储桶权限必须纳入 SRE 告警体系。"
+    },
+    {
+      "id": "api-team-2026-10-21-claude-api-version-2026-10-21-released-with-new-major-sdk-and-ant-cli-versions-4862c237",
+      "entityId": "api-team",
+      "date": "2026-10-21",
+      "title": "Claude API version 2026-10-21 released with new major SDK and ant CLI versions",
+      "editorialTake": "The first major API header bump since 2023-06-01 cleanly strips legacy sampling knobs—rejecting temperature, top_p, and top_k with HTTP 400 even at defaults—and relicenses major SDKs from MIT to Apache 2.0. Blindly bumping SDK versions will break production callers unless sampling parameters and renamed Admin API fields are migrated first.",
+      "editorialTakeZh": "这是 2023-06-01 以来首次大版本协议切换，不仅对 temperature/top_p/top_k 直接返回 400（即便传默认值），还将新版 SDK 许可证由 MIT 改为 Apache 2.0。切忌盲目升级大版本依赖，需先清理采样参数与旧管理字段。"
+    },
+    {
+      "id": "api-team-2026-10-07-claude-haiku-5-5-launches-on-the-claude-api-90d95b94",
+      "entityId": "api-team",
+      "date": "2026-10-07",
+      "title": "Claude Haiku 5.5 launches on the Claude API",
+      "editorialTake": "Bringing 1M context, 128K output, and default-on adaptive thinking to Haiku blurs the old boundary between fast-tier and reasoning models—at the cost of sharp migration breaks versus Haiku 4.5. Equally impactful for production bills is the accompanying 50% cut to Sonnet 5.5 prompt cache reads ($0.10/MTok), heavily favoring prefix-stable agent loops.",
+      "editorialTakeZh": "Haiku 5.5 获得 1M 上下文、128K 输出与默认自适应思考，打破了轻量档不做深度推理的惯例，但相较 4.5 存在多项 400 破坏性变更；同期 Sonnet 5.5 缓存读价格腰斩至 $0.10/MTok，进一步放大稳定前缀设计的成本红利。"
+    },
+    {
+      "id": "anthropic-team-2026-11-30-18-year-old-edk-ii-server-firmware-vulnerability-cve-2026-97631-disclosed-and-pa-e9439042",
+      "entityId": "anthropic-team",
+      "date": "2026-11-30",
+      "title": "18-year-old EDK II server firmware vulnerability (CVE-2026-97631) disclosed and patched",
+      "editorialTake": "Discovering and patching an 18-year-old pre-Secure-Boot remote code execution bug in EDK II shows AI vulnerability research has crossed from toy CTFs into critical bare-metal infrastructure. For infrastructure operators, firmware update cadence can no longer lag behind OS patching when automated models can systematically audit decades-old C codebases.",
+      "editorialTakeZh": "AI 模型发现并协助修复潜伏 18 年、位于 Secure Boot 之前的 EDK II 固件远程代码执行漏洞，证明大模型漏洞挖掘已进入核心底层基础设施。服务器固件更新节奏必须向系统补丁看齐，以应对自动化源码审计常态化。"
+    },
+    {
+      "id": "anthropic-team-2026-11-25-messages-api-migrated-to-rust-5369522b",
+      "entityId": "anthropic-team",
+      "date": "2026-11-25",
+      "title": "Messages API migrated to Rust",
+      "editorialTake": "Rewriting the primary Messages API edge from Python to Rust after ~1,800x traffic growth highlights a reality many AI gateways ignore: at scale, JSON serialization, streaming proxies, and auth middleware become a major CPU tax even when GPUs do the inference. Verification-driven rewrites now pay back quickly on gateway fleets.",
+      "editorialTakeZh": "在流量暴增约 1,800 倍后将核心 Messages API 从 Python 迁至 Rust，印证了高并发 AI 网关的普遍瓶颈：即便算力大头在 GPU，序列化、流式转发与鉴权中间件的 CPU 消耗依然惊人，验证驱动的底层重写回报极高。"
+    },
+    {
+      "id": "anthropic-team-2026-11-02-progress-on-provable-inference-for-large-language-models-53409ed1",
+      "entityId": "anthropic-team",
+      "date": "2026-11-02",
+      "title": "Progress on provable inference for large language models",
+      "editorialTake": "FlashProve tackles a growing enterprise trust problem: verifying that a hosted API or third-party router actually ran the committed weights without silent quantization or model substitution. While cryptographic inference proofs are still early for everyday latency budgets, regulated finance and government buyers now have a concrete benchmark for auditability.",
+      "editorialTakeZh": "FlashProve 直面云端与聚合路由日益严峻的信任难题：用密码学证明响应确由承诺模型生成，防止暗中偷换量化版本或降级模型。虽短期内难以覆盖全部低延迟流量，却为金融与政务审计确立了可验证推理标杆。"
+    },
+    {
+      "id": "claude-product-2026-12-02-claude-can-now-run-on-premises-via-aws-ai-factories-a77815a8",
+      "entityId": "claude-product",
+      "date": "2026-12-02",
+      "title": "Claude can now run on premises via AWS AI Factories",
+      "editorialTake": "Offering on-premises Claude through AWS AI Factories closes the final sovereignty objection for defense, telecom, and financial institutions barred from public cloud APIs. Rather than releasing open weights, Anthropic is using dedicated AWS-managed hardware footprints to defend proprietary IP while entering air-gapped or local-residency budgets.",
+      "editorialTakeZh": "借道 AWS AI Factories 实现 Claude 本地机房部署，正面回应了国防、电信与金融机构的数据主权硬约束。Anthropic 无需开源权重，而是通过专属硬件底座在不稀释核心知识产权的前提下切入本地化政企预算。"
+    },
+    {
+      "id": "claude-product-2026-10-21-claude-duet-a-proactive-agent-app-opens-as-a-research-preview-for-pro-and-max-4f363df6",
+      "entityId": "claude-product",
+      "date": "2026-10-21",
+      "title": "Claude Duet, a proactive agent app, opens as a research preview for Pro and Max",
+      "editorialTake": "Claude Duet marks the shift from prompt-triggered chat to always-on background polling across 6,000+ connectors on dedicated VMs. Two operational wrinkles stand out: background checks draw from the same Pro/Max usage pool, and explicit hard blocks on securities trading or bank transfers draw a crisp line where confirmation prompts alone are insufficient.",
+      "editorialTakeZh": "Claude Duet 将交互范式从被动对话推向后台虚拟机常驻巡检与 6,000+ 连接器联动。值得关注两点现实边界：后台巡检会消耗原有套餐额度，且直接硬性禁止证券交易与跨账户转账，说明高危动作不能仅靠弹窗确认兜底。"
+    },
+    {
+      "id": "claude-product-2026-10-01-customize-claude-code-with-mods-23bedf91",
+      "entityId": "claude-product",
+      "date": "2026-10-01",
+      "title": "Customize Claude Code with mods",
+      "editorialTake": "Turning built-ins like /diff into hot-reloadable TypeScript mods transforms Claude Code from a fixed CLI into an extensible developer platform. Because mods run unsandboxed with full machine access, enterprise adoption hinges on Anthropic's sec-default ordering model—letting admins pin policy mods ahead of user plugins before approving community directories.",
+      "editorialTakeZh": "将 /diff 等内置功能拆为可热重载的 TypeScript Mod，使 Claude Code 从封闭 CLI 升级为可扩展开发平台。鉴于 Mod 无沙箱且继承本机权限，企业落地的关键在于依托 sec-default 优先加载机制锁定安全边界。"
+    },
+    {
+      "id": "vllm-team-2026-12-01-day-0-support-for-amazon-ergo-on-vllm-98e08643",
+      "entityId": "vllm-team",
+      "date": "2026-12-01",
+      "title": "Day 0 support for Amazon Ergo on vLLM",
+      "editorialTake": "Shipping day-0 recipes for Amazon's 1.1T-parameter, 55B-active Ergo—complete with MXFP4/MXFP8 checkpoints and its 5-layer DSpark speculator across Hopper and Blackwell—proves open inference engines are now co-designed ahead of frontier model launches. Self-hosters gain immediate multi-generation hardware paths instead of waiting months for community quantization fixes.",
+      "editorialTakeZh": "首发即完整支持亚马逊 1.1T 总参数/55B 激活的开源旗舰 Ergo，并配套 Hopper/Blackwell 部署方案、MXFP4/MXFP8 权重及 5 层 DSpark 推测器，表明开源引擎已进入与模型厂联合前置适配时代，大幅缩短自托管落地等待。"
+    },
+    {
+      "id": "vllm-team-2026-11-30-suffix-decoding-on-the-gpu-draft-model-free-speculation-in-vllm-s-model-runner-v-cf7532ac",
+      "entityId": "vllm-team",
+      "date": "2026-11-30",
+      "title": "Suffix Decoding on the GPU: Draft-Model-Free Speculation in vLLM's Model Runner V2",
+      "editorialTake": "Moving suffix decoding onto the GPU inside Model Runner V2 removes both draft-model VRAM overhead and the Arctic Inference dependency while staying faster than non-speculative serving up to 256 concurrent requests. For self-hosted coding and agent backends with repetitive structure, this becomes the lowest-friction speculation baseline to turn on first.",
+      "editorialTakeZh": "在 Model Runner V2 内实现纯 GPU 后缀解码，既省去草稿模型显存与 Arctic Inference 依赖，又在高达 256 并发时保持正收益。对于重复结构密集的自托管代码与智能体服务，这是运维成本最低的首选加速基线。"
+    },
+    {
+      "id": "vllm-team-2026-11-23-skip-the-dram-tier-mori-umbp-runs-the-agentic-kv-cache-on-nvme-e63f58c9",
+      "entityId": "vllm-team",
+      "date": "2026-11-23",
+      "title": "Skip the DRAM Tier: MoRI UMBP Runs the Agentic KV Cache on NVMe",
+      "editorialTake": "When real coding-agent traffic averages 142K-token turns with >96% prefix reuse, buying massive host DRAM solely to hold cold session KV states breaks unit economics. MoRI UMBP's NVMe-direct pool reframes cluster sizing around SSD endurance and hit-rate leverage, where every extra 1% prefix hit can unlock double-digit throughput gains.",
+      "editorialTakeZh": "面对中位 142K 令牌且前缀复用超 96% 的真实编码智能体流量，堆砌昂贵主机 DRAM 存放冷会话 KV 已难以为继。MoRI UMBP 直落 NVMe 重塑了集群成本模型，但团队需同步引入 SSD 写入寿命监控。"
+    },
+    {
+      "id": "vllm-team-2026-11-16-vllm-v0-34-0-10-new-models-extensible-kv-cache-on-by-default-model-runner-v1-rem-00d20be0",
+      "entityId": "vllm-team",
+      "date": "2026-11-16",
+      "title": "vLLM v0.34.0: 10 new models, extensible KV cache on by default, Model Runner V1 removed",
+      "editorialTake": "vLLM v0.34.0 is a major architectural cutoff rather than a routine bump. Defaulting extensible KV caching with gpu_memory_utilization=1.0 unlocks substantial throughput on Blackwell and MI355X, but removing Model Runner V1, changing default block size from 16 to 64, and requiring huggingface_hub >= 2.0.0 demand careful staging validation.",
+      "editorialTakeZh": "vLLM v0.34.0 是重要架构分水岭：默认可扩展 KV 缓存释放 Blackwell/MI355X 吞吐，但移除 MRV1、块大小改为 64 且要求 huggingface_hub >= 2.0，升级须严测。"
+    },
+    {
+      "id": "radixark-team-2026-12-02-paged-experts-serving-moe-models-larger-than-your-gpu-in-sglang-57850992",
+      "entityId": "radixark-team",
+      "date": "2026-12-02",
+      "title": "Paged Experts: serving MoE models larger than your GPU in SGLang",
+      "editorialTake": "Treating VRAM as a GPU-graph-managed cache over host RAM and NVMe lets teams run trillion-parameter sparse MoE models without matching total weight size in HBM. Operators should still benchmark expert-routing locality under production traffic: when batch diversity thrashes hot experts across slower PCIe links, decode tail latency degrades quickly.",
+      "editorialTakeZh": "把 GPU 显存改造成由执行图自主调度的 MoE 专家缓存，使小集群也能跑通超显存的万亿稀疏模型。上线前需用真实多租户流量压测专家局部性：一旦并发路由过于分散导致跨 PCIe 频繁换页，解码尾延迟会迅速恶化。"
+    },
+    {
+      "id": "radixark-team-2026-11-30-sglang-adds-reflection-s-ai-safety-tools-activation-monitors-and-per-token-conte-54180616",
+      "entityId": "radixark-team",
+      "date": "2026-11-30",
+      "title": "SGLang adds Reflection's AI safety tools: activation monitors and per-token content classification",
+      "editorialTake": "Embedding activation monitors and Iris per-token classifiers directly into SGLang's serving engine closes one of self-hosting's biggest gaps versus proprietary APIs. Scoring streams inside /v1/classify with prefill CUDA graphs avoids the latency penalty of chaining separate moderation microservices while giving safety teams deeper signal than post-hoc regex filters.",
+      "editorialTakeZh": "将激活监测与 Iris 逐令牌内容分类直接集成进 SGLang 推理引擎，补齐了自托管模型相对闭源 API 的关键安全短板。借助 Prefill CUDA 图在引擎内实时打分，既避免串联独立审核服务的延迟叠加，也远胜事后正则过滤。"
+    },
+    {
+      "id": "mistral-team-2026-12-02-content-authenticity-and-detection-tools-for-generative-ai-transparency-a5c447fb",
+      "entityId": "mistral-team",
+      "date": "2026-12-02",
+      "title": "Content authenticity and detection tools for generative AI transparency",
+      "editorialTake": "Pairing imperceptible watermarking with C2PA metadata and a public verification API gives European enterprises a ready-made blueprint for EU AI Act transparency obligations. Keeping marking default-on in Vibe while leaving API and Studio opt-in strikes a pragmatic balance—letting B2B developers govern provenance explicitly per customer workflow.",
+      "editorialTakeZh": "将隐形水印、C2PA 元数据与公开/API 检测工具打包交付，为欧洲企业应对欧盟 AI 法案透明化要求提供了即插即用方案。在 Vibe 默认开启而在 API/Studio 保留按需开关，兼顾了消费端合规与 B2B 定制需求。"
+    },
+    {
+      "id": "mistral-team-2026-12-02-glm-5-4-now-available-on-mistral-cloud-on-day-zero-4161f1fa",
+      "entityId": "mistral-team",
+      "date": "2026-12-02",
+      "title": "GLM-5.4 now available on Mistral Cloud on day zero",
+      "editorialTake": "Hosting Z.ai's Loop Transformer flagship GLM-5.4 on European infrastructure on launch day signals a new geopolitical distribution playbook: Chinese frontier labs achieve sovereign EU enterprise compliance by partnering with regional clouds, while Mistral expands its Studio catalog beyond first-party weights without compromising European data residency.",
+      "editorialTakeZh": "Z.ai 旗舰模型 GLM-5.4 首发即落地欧洲本土基础设施 Mistral Cloud，勾勒出新的全球分发范式：中国前沿实验室借区域云伙伴快速打通欧洲数据主权合规门槛，Mistral 则在不牺牲本地合规前提下丰富了模型目录。"
+    },
+    {
+      "id": "mistral-team-2026-10-29-mistral-large-4-le-chonk-is-now-open-weight-4ab082f9",
+      "entityId": "mistral-team",
+      "date": "2026-10-29",
+      "title": "Mistral Large 4 (Le Chonk) is now open weight",
+      "editorialTake": "Cutting hosted pricing roughly in half ($0.70/$2.10) within three weeks of preview while releasing 1T-parameter multimodal weights resets price-performance pressure on Western closed APIs. Legal teams should still inspect the Mistral Ecosystem Open-Weight license closely: it behaves like MIT for internal enterprise self-hosting, but excludes uncontracted Model-as-a-Service resellers.",
+      "editorialTakeZh": "预览仅三周便将托管价近乎腰斩至 $0.70/$2.10 并开源万亿多模态权重，对欧美闭源旗舰构成直接定价冲击。不过企业法务需留意其改良 MIT 许可条款：内部自托管自由开放，但对外提供 MaaS 商业托管仍需单独授权。"
+    },
+    {
+      "id": "xai-team-2026-11-30-cursor-is-now-grok-build-ececde27",
+      "entityId": "xai-team",
+      "date": "2026-11-30",
+      "title": "Cursor is now Grok Build",
+      "editorialTake": "Folding Cursor into Grok Build completes the vertical integration of frontier model lab, IDE surface, terminal agent harness, and agent-first repository (Grok Origin). Keeping third-party models inside Grok Build prevents immediate developer defection, yet engineering leaders should track long-term vendor neutrality if model-specific agent features begin skewing toward Grok.",
+      "editorialTakeZh": "Cursor 正式并入 Grok Build，完成了模型厂商对桌面 IDE、终端代理与代码仓（Grok Origin）的垂直整合。保留第三方模型入口虽稳住了存量开发者，但企业仍需警惕后续高阶智能体特性向自有模型倾斜的锁定风险。"
+    },
+    {
+      "id": "xai-team-2026-10-14-introducing-grok-voice-3-0-e92ae457",
+      "entityId": "xai-team",
+      "date": "2026-10-14",
+      "title": "Introducing Grok Voice 3.0",
+      "editorialTake": "Holding API pricing flat while pushing reported full-duplex turn-taking and sub-second support-call benchmarks higher proves voice inference is entering an economies-of-scale phase backed by high-volume consumer telemetry from Tesla and SpaceX. For voice-agent builders, interruption accuracy now matters more than raw voice naturalness when evaluating speech-to-speech endpoints.",
+      "editorialTakeZh": "在维持 API 单价不变的前提下大幅拉高全双工打断与亚秒客服基准表现，体现出依托 Tesla 与 SpaceX 海量日常对话沉淀的规模红利。对语音智能体开发者而言，打断与轮次控制准确率已比单纯音色拟真更关键。"
+    },
+    {
+      "id": "deepseek-team-2026-11-13-deepseek-opens-its-full-suite-of-application-apis-to-developers-748bb3c0",
+      "entityId": "deepseek-team",
+      "date": "2026-11-13",
+      "title": "DeepSeek opens its full suite of application APIs to developers",
+      "editorialTake": "Exposing web search, URL reading, file input, safety checks, ASR, and TTS via parameters on existing endpoints shifts DeepSeek from a raw token wholesaler to a vertically integrated application platform. Teams can strip out third-party crawler and speech glue code—at the trade-off of deeper coupling to server-managed context assembly.",
+      "editorialTakeZh": "将联网搜索、网页抓取、文件解析、安全审核与 ASR/TTS 以参数化方式直接融入现有接口，标志着 DeepSeek 从纯令牌批发转向全栈应用平台。开发者可大幅精简外围胶水服务，但也需评估服务端自动组装上下文带来的黑盒耦合。"
+    },
+    {
+      "id": "deepseek-team-2026-10-17-deepseek-opens-its-in-house-search-fetch-api-and-upgrades-v4-1-flash-a5273d86",
+      "entityId": "deepseek-team",
+      "date": "2026-10-17",
+      "title": "DeepSeek opens its in-house Search & Fetch API and upgrades V4.1 Flash",
+      "editorialTake": "Upgrading deepseek-flash in place with unchanged pricing while opening an in-house search engine removes a major cost and latency tax for grounded Chinese and global agents. Because the unversioned deepseek-flash alias silently points to the 1017 weights, teams with strict prompt regressions should snapshot eval outputs whenever in-place refreshes land.",
+      "editorialTakeZh": "保持价格与调用方式不变原地升级 V4.1 Flash，并向开发者开放自研搜索与抓取接口，显著压低了联网智能体的链路成本。由于无版本号别名 deepseek-flash 会直接切换至新版权重，对输出稳定性敏感的业务应建立原地刷新回归基线。"
+    }
+  ]
+}

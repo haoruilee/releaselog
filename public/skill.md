@@ -17,6 +17,7 @@ These fields are for agent context, not a blog post:
 - `entityId` / `entityName` — lab or product (`openai-team`, `anthropic-team`, `claude-product`, `api-team`, `ai-events`, and others from the entity list)
 - `kind` — `release` (shipped) or `event` (conference or scheduled). Keep them separate when you summarize launches.
 - `whatChanged` — one-line change summary
+- `editorialTake` / `editorialTakeZh` — optional original ReleaseLog editorial commentary (EN / ZH) explaining engineering impact or migration tradeoffs; keep clearly distinct from official vendor facts
 - `importance` — `1`, `2`, or `3` (higher is more important)
 - `date`, `title`, `tags`, `audience` (`end_user` | `developer` | `admin` | `partner`), `status` (`stable` | `preview` | `beta` | `deprecated`), `sourceUrl`
 
@@ -28,14 +29,16 @@ Trend summaries add `brief` (`headline`, `summary`, `notableLaunches`, `notableE
 - `GET https://releaselog.site/api/v1/releases/recent?days=30&limit=50`
 - `GET https://releaselog.site/api/v1/entity-releases/{entityId}?from=YYYY-MM-DD&to=YYYY-MM-DD`
 - `GET https://releaselog.site/api/v1/entities/{entityId}`
+- `GET https://releaselog.site/api/v1/editorial?entity={entityId}&genre={genre}&limit=20&includeBody=1`
 - `GET https://releaselog.site/api/v1/export.ndjson`
 
-Filters on recent and entity release queries: `days`, `limit`, `offset`, `entity`, `tag`, `audience`, `status`. Entity release queries also take `from` and `to`. On the server, `GET /api/v1/entities` rewrites to the entity list and `GET /api/v1/entities/{entityId}/releases` rewrites to entity releases.
+Filters on recent and entity release queries: `days`, `limit`, `offset`, `entity`, `tag`, `audience`, `status`. Entity release queries also take `from` and `to`. On the server, `GET /api/v1/entities` rewrites to the entity list and `GET /api/v1/entities/{entityId}/releases` rewrites to entity releases. Editorial queries accept `entity`, `genre` (`commentary` | `data-briefing` | `weekly-briefing` | `guide` | `field-note`), `limit` (1–100), and `includeBody=1` for full sections, tables, and sources (EN + ZH).
 
-Atom (poll these; entries link back to the calendar):
+Atom (poll these; entries link back to the calendar or guides):
 
 - `https://releaselog.site/feeds/atom.xml`
 - `https://releaselog.site/feeds/{entityId}/atom.xml`
+- `https://releaselog.site/feeds/editorial.xml`
 
 ## Workflow
 

@@ -6,7 +6,7 @@
     "pricing": "Pricing",
     "subscribe": "Subscribe",
     "privacy": "Privacy",
-    "guides": "Guides",
+    "guides": "Guides & Analysis",
     "back_home": "← ReleaseLog"
   },
   "headline": {
@@ -43,7 +43,8 @@
     "close": "Close",
     "for": "For:",
     "before": "Before:",
-    "event_badge": "event"
+    "event_badge": "event",
+    "releaselog_take": "ReleaseLog Take"
   },
   "footer": {
     "subscribe_label": "Subscribe",
@@ -126,9 +127,11 @@
     "editorial": "Advertising is clearly labeled. Sponsorship does not influence editorial decisions or the events we report."
   },
   "site": {
-    "guides_title": "Make sense of the changes",
-    "guides_intro": "Source-backed guides to workload fit, operational tradeoffs and verification.",
-    "guides_link": "Read the guides",
+    "guides_title": "Guides & Analysis",
+    "guides_intro": "Original AI release commentary, cadence data reports, developer guides, and project field notes.",
+    "guides_link": "Browse all guides & analysis",
+    "entity_analysis_title": "Analysis & guides for {name}",
+    "editorial_feed": "Editorial Atom",
     "calendar": "Calendar",
     "navigation": "Main navigation",
     "menu": "Open navigation",

@@ -1,18 +1,42 @@
 [
   {
+    "slug": "q4-2026-ai-shipping-cadence-data-report",
+    "title": "Q4 2026 AI Shipping Cadence: What 1,234 Tracked Releases and 7,944 Candidates Reveal",
+    "description": "Data briefing from ReleaseLog's merged corpus of 1,234 tracked releases and 7,944 official-feed candidates across 19 AI entities, examining Q4 2026 shipping velocity, the 14.5% signal-to-noise ratio, and explicit collector-window boundaries.",
+    "genre": "data-briefing",
+    "publishedAt": "2026-12-03",
+    "zh": {
+      "title": "2026 年 Q4 AI 发布节奏数据报告：1,234 条收录发布与 7,944 条候选变更揭示了什么",
+      "description": "基于 ReleaseLog 跨 19 个 AI 实体去重合并后的 1,234 条发布记录与 7,944 条官方信源候选遥测数据，拆解 2026 年第四季度的发布密度、14.5% 信噪比真相与采集窗口方法论边界。"
+    }
+  },
+  {
+    "slug": "coding-agent-war-late-2026-claude-codex-devin-grok-kimi",
+    "title": "The Late-2026 Coding-Agent Consolidation: Claude Code, Codex, Devin, Grok Build, and Kimi Code Compared",
+    "description": "Architectural comparison of late-2026 AI coding-agent stacks after SpaceX's Cursor rebrand to Grok Build, Cognition's SWE-2.1 and Devin Desktop controls, Claude Code mods and Bedrock Managed Agents, OpenAI Codex quota expansion, Kimi Code's AGENTS.md workflow, and Google CodeMender v0.25.0.",
+    "genre": "commentary",
+    "publishedAt": "2026-12-03",
+    "zh": {
+      "title": "2026 年底编程智能体整合战：Claude Code、Codex、Devin、Grok Build 与 Kimi Code 架构对比",
+      "description": "深度对比 2026 年底六大编程智能体技术栈：Cursor 正式更名为 Grok Build、Cognition 推出 SWE-2.1 与 Devin Desktop 管理控制、Claude Code Mods 与 Bedrock 托管智能体、OpenAI Codex 额度翻倍、Kimi Code 全局 AGENTS.md 及 Google CodeMender 沙箱加固。"
+    }
+  },
+  {
+    "slug": "api-deprecation-survival-guide-2026",
+    "title": "Hard Retirements vs. Silent Auto-Routing: Surviving the 2026 AI Model Deprecation Wave",
+    "description": "Operational analysis of late-2026 model deprecations across Anthropic, Google DeepMind, OpenAI, xAI, and Mistral — comparing 1-day to 61-day notice periods, hard API errors versus silent tier downgrades, and how to harden production pipelines.",
+    "genre": "commentary",
+    "publishedAt": "2026-12-03",
+    "zh": {
+      "title": "硬下线与静默路由：如何熬过 2026 年 AI 模型 API 弃用潮",
+      "description": "全面复盘 2026 年底 Anthropic、Google DeepMind、OpenAI、xAI 与 Mistral 的模型弃用潮：从 1 天到 61 天的预警窗口、硬报错与静默降级路由的隐蔽陷阱，以及生产系统的防断流清单。"
+    }
+  },
+  {
     "slug": "collected-is-not-published",
-    "title": "Why we separate collected changes from published releases"
-  },
-  {
-    "slug": "event-dates-and-stable-identity",
-    "title": "Event dates and stable identity: lessons from our reset feed"
-  },
-  {
-    "slug": "count-rendered-cards-not-html-markers",
-    "title": "Why our page check counted six markers but only three cards"
-  },
-  {
-    "slug": "what-static-asset-rollback-proves",
-    "title": "What our static-asset rollback checks actually prove"
+    "title": "Why we separate collected changes from published releases",
+    "description": "Field note on keeping ReleaseLog's candidate collection stage apart from the publication application step, and on what our controlled normalizer fixtures do and do not establish.",
+    "genre": "field-note",
+    "publishedAt": "2026-11-10"
   }
 ]

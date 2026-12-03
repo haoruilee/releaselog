@@ -1,0 +1,1274 @@
+{
+  "sources": [
+    {
+      "id": "q4a-releaselog-pipeline",
+      "kind": "project-record",
+      "title": "ReleaseLog editorial methodology: why collected candidates are separated from published releases",
+      "url": "https://releaselog.site/guides/collected-is-not-published",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-openai-chatgpt-notes",
+      "title": "OpenAI ChatGPT release notes",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-gemini-api-changelog",
+      "title": "Google Gemini API changelog",
+      "url": "https://ai.google.dev/gemini-api/docs/changelog?hl=en",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-aistudio-changelog",
+      "title": "Google AI Studio and Gemini API release notes",
+      "url": "https://aistudio.google.com/docs/changelog?hl=en&auto_signin=false",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-claude-api-notes",
+      "title": "Anthropic Claude API release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-anthropic-rust-api",
+      "title": "Anthropic Engineering: migrating the Messages API to Rust",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-vllm-releases",
+      "title": "vLLM official GitHub releases",
+      "url": "https://github.com/vllm-project/vllm/releases",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-grok-build-cursor",
+      "title": "xAI / Grok News: Cursor is now Grok Build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-grok-build-memory",
+      "title": "xAI News: Memory in Grok Build",
+      "url": "https://x.ai/news/grok-build-memory",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-cognition-swe-2-1",
+      "title": "Cognition: Introducing SWE-2.1",
+      "url": "https://cognition.com/blog/swe-2-1",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-cognition-swe-2-flash",
+      "title": "Cognition: Introducing SWE-2 Flash",
+      "url": "https://cognition.com/blog/swe-2-flash",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-devin-desktop-changelog",
+      "title": "Cognition Devin Desktop (Windsurf) changelog",
+      "url": "https://docs.devin.ai/desktop/changelog",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-kimi-code-whats-new",
+      "title": "Moonshot AI Kimi Code What's New",
+      "url": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-claude-code-mods",
+      "title": "Anthropic Claude Blog: Customize Claude Code with mods",
+      "url": "https://claude.com/blog/claude-code-mods",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-codemender-release-notes",
+      "title": "Google Cloud Gemini Enterprise Agent Platform release notes (CodeMender v0.25.0)",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes#December_02_2026",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-mistral-changelogs",
+      "title": "Mistral AI official changelogs",
+      "url": "https://docs.mistral.ai/resources/changelogs",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-xai-release-notes",
+      "title": "xAI Developer API release notes",
+      "url": "https://docs.x.ai/developers/release-notes",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-zai-glm-5-4",
+      "title": "Z.ai GLM-5.4 official documentation",
+      "url": "https://docs.z.ai/guides/llm/glm-5.4",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-mistral-glm-5-4",
+      "title": "Mistral News: GLM-5.4 now available on Mistral Cloud on day zero",
+      "url": "https://mistral.ai/news/glm-5-4/",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-kimi-k3-1-pro",
+      "title": "Moonshot AI: Introducing Kimi K3.1 Pro",
+      "url": "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-vllm-kimi-k3-1-pro",
+      "title": "vLLM Blog: vLLM Delivers Day-0 Support for Kimi K3.1 Pro",
+      "url": "https://vllm.ai/blog/2026-11-04-kimi-k31-pro",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-vllm-speculators-kimi",
+      "title": "vLLM Blog: Inferact and Red Hat AI bring speculative decoding to Kimi K3.1 Pro and Muse Spark Open",
+      "url": "https://vllm.ai/blog/2026-12-01-inferact-redhat-speculative-decoding",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-minimax-m3-1-flash",
+      "title": "MiniMax Blog: MiniMax M3.1 Flash",
+      "url": "https://www.minimax.io/blog/minimax-m31f",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-minimax-h3-image",
+      "title": "MiniMax Blog: MiniMax H3-Image",
+      "url": "https://www.minimax.io/blog/minimax-h3-image",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-vllm-minimax-h3-rubin",
+      "title": "vLLM Blog: vLLM-Omni adds day-0 support for MiniMax H3-Image on NVIDIA Vera Rubin",
+      "url": "https://vllm.ai/blog/2026-11-12-minimax-h3-image-rubin",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-deepseek-updates",
+      "title": "DeepSeek API official updates changelog",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-seedream-5-5",
+      "title": "ByteDance Seed: Introducing Seedream 5.5",
+      "url": "https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-seedrealtime",
+      "title": "ByteDance Seed: SeedRealtime Audio-Visual Full-Duplex LLM Released",
+      "url": "https://seed.bytedance.com/en/blog/seedrealtime-audio-visual-full-duplex-llm-released-toward-omni-modal-natural-interaction",
+      "checked": "2026-12-03"
+    },
+    {
+      "id": "q4a-anthropic-glm-5-3-redteam",
+      "title": "Anthropic Research: GLM-5.3 and the spread of advanced cyber capabilities",
+      "url": "https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities",
+      "checked": "2026-12-03"
+    }
+  ],
+  "articles": [
+    {
+      "slug": "q4-2026-ai-shipping-cadence-data-report",
+      "title": "Q4 2026 AI Shipping Cadence: What 1,234 Tracked Releases and 7,944 Candidates Reveal",
+      "description": "Data briefing from ReleaseLog's merged corpus of 1,234 tracked releases and 7,944 official-feed candidates across 19 AI entities, examining Q4 2026 shipping velocity, the 14.5% signal-to-noise ratio, and explicit collector-window boundaries.",
+      "genre": "data-briefing",
+      "entityIds": [
+        "openai-team",
+        "google-deepmind-team",
+        "api-team",
+        "vllm-team",
+        "anthropic-team"
+      ],
+      "releaseIds": [
+        "openai-team-2026-10-29-openai-doubles-work-and-codex-usage-on-pro-and-business-premium-plans-3a0dc6dd",
+        "google-deepmind-team-2026-10-13-gemini-4-argon-generally-available-ga-30ddc02c",
+        "api-team-2026-11-30-claude-sonnet-4-5-retired-on-the-claude-api-78e727df",
+        "vllm-team-2026-11-04-vllm-delivers-day-0-support-for-kimi-k3-1-pro-38fd33ed",
+        "anthropic-team-2026-11-25-messages-api-migrated-to-rust-5369522b"
+      ],
+      "sourceIds": [
+        "q4a-releaselog-pipeline",
+        "q4a-openai-chatgpt-notes",
+        "q4a-gemini-api-changelog",
+        "q4a-claude-api-notes",
+        "q4a-vllm-releases",
+        "q4a-anthropic-rust-api"
+      ],
+      "keyTakeaways": [
+        "ReleaseLog's deduplicated corpus totals 1,234 entries across 19 entities (367 static seed entries plus 867 database-published releases), including 1,157 dated in 2026 and 354 in Q4 (353 released Oct 1–Dec 2 plus one scheduled Dec 7 conference entry).",
+        "An explicit methodological disclosure governs every trend line: automated database ingestion paused from July through September 2026 (zero rows created), so Q3's 104 entries reflect curation and backfill rather than a lab slowdown.",
+        "Only 14.5% of collected official-source changes become approved release signals (1,148 approved, 6,751 rejected, and 45 pending out of 7,944 candidates across 50 active feeds), and those 1,148 approvals deduplicate to 867 distinct published releases.",
+        "Channel format drives signal density far more than vendor size: structured developer feeds like RadixArk (38.3%), Claude API (31.6%), and vLLM (27.7%) far outperform help-center and marketing monitors like Claude Product (5.8%)."
+      ],
+      "dataTables": [
+        {
+          "caption": "Q4 2026 tracked release volume by entity (as of Dec 3, 2026 snapshot)",
+          "headers": [
+            "Entity",
+            "Q4 2026 Entries",
+            "All-Time Corpus",
+            "Collection Basis in Q4"
+          ],
+          "rows": [
+            ["openai-team", "85", "201", "Full-quarter automated polling (ChatGPT, API, RSS)"],
+            ["google-deepmind-team", "59", "141", "Full-quarter automated polling (Gemini API, Vertex, blogs)"],
+            ["api-team (Claude API)", "46", "129", "Full-quarter automated polling (platform release notes)"],
+            ["vllm-team", "45", "102", "Full-quarter automated polling (GitHub releases + blog)"],
+            ["anthropic-team", "42", "253", "Full-quarter automated polling (sitemap + release notes)"],
+            ["claude-product", "17", "94", "Full-quarter automated polling (help center + articles)"],
+            ["mistral-team / xai-team", "10 each", "56 / 80", "Full-quarter automated polling (changelogs + news)"],
+            ["ai-events", "9 (8 + 1 Dec 7)", "63", "Curated event calendar + automated event pages"],
+            ["radixark-team", "7", "47", "Full-quarter automated polling (SGLang + LMSYS)"],
+            ["deepseek-team", "3", "34", "Full-quarter automated polling (API updates + sitemap)"],
+            ["8 newly onboarded Tier-1 labs", "21 combined (1–4 each)", "34 combined", "Curated static baselines; live polling onboarded early Dec"]
+          ]
+        },
+        {
+          "caption": "Selected high-volume official vendor feeds: candidate approval rates in release_candidates (Dec 3, 2026 audit snapshot)",
+          "headers": [
+            "Entity",
+            "Approved",
+            "Rejected",
+            "Approval Rate",
+            "Primary Feed Shape"
+          ],
+          "rows": [
+            ["radixark-team", "31", "49", "38.3%", "GitHub releases + technical blog sitemap"],
+            ["api-team", "98", "212", "31.6%", "Dated developer API changelog"],
+            ["vllm-team", "88", "230", "27.7%", "GitHub releases + engineering blog"],
+            ["google-deepmind-team", "116", "398", "22.1%", "API changelog + Atom/RSS feeds"],
+            ["openai-team", "165", "682", "19.3%", "News RSS + help center + API changelog"],
+            ["anthropic-team", "282", "1,777", "13.7%", "Broad corporate sitemap (news + research)"],
+            ["xai-team", "70", "592", "10.6%", "News pages + developer release notes"],
+            ["mistral-team", "35", "308", "10.2%", "News index + docs changelog"],
+            ["claude-product", "85", "1,370", "5.8%", "Help center + broad product articles"]
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Corpus scope and mandatory collector-gap disclosure",
+          "kind": "documented",
+          "sourceIds": [
+            "q4a-releaselog-pipeline"
+          ],
+          "paragraphs": [
+            "As of December 3, 2026, ReleaseLog's deduplicated production corpus holds 1,234 tracked releases and calendar events across 19 AI labs, inference engines, and industry calendars. That total merges 367 curated static baseline entries with 867 database-published rows from automated ingestion, with zero ID collisions. Exactly 1,157 entries carry 2026 dates (alongside 77 pre-2026 historical baseline records), distributed as 188 in Q1, 511 in Q2, 104 in Q3, and 354 in Q4 (353 releases dated October 1 through December 2 — 185 in October, 140 in November, and 28 in the first two days of December — plus one scheduled December 7 NeurIPS 2026 calendar entry, bringing November–December to 169 entries).",
+            "Any honest reading of those quarterly totals requires a prominent methodological caveat. Inspecting creation timestamps in our published_releases table shows active automated ingestion during May (184 rows) and June (252 rows), followed by a complete collection hiatus from July through September (zero automated rows created), before continuous collection resumed in October (244 rows), November (159 rows), and early December (28 rows). Consequently, the dip to 104 entries in Q3 reflects our collector downtime plus selective backfill — not a summer slowdown by frontier labs. Every cadence comparison in this briefing is therefore scoped strictly to the active Q4 window."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Q4 2026 leaderboard: concentration and feed topology",
+          "kind": "data",
+          "sourceIds": [
+            "q4a-openai-chatgpt-notes",
+            "q4a-gemini-api-changelog",
+            "q4a-claude-api-notes",
+            "q4a-vllm-releases",
+            "q4a-anthropic-rust-api"
+          ],
+          "paragraphs": [
+            "Within the active Q4 window, shipping output is tightly concentrated among four organizations that treat continuous web and API iteration as a weekly operational rhythm. OpenAI leads single-entity volume with 85 tracked Q4 releases across ChatGPT, Codex, and API updates, followed by Google DeepMind with 59 entries spanning Gemini API model transitions, Vertex/Enterprise Agent releases, and developer tooling. Just behind them sit Anthropic's Claude API track (46), open-source inference engine vLLM (45), Anthropic's corporate/research surface (42), and Claude Product (17).",
+            "Notice how organizational taxonomy shapes raw rankings. ReleaseLog tracks Anthropic across three distinct calendars — api-team, anthropic-team, and claude-product — because API developers, security researchers, and consumer Claude subscribers need separate signal streams. Combined, those three Anthropic tracks account for 105 Q4 items, illustrating why comparing single-entity counts without inspecting feed boundaries produces distorted conclusions. Equally important, vLLM's 45 Q4 entries put an open-source serving project ahead of every mid-tier model lab in shipping tempo, driven by day-zero model bring-up posts and rapid engine releases. Meanwhile, eight newly onboarded Tier-1 entities — Cognition, Hugging Face, NVIDIA AI, Meta AI, MiniMax, Moonshot, ByteDance Seed, and Z.ai — entered live automated collection only in early December; their 1 to 4 Q4 items represent curated static seed baselines and should not be compared head-to-head against full-quarter polled entities."
+          ],
+          "items": []
+        },
+        {
+          "heading": "The 14.5% approval rate: why official feeds are noisier than teams expect",
+          "kind": "observed",
+          "sourceIds": [
+            "q4a-releaselog-pipeline"
+          ],
+          "paragraphs": [
+            "Across 50 active official feeds (53 configured sources total, with 3 disabled), ReleaseLog's candidate ledger captured 7,944 page and feed changes at our December 3 audit snapshot. Of those, 1,148 were approved (14.5%), 6,751 were rejected (85.0%), and 45 remained pending review. Even more revealing, those 1,148 approved candidate signals collapse onto 867 distinct published releases — an average of 1.32 official announcements per canonical release — because major launches regularly fire simultaneously across a vendor's changelog, RSS feed, and marketing blog.",
+            "Breaking down approval rates by entity exposes the real driver of changelog noise: publishing format, not vendor prestige. Channels structured around versioned developer artifacts convert cleanly — RadixArk/SGLang sits at 38.3% (31 of 81), Claude API at 31.6% (98 of 310), and vLLM at 27.7% (88 of 318). By contrast, broad web sitemaps and support centers generate relentless churn from copy edits, navigation changes, customer case studies, and policy posts: Anthropic's broad corporate feed converts at 13.7% (282 of 2,060), xAI at 10.6% (70 of 662), Mistral at 10.2% (35 of 344), and Claude Product's help-center monitor at just 5.8% (85 of 1,459)."
+          ],
+          "items": []
+        },
+        {
+          "heading": "What Q4 shipping cadence means for engineering teams",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-openai-chatgpt-notes",
+            "q4a-gemini-api-changelog",
+            "q4a-claude-api-notes",
+            "q4a-vllm-releases"
+          ],
+          "paragraphs": [
+            "Two structural lessons jump out of the Q4 ledger. First, the center of gravity in AI engineering velocity has shifted from quarterly flagship launches to continuous platform churn. Roughly 353 releases landed across 63 calendar days from October 1 through December 2 — more than five verified vendor changes per day — and the highest-impact items were frequently silent operational shifts: API deprecations, pricing transitions, Rust runtime migrations, managed-agent betas, and day-zero serving kernels rather than headline model cards.",
+            "Second, subscribing directly to raw vendor RSS feeds or page-change alerts guarantees alert fatigue. When 85% of raw changes on official vendor domains are non-release noise — and when a real launch echoes across 1.32 feeds on average — teams that pipe uncurated sitemaps into Slack end up muting the exact channel that later carries a 30-day deprecation notice. Separating structured developer changelogs from corporate blogs, deduplicating cross-channel announcements, and preserving explicit collection-window metadata are prerequisites for turning release tracking into reliable engineering intelligence."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Checklist: reading AI release velocity without getting misled",
+          "kind": "checklist",
+          "sourceIds": [
+            "q4a-releaselog-pipeline"
+          ],
+          "paragraphs": [],
+          "items": [
+            "Verify collection continuity before comparing quarters; never treat a collector hiatus or backfill window as proof that a vendor slowed down.",
+            "Check entity boundaries before ranking organizations — splitting API, product, and corporate research calendars changes raw headline counts.",
+            "Separate newly onboarded static-baseline entities from continuously polled feeds whenever comparing recent quarterly volume.",
+            "Route high-signal structured feeds (API changelogs and GitHub releases) into engineering alert channels, and keep broad marketing sitemaps out of on-call workflows.",
+            "Deduplicate multi-channel vendor posts onto one canonical release identity so a single launch is not double-counted across blog, RSS, and docs."
+          ]
+        }
+      ],
+      "authorMethod": "Compiled directly from ReleaseLog's deduplicated production corpus (367 static entity JSON records merged with 867 PostgreSQL published_releases rows) and release_candidates telemetry captured on December 3, 2026. All quarterly counts and collector-window boundaries were verified by SQL against creation timestamps prior to publication.",
+      "featured": true,
+      "publishedAt": "2026-12-03",
+      "reviewedAt": "2026-12-03",
+      "zh": {
+        "title": "2026 年 Q4 AI 发布节奏数据报告：1,234 条收录发布与 7,944 条候选变更揭示了什么",
+        "description": "基于 ReleaseLog 跨 19 个 AI 实体去重合并后的 1,234 条发布记录与 7,944 条官方信源候选遥测数据，拆解 2026 年第四季度的发布密度、14.5% 信噪比真相与采集窗口方法论边界。",
+        "authorMethod": "直接统计自 ReleaseLog 截至 2026 年 12 月 3 日的去重生产语料库（367 条静态实体 JSON 记录合并 867 条 PostgreSQL published_releases 记录）及 release_candidates 候选遥测表；所有季度计数与采集空窗边界均在发布前通过 SQL 按创建时间逐一核验。",
+        "keyTakeaways": [
+          "ReleaseLog 去重后的全量语料覆盖 19 个实体共 1,234 条记录（367 条静态基线 + 867 条数据库发布记录，零 ID 冲突），其中 2026 年占 1,157 条，Q4 占 354 条（10 月 1 日至 12 月 2 日发布 353 条，另含 1 条 12 月 7 日 NeurIPS 2026 日程）。",
+          "必须明确披露采集方法论边界：自动化数据库入库在 2026 年 7–9 月经历过采集空窗（期间新增入库为 0），因此 Q3 的 104 条记录源于人工基线与事后补录，绝不能误读为前沿实验室在夏季放缓迭代。",
+          "在 50 个活跃官方信源捕获的 7,944 条候选变更中，仅 14.5% 通过审核（1,148 条通过、6,751 条驳回、45 条待审）；这 1,148 条通过信号最终去重归并为 867 条独立发布记录。",
+          "信源结构而非厂商体量决定了信噪比：RadixArk（38.3%）、Claude API（31.6%）与 vLLM（27.7%）等结构化开发者更新日志远高于帮助中心类页面监控（如 Claude Product 仅 5.8%）。"
+        ],
+        "dataTables": [
+          {
+            "caption": "2026 年 Q4 各实体收录发布量排行（截至 2026-12-03 快照）",
+            "headers": [
+              "实体",
+              "2026 Q4 条数",
+              "全量语料",
+              "Q4 采集口径"
+            ],
+            "rows": [
+              ["openai-team", "85", "201", "全季度自动化轮询（ChatGPT、API、RSS）"],
+              ["google-deepmind-team", "59", "141", "全季度自动化轮询（Gemini API、Vertex、博客）"],
+              ["api-team（Claude API）", "46", "129", "全季度自动化轮询（平台发布日志）"],
+              ["vllm-team", "45", "102", "全季度自动化轮询（GitHub Releases + 工程博客）"],
+              ["anthropic-team", "42", "253", "全季度自动化轮询（官网 Sitemap + 发布日志）"],
+              ["claude-product", "17", "94", "全季度自动化轮询（帮助中心 + 产品文章）"],
+              ["mistral-team / xai-team", "各 10 条", "56 / 80", "全季度自动化轮询（更新日志 + 新闻）"],
+              ["ai-events", "9（8 条 + 1 条 12/7 日程）", "63", "人工整理大会日程 + 自动化活动页面"],
+              ["radixark-team", "7", "47", "全季度自动化轮询（SGLang + LMSYS）"],
+              ["deepseek-team", "3", "34", "全季度自动化轮询（API 更新日志 + Sitemap）"],
+              ["8 个新接入一线实验室", "合计 21（各 1–4 条）", "合计 34", "静态精选基线；12 月初刚接入实时轮询"]
+            ]
+          },
+          {
+            "caption": "代表性高频官方信源候选审批率分布（release_candidates，2026-12-03 审计快照）",
+            "headers": [
+              "实体",
+              "通过数",
+              "驳回数",
+              "审批通过率",
+              "主要信源形态"
+            ],
+            "rows": [
+              ["radixark-team", "31", "49", "38.3%", "GitHub Releases + 技术博客 Sitemap"],
+              ["api-team", "98", "212", "31.6%", "按日期分节的开发者 API 更新日志"],
+              ["vllm-team", "88", "230", "27.7%", "GitHub Releases + 推理工程博客"],
+              ["google-deepmind-team", "116", "398", "22.1%", "API 更新日志 + Atom/RSS 订阅源"],
+              ["openai-team", "165", "682", "19.3%", "新闻 RSS + 帮助中心 + API 更新日志"],
+              ["anthropic-team", "282", "1,777", "13.7%", "广义官网 Sitemap（含新闻与研究文章）"],
+              ["xai-team", "70", "592", "10.6%", "官网新闻页 + 开发者发布日志"],
+              ["mistral-team", "35", "308", "10.2%", "新闻列表 + 文档更新日志"],
+              ["claude-product", "85", "1,370", "5.8%", "帮助中心 + 泛产品说明文章"]
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "语料口径与必须披露的采集空窗说明",
+            "kind": "documented",
+            "sourceIds": [
+              "q4a-releaselog-pipeline"
+            ],
+            "paragraphs": [
+              "截至 2026 年 12 月 3 日，ReleaseLog 去重后的生产语料库共收录 19 个 AI 实验室、推理引擎与行业日程的 1,234 条发布与事件记录，由 367 条人工校验静态基线与 867 条自动化入库的数据库发布记录合并而成，零 ID 冲突。其中 2026 年内共有 1,157 条（另有 77 条 2026 年前的历史基线），按季度分布为：Q1 共 188 条、Q2 共 511 条、Q3 共 104 条、Q4 共 354 条（包含 10 月 1 日至 12 月 2 日的 353 条已发布更新——10 月 185 条、11 月 140 条、12 月前两日 28 条——以及 1 条 12 月 7 日的 NeurIPS 2026 日程，11–12 月合计 169 条）。",
+              "任何严肃的数据解读都必须先交待采集边界。核查 published_releases 表的创建时间可以清晰看到：自动化采集在 5 月（184 条）与 6 月（252 条）处于活跃状态，7 至 9 月存在完整的采集空窗（自动化新增入库为 0），直至 10 月（244 条）、11 月（159 条）与 12 月初（28 条）才恢复连续运行。因此，Q3 账面上的 104 条仅反映静态基线与恢复后的补录，并不代表前沿实验室在三季度放缓了研发节奏。本报告的所有发布速度横向对比均严格限定在连续采集的 Q4 活跃窗口内。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "2026 年 Q4 发布量排行：头部集中与信源拆分效应",
+            "kind": "data",
+            "sourceIds": [
+              "q4a-openai-chatgpt-notes",
+              "q4a-gemini-api-changelog",
+              "q4a-claude-api-notes",
+              "q4a-vllm-releases",
+              "q4a-anthropic-rust-api"
+            ],
+            "paragraphs": [
+              "在 Q4 活跃观测窗口内，发布量高度集中在把周级 Web 与 API 迭代当作常态工程节奏的少数主体。OpenAI 以 85 条发布位居单一实体榜首，覆盖 ChatGPT、Codex 与平台变更；Google DeepMind 以 59 条紧随其后，横跨 Gemini API 模型切换、企业智能体平台与开发者工具。其后依次是 Claude API（46 条）、开源推理引擎 vLLM（45 条）、Anthropic 官方研究与主站（42 条）以及 Claude 产品线（17 条）。",
+              "需要特别留意分类颗粒度对排行榜观感的影响。为了让 API 工程师、安全研究者与终端订阅用户各取所需，ReleaseLog 将 Anthropic 拆分为 api-team、anthropic-team 与 claude-product 三条独立时间线；若合并计算，三者 Q4 合计达 105 条，足以说明脱离信源边界直接比拼单一实体计数极易产生误判。同样值得关注的是，开源服务框架 vLLM 以 45 条 Q4 记录超越绝大多数中型模型实验室，这源于密集的新模型首日适配与内核优化博文。此外，Cognition、Hugging Face、NVIDIA AI、Meta AI、MiniMax、Moonshot、ByteDance Seed 与 Z.ai 八个新接入的一线实验室在 12 月初才开启实时轮询，其 Q4 的 1–4 条记录属于静态精选基线，不能与全季度轮询实体直接等同比较。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "14.5% 审批通过率：为什么官方信源远比团队想象中嘈杂",
+            "kind": "observed",
+            "sourceIds": [
+              "q4a-releaselog-pipeline"
+            ],
+            "paragraphs": [
+              "在 50 个启用中的官方信源（总配置 53 个，其中 3 个已停用）上，截至 12 月 3 日审计快照，ReleaseLog 候选队列累计捕获了 7,944 次页面与订阅源变更：最终 1,148 条获批（14.5%）、6,751 条被驳回（85.0%）、45 条待审。更关键的是，这 1,148 条通过审批的候选信号最终归并到了 867 条独立发布记录上——平均每条正式发布对应 1.32 次官方触发，因为重要发布往往会在博客、更新日志与 RSS/Sitemap 中同步泛起涟漪。",
+              "按实体拆解审批率后，噪音的真正根源一目了然：决定信噪比的不是厂商名气，而是信息发布格式。以版本化工程产物为核心的通道转化率极高——RadixArk/SGLang 达 38.3%（31/81）、Claude API 为 31.6%（98/310）、vLLM 为 27.7%（88/318）。反观宽泛的官网 Sitemap 与帮助中心监控，则充斥着文案微调、导航改版、客户案例与政策通告：Anthropic 主站为 13.7%（282/2,060）、xAI 为 10.6%（70/662）、Mistral 为 10.2%（35/344），Claude Product 帮助中心更是低至 5.8%（85/1,459）。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "Q4 发布节奏对工程团队的真正启示",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-openai-chatgpt-notes",
+              "q4a-gemini-api-changelog",
+              "q4a-claude-api-notes",
+              "q4a-vllm-releases"
+            ],
+            "paragraphs": [
+              "从 Q4 数据中可以提炼出两条直接影响研发运维的判断。首先，AI 工程演进的重心已从季度级的“大版本发布会”彻底转向日更级的“平台静默演进”。10 月 1 日至 12 月 2 日的 63 天内落地了 353 条经核验的官方更新——平均每天超过 5 条——其中对生产系统杀伤力最大的往往并非头条模型卡，而是 API 弃用倒计时、计费切换、Rust 后端迁移、托管智能体公测与推理内核首日适配。",
+              "其次，直接把厂商原始 RSS 或网页变更监控接入团队告警群必然导致“告警麻木”。当官方域名上 85% 的原始变动都不是真正的功能或契约变更，且同一发布会在 1.32 个通道重复播报时，工程师很快就会将整个频道静音——并在几周后因此漏掉一条 30 天下线通知。将结构化 API 日志与营销博客解耦、跨渠道去重归并同一事件，并保留可审计的采集窗口元数据，才是把发布追踪转化为可靠工程情报的前提。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单：如何正确解读 AI 厂商的发布速度",
+            "kind": "checklist",
+            "sourceIds": [
+              "q4a-releaselog-pipeline"
+            ],
+            "paragraphs": [],
+            "items": [
+              "做跨季度对比前先核查采集连续性，切忌把采集器空窗或补录窗口误读为厂商研发减速。",
+              "比较厂商发布量时先对齐实体拆分口径，确认 API、消费级产品与研究主站是否分开统计。",
+              "将刚接入的静态基线实体与全季度持续轮询的实体分开评估，避免错误横向排名。",
+              "仅把高信噪比的结构化渠道（API 更新日志、GitHub Releases）接入值班告警，将官网营销 Sitemap 隔离在日常降噪队列之外。",
+              "建立跨渠道去重与稳定事件身份机制，防止同一发布在博客、文档和 RSS 中被重复计数。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "coding-agent-war-late-2026-claude-codex-devin-grok-kimi",
+      "title": "The Late-2026 Coding-Agent Consolidation: Claude Code, Codex, Devin, Grok Build, and Kimi Code Compared",
+      "description": "Architectural comparison of late-2026 AI coding-agent stacks after SpaceX's Cursor rebrand to Grok Build, Cognition's SWE-2.1 and Devin Desktop controls, Claude Code mods and Bedrock Managed Agents, OpenAI Codex quota expansion, Kimi Code's AGENTS.md workflow, and Google CodeMender v0.25.0.",
+      "genre": "commentary",
+      "entityIds": [
+        "claude-product",
+        "openai-team",
+        "cognition-team",
+        "xai-team",
+        "moonshot-team",
+        "google-deepmind-team",
+        "api-team"
+      ],
+      "releaseIds": [
+        "xai-team-2026-11-30-cursor-is-now-grok-build-ececde27",
+        "xai-team-2026-09-16-memory-in-grok-build-d793037d",
+        "cognition-2026-11-swe-2-1",
+        "cognition-2026-11-swe-2-flash",
+        "cognition-2026-12-desktop-admin-controls",
+        "moonshot-2026-11-kimi-code-update",
+        "claude-product-2026-10-01-customize-claude-code-with-mods-23bedf91",
+        "api-team-2026-12-02-claude-managed-agents-launched-in-beta-on-amazon-bedrock-9bb16a7d",
+        "openai-team-2026-10-29-openai-doubles-work-and-codex-usage-on-pro-and-business-premium-plans-3a0dc6dd",
+        "openai-team-2026-10-09-composer-predictions-in-codex-beta-48d4f5cf",
+        "google-deepmind-team-2026-12-02-codemender-v0-25-0-adds-deep-scan-progress-tracking-and-stronger-sandbox-guardra-58d536fe"
+      ],
+      "sourceIds": [
+        "q4a-grok-build-cursor",
+        "q4a-grok-build-memory",
+        "q4a-cognition-swe-2-1",
+        "q4a-cognition-swe-2-flash",
+        "q4a-devin-desktop-changelog",
+        "q4a-kimi-code-whats-new",
+        "q4a-claude-code-mods",
+        "q4a-claude-api-notes",
+        "q4a-openai-chatgpt-notes",
+        "q4a-codemender-release-notes"
+      ],
+      "keyTakeaways": [
+        "Standalone AI IDEs consolidated rapidly into vertically integrated model-and-agent stacks in late 2026: Cursor rebranded into the Grok Build desktop app on November 30 following SpaceX's August acquisition, while Cognition unified Devin and Devin Desktop (formerly Windsurf) around its own SWE-2 Flash and SWE-2.1 models.",
+        "The agent harness has overtaken autocomplete as the decisive control plane: Anthropic made Claude Code programmable with TypeScript mods (Oct 1) and cloud-governable via Amazon Bedrock Managed Agents (Dec 2), while Google's CodeMender v0.25.0 hardened read-only VCS/build sandbox mounts.",
+        "Vendors are splitting sharply on lock-in versus portability: Grok Build explicitly kept third-party models and markdown memory files, and Moonshot's Kimi Code embraced global AGENTS.md editing, whereas OpenAI used doubled Pro and Business Premium Codex quotas to anchor teams inside ChatGPT plans.",
+        "Security posture now diverges at the local-client layer: unsandboxed host-level extensibility like Claude Code mods relies on managed policy ordering (sec-default), whereas enterprise remediation agents like CodeMender enforce read-only repository metadata and delimiter sanitization."
+      ],
+      "dataTables": [
+        {
+          "caption": "Late-2026 coding-agent stacks compared across harness, memory, and enterprise control surfaces",
+          "headers": [
+            "Stack & Owner",
+            "Form Factors",
+            "Key Q4 2026 Milestones",
+            "Memory / Customization Primitive",
+            "Enterprise Governance Surface"
+          ],
+          "rows": [
+            ["Claude Code & Managed Agents (Anthropic)", "CLI, desktop app, Amazon Bedrock beta", "TypeScript mods (Oct 1); Bedrock Managed Agents beta (Dec 2)", "Event-hooking TypeScript mods in plugins; /diff built as replaceable mod", "First-loaded sec-default mod on Team/Enterprise; AWS IAM & billing on Bedrock"],
+            ["Codex (OpenAI)", "Desktop app, local & SSH threads, cloud", "Composer predictions beta (Oct 9); doubled Pro/Business quotas (Oct 29)", "Tab-accepted next-message Composer predictions (GPT-6 Astra / 6.1 Sol)", "ChatGPT Pro 100/200/500 & Business Premium plan limits"],
+            ["Grok Build (xAI / SpaceXSI)", "Desktop IDE (ex-Cursor) + companion TUI", "Markdown memory (Sep 16); Cursor rebranded to Grok Build (Nov 30)", "Workspace & global markdown topic notes; built-in third-party models", "Team collaboration features; bundled with Grok Bot and Grok Origin"],
+            ["Devin & Devin Desktop (Cognition)", "Autonomous agent + Desktop IDE (ex-Windsurf)", "SWE-2 Flash (Nov 4); SWE-2.1 (Nov 24); Desktop admin controls (Dec 2)", "Two-tier RL model routing (interactive Flash vs autonomous SWE-2.1)", "Devin Desktop administrator controls shipped Dec 2"],
+            ["Kimi Code (Moonshot AI)", "CLI + Desktop app", "Global AGENTS.md direct editing & workflow update (Nov 25)", "Direct global AGENTS.md editing across CLI and Desktop", "Portable plain-text instruction standard across tools"],
+            ["CodeMender v0.25.0 (Google DeepMind)", "Enterprise security remediation CLI/platform", "v0.25.0 deep-scan telemetry & sandbox hardening (Dec 2)", "cm find --deep real-time batch/parallelism tracking", "Read-only VCS/dependency/build mounts & untrusted output sanitization"]
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Documented Q4 2026 consolidation across six coding-agent stacks",
+          "kind": "documented",
+          "sourceIds": [
+            "q4a-grok-build-cursor",
+            "q4a-grok-build-memory",
+            "q4a-cognition-swe-2-1",
+            "q4a-cognition-swe-2-flash",
+            "q4a-devin-desktop-changelog",
+            "q4a-claude-code-mods",
+            "q4a-claude-api-notes",
+            "q4a-openai-chatgpt-notes",
+            "q4a-kimi-code-whats-new",
+            "q4a-codemender-release-notes"
+          ],
+          "paragraphs": [
+            "Between mid-September and December 2, 2026, the AI software-engineering landscape crossed a clear structural inflection point: independent coding editors merged into vertically integrated model-and-agent families. On November 30, following SpaceX's August acquisition of Cursor, xAI and SpaceXSI unified their coding products under the Grok Build brand — rebranding Cursor into the Grok Build desktop app while retrofitting the Grok Build terminal UI with Cursor's agent harness and third-party model support, building atop the workspace- and global-scoped markdown memory shipped on September 16. In parallel, Cognition paired its acquired desktop IDE — Devin Desktop, formerly Windsurf — with a dedicated reinforcement-learned model ladder: low-latency SWE-2 Flash (November 4) for interactive IDE sub-tasks, flagship SWE-2.1 (November 24) for autonomous engineering, and new Desktop administrator controls (December 2).",
+            "Meanwhile, the incumbent frontier labs pushed aggressively into harness extensibility, subscription economics, portability, and security containment. On October 1, Anthropic launched Claude Code mods — TypeScript event hooks capable of rewriting prompts, intercepting or retrying tool calls, redacting secrets, and replacing built-in UI features like /diff — followed on December 2 by Claude Managed Agents in beta on Amazon Bedrock under AWS IAM and AWS billing. OpenAI shipped beta Composer next-message predictions in Codex on October 9 (on local and SSH threads running GPT-6 Astra or GPT-6.1 Sol, excluded from usage limits during beta) and doubled Work and Codex allowances on Pro 100, Pro 500, and lower-allowance Pro 200 and Business Premium plans on October 29 while canceling a previously announced Pro 200 cut. Moonshot AI updated Kimi Code on November 25 with direct global AGENTS.md editing across CLI and Desktop, while Google DeepMind's CodeMender v0.25.0 (December 2) added real-time progress tracking to cm find --deep alongside read-only sandbox mounts for VCS metadata, dependency environments, and auto-executing build configurations."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Comparing the architectural bets: IDE absorption versus terminal-first harnesses",
+          "kind": "comparison",
+          "sourceIds": [
+            "q4a-grok-build-cursor",
+            "q4a-cognition-swe-2-1",
+            "q4a-claude-code-mods",
+            "q4a-kimi-code-whats-new"
+          ],
+          "paragraphs": [
+            "The six releases expose two rival product philosophies. Grok Build and Devin Desktop bet that developers still want a unified desktop IDE backed by an end-to-end vendor suite — Grok Build slots directly alongside Grok Bot (AI teammates) and Grok Origin (an agent-first code repository), while Cognition spans from rapid inline IDE edits on SWE-2 Flash to autonomous pull requests on SWE-2.1. Notably, both acquisitions took care to preserve familiar workflows: Grok Build explicitly kept third-party models running inside both the desktop IDE and TUI rather than forcing an immediate Grok-only wall.",
+            "Anthropic, OpenAI, and Moonshot treat the terminal and lightweight desktop harness as the real platform. Claude Code's move to ship built-in capabilities such as /diff as replaceable TypeScript mods turns the coding agent itself into a microkernel that teams can reshape without waiting on vendor roadmaps. Kimi Code pushes portability from the opposite end: making global AGENTS.md a first-class editable artifact signals that cross-agent instruction files — plain text checked into repos or user home directories, akin to Grok Build's markdown memory notes — are emerging as the shared memory bus across competing CLIs."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Why harness extensibility and quota economics now outweigh raw benchmark deltas",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-openai-chatgpt-notes",
+            "q4a-claude-code-mods",
+            "q4a-claude-api-notes"
+          ],
+          "paragraphs": [
+            "For engineering organizations evaluating seats in late 2026, model intelligence is no longer the sole bottleneck; throughput ceilings and organizational fit are. OpenAI's October 29 decision to double Work and Codex allowances — and reverse a planned Pro 200 reduction — underscores a hard reality of agentic coding: multi-turn tool loops burn orders of magnitude more tokens than chat, so predictable flat-rate quota headroom directly governs whether developers stay inside an ecosystem. Composer predictions attack a subtler tax — human review latency between turns — by letting developers accept and edit predicted follow-up instructions with Tab without consuming beta quota.",
+            "Anthropic's paired releases reveal the mirror image of enterprise adoption. Local CLI extensibility unlocks power-user workflows quickly, yet regulated enterprises rarely approve ad-hoc developer scripts running across production codebases. Launching Claude Managed Agents in beta on Amazon Bedrock addresses that exact gap: by delegating execution operation, billing, and IAM access control to AWS, Anthropic lets platform teams standardize agent runtime governance inside existing cloud procurement boundaries rather than negotiating standalone SaaS exceptions."
+          ],
+          "items": []
+        },
+        {
+          "heading": "The emerging security split at the agent execution boundary",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-claude-code-mods",
+            "q4a-codemender-release-notes",
+            "q4a-devin-desktop-changelog"
+          ],
+          "paragraphs": [
+            "Late-2026 releases also highlight a sharp architectural tension between local hackability and security isolation. Anthropic candidly documents that Claude Code mods are not sandboxed and execute with the full host permissions of Claude Code itself; on Team, Enterprise, and managed-settings machines, safety rests on load-order precedence via a built-in sec-default mod (and admin-loaded mods) that blocks user plugins from overriding permission deny rules. That gives teams immense leverage — including custom secret redaction and tool-call rewriting — but turns third-party agent plugins into a supply-chain risk equivalent to arbitrary npm packages.",
+            "Google DeepMind's CodeMender v0.25.0 illustrates the opposite, defense-in-depth extreme suited for automated vulnerability remediation. Mounting repository VCS metadata, runtime dependency environments, and auto-executing build configurations as read-only — while hardening delimiter sanitization on untrusted tool outputs — directly defends against prompt-injection and build-script tampering inside untrusted repositories. Expect general-purpose coding agents in 2027 to borrow heavily from CodeMender's read-only mount boundaries even as they keep Claude Code-style plugin hooks."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Checklist: choosing and governing a late-2026 coding-agent stack",
+          "kind": "checklist",
+          "sourceIds": [
+            "q4a-claude-code-mods",
+            "q4a-codemender-release-notes",
+            "q4a-kimi-code-whats-new",
+            "q4a-grok-build-cursor"
+          ],
+          "paragraphs": [],
+          "items": [
+            "Standardize repository instructions in portable plain-text files (such as AGENTS.md or auditable markdown notes) so switching between Claude Code, Codex, Grok Build, and Kimi Code does not wipe team conventions.",
+            "Treat unsandboxed agent extensions like Claude Code mods as privileged build tooling: enforce managed-settings load order (sec-default) and restrict installation to internally reviewed plugin registries.",
+            "Pair interactive low-latency models or turn predictors (such as SWE-2 Flash or Codex Composer predictions) for tight edit loops with deeper autonomous models only for scoped multi-file tasks.",
+            "Audit quota ceilings and billing surfaces before team-wide rollout — compare bundled subscription allowances (Codex Pro/Business) against IAM-governed cloud metering (Bedrock Managed Agents).",
+            "Isolate untrusted or security-sensitive repository scans behind read-only VCS, dependency, and build-config mounts following the CodeMender sandbox pattern."
+          ]
+        }
+      ],
+      "authorMethod": "Cross-lab architectural commentary synthesized from 11 verified September–December 2026 release entries across ReleaseLog's PostgreSQL published_releases store and static entity JSON catalogs, linked directly to primary vendor announcements and changelogs.",
+      "featured": true,
+      "publishedAt": "2026-12-03",
+      "reviewedAt": "2026-12-03",
+      "zh": {
+        "title": "2026 年底编程智能体整合战：Claude Code、Codex、Devin、Grok Build 与 Kimi Code 架构对比",
+        "description": "深度对比 2026 年底六大编程智能体技术栈：Cursor 正式更名为 Grok Build、Cognition 推出 SWE-2.1 与 Devin Desktop 管理控制、Claude Code Mods 与 Bedrock 托管智能体、OpenAI Codex 额度翻倍、Kimi Code 全局 AGENTS.md 及 Google CodeMender 沙箱加固。",
+        "authorMethod": "基于 ReleaseLog PostgreSQL published_releases 数据库与静态实体档案中 11 条经核验的 2026 年 9–12 月发布记录交叉对比撰写，所有事实均直连原始厂商公告与更新日志。",
+        "keyTakeaways": [
+          "独立 AI IDE 在 2026 年底加速并入“模型+智能体”垂直阵营：继 SpaceX 于 8 月收购 Cursor 后，Cursor 在 11 月 30 日正式更名为 Grok Build 桌面端；Cognition 则围绕自研 SWE-2 Flash 与 SWE-2.1 统一了 Devin 与 Devin Desktop（原 Windsurf）。",
+          "智能体执行框架（Harness）已取代代码补全成为核心控制面：Anthropic 用 TypeScript Mods（10 月 1 日）与 Amazon Bedrock 托管智能体（12 月 2 日）打通本地可编程与云端治理，Google CodeMender v0.25.0 则强化了只读 VCS 与构建配置沙箱挂载。",
+          "厂商在生态锁定与可移植性上明显分化：Grok Build 保留第三方模型与 Markdown 记忆文件，Kimi Code 主打全局 AGENTS.md 编辑；OpenAI 则通过 Pro 与 Business Premium 套餐 Codex 额度翻倍强化套餐粘性。",
+          "本地客户端层的安全架构正在分裂：非沙箱化的主机级插件（如 Claude Code Mods）依赖托管策略加载顺序（sec-default）兜底，而企业漏洞修复智能体（CodeMender）则强制隔离只读元数据与不可信输出分隔符。"
+        ],
+        "dataTables": [
+          {
+            "caption": "2026 年底六大编程智能体技术栈架构与企业治理能力对比",
+            "headers": [
+              "产品栈与归属",
+              "产品形态",
+              "2026 年 Q4 关键里程碑",
+              "记忆与定制原语",
+              "企业治理控制面"
+            ],
+            "rows": [
+              ["Claude Code 与 Managed Agents（Anthropic）", "CLI、桌面端、Amazon Bedrock 公测", "TypeScript Mods（10/01）；Bedrock 托管智能体公测（12/02）", "基于事件钩子的 TypeScript Mods；内置 /diff 已重构为可替换 Mod", "团队/企业版优先加载 sec-default；Bedrock 侧接入 AWS IAM 与计费"],
+              ["Codex（OpenAI）", "桌面应用、本地与 SSH 会话、云端", "Composer 下一句预测公测（10/09）；Pro/Business 额度翻倍（10/29）", "Tab 键采纳的 Composer 对话预测（支持 GPT-6 Astra / 6.1 Sol）", "ChatGPT Pro 100/200/500 与 Business Premium 套餐配额体系"],
+              ["Grok Build（xAI / SpaceXSI）", "桌面 IDE（原 Cursor）+ 配套终端 TUI", "跨会话 Markdown 记忆（09/16）；Cursor 更名 Grok Build（11/30）", "项目级与全局 Markdown 主题笔记；原生保留第三方模型", "团队协作增强；与 Grok Bot 及 Grok Origin 协同成套"],
+              ["Devin 与 Devin Desktop（Cognition）", "自主编程智能体 + 桌面 IDE（原 Windsurf）", "SWE-2 Flash（11/04）；SWE-2.1（11/24）；桌面管理控制（12/02）", "双层强化学习模型路由（低延迟交互 Flash vs 自主工程 SWE-2.1）", "12 月 2 日上线的 Devin Desktop 管理员策略控制"],
+              ["Kimi Code（月之暗面 Moonshot AI）", "CLI + 桌面端", "直接编辑全局 AGENTS.md 与工作流升级（11/25）", "跨 CLI 与桌面端的全局 AGENTS.md 直接编辑", "依托纯文本开放指令规范降低跨工具迁移成本"],
+              ["CodeMender v0.25.0（Google DeepMind）", "企业级安全扫描与修复 CLI/平台", "v0.25.0 深度扫描进度遥测与沙箱加固（12/02）", "cm find --deep 实时批次、耗时与并行度追踪", "VCS 元数据、依赖环境与自动构建配置只读挂载及输出清洗"]
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "2026 年 Q4 六大编程智能体栈的关键演进事实",
+            "kind": "documented",
+            "sourceIds": [
+              "q4a-grok-build-cursor",
+              "q4a-grok-build-memory",
+              "q4a-cognition-swe-2-1",
+              "q4a-cognition-swe-2-flash",
+              "q4a-devin-desktop-changelog",
+              "q4a-claude-code-mods",
+              "q4a-claude-api-notes",
+              "q4a-openai-chatgpt-notes",
+              "q4a-kimi-code-whats-new",
+              "q4a-codemender-release-notes"
+            ],
+            "paragraphs": [
+              "从 2026 年 9 月中旬到 12 月 2 日，AI 软件工程市场跨过了一个清晰的分水岭：独立的 AI 编辑器全面并入垂直整合的“大模型 + 智能体”产品矩阵。11 月 30 日，继 SpaceX 在 8 月收购 Cursor 之后，xAI 与 SpaceXSI 正式将双方编程产品整合为 Grok Build——原 Cursor 成为 Grok Build 桌面端，原有的 Grok Build 终端 TUI 则引入了 Cursor 的智能体执行框架与内置第三方模型能力，并与 9 月 16 日推出的工作区/全局两级 Markdown 跨会话记忆相衔接。与此同时，Cognition 将收购而来的 Devin Desktop（原 Windsurf）与自研强化学习编码模型阶梯深度绑定：11 月 4 日发布面向低延迟 IDE 子任务的 SWE-2 Flash，11 月 24 日发布面向自主工程的 SWE-2.1，并于 12 月 2 日补齐了桌面端管理员控制能力。",
+              "另一边，头部基础模型实验室则在框架可扩展性、套餐额度经济学、开放指令标准与安全隔离四个维度正面交锋。Anthropic 于 10 月 1 日发布 Claude Code Mods，允许开发者用 TypeScript 事件钩子改写提示词、拦截或重试工具调用、对输出敏感信息脱敏甚至替换内置 /diff 界面，紧接着在 12 月 2 日将 Claude Managed Agents 公测版送上 Amazon Bedrock，由 AWS 负责运行、计费与 IAM 权限管控。OpenAI 于 10 月 9 日在 Codex 推出 Composer 下一句预测公测（覆盖运行 GPT-6 Astra 或 GPT-6.1 Sol 的本地及 SSH 会话，公测期生成预测不计入用量），并在 10 月 29 日将 Pro 100、Pro 500 及低配额 Pro 200 和 Business Premium 的 Work 与 Codex 额度直接翻倍，同时取消此前宣布的 Pro 200 缩减方案。月之暗面于 11 月 25 日在 Kimi Code 上线跨 CLI 与桌面端的全局 AGENTS.md 直接编辑；Google DeepMind 则在 12 月 2 日发布 CodeMender v0.25.0，为 cm find --deep 加入实时进度与并行度指标，并对仓库 VCS 元数据、依赖环境与自动执行构建配置实施只读挂载。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "架构路线对比：IDE 收编派与终端微内核派",
+            "kind": "comparison",
+            "sourceIds": [
+              "q4a-grok-build-cursor",
+              "q4a-cognition-swe-2-1",
+              "q4a-claude-code-mods",
+              "q4a-kimi-code-whats-new"
+            ],
+            "paragraphs": [
+              "上述六组更新勾勒出两条截然不同的产品路线。Grok Build 与 Devin Desktop 押注“全链路桌面 IDE + 家族协同”：Grok Build 直接融入由 Grok、Grok Bot（AI 队友）与 Grok Origin（智能体优先代码库）组成的五件套，而 Cognition 则打通了从 SWE-2 Flash 实时辅助到 SWE-2.1 自主提交 PR 的完整闭环。值得注意的是，两场并购都没有粗暴封闭生态——Grok Build 明确承诺桌面端与 TUI 均继续支持第三方模型，避免在整合初期吓跑多模型重度用户。",
+              "Anthropic、OpenAI 与月之暗面则把终端与轻量桌面框架视为真正的操作系统层。Claude Code 把 /diff 这类内置功能本身改写成可禁用、可替换的 TypeScript Mod，实质上是把编程智能体做成了“微内核”，让工程团队不必等待厂商排期就能定制工作流。Kimi Code 则从另一端强化开放性：将全局 AGENTS.md 提升为跨终端与桌面端的一等公民，与 Grok Build 的 Markdown 主题记忆一起，正在把“人类可读的纯文本规范文件”推成跨智能体共享记忆的事实总线。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "为何框架可扩展性与配额经济学已超越单纯的跑分差距",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-openai-chatgpt-notes",
+              "q4a-claude-code-mods",
+              "q4a-claude-api-notes"
+            ],
+            "paragraphs": [
+              "对于 2026 年底正在做席位采购决策的研发组织而言，模型单题智商已不再是唯一瓶颈，真正决定团队留存的是吞吐上限与组织适配度。OpenAI 在 10 月 29 日把 Work 与 Codex 额度翻倍并撤回 Pro 200 降额计划，直接暴露了智能体编程的成本规律：多轮自主调用工具消耗的 Token 量比传统对话高出几个数量级，订阅制里可预期的额度余量直接决定开发者能否放手让智能体跑完整条测试链路。而 Composer 预测则瞄准了更隐蔽的耗时环节——人类在多轮交互之间的输入与审查摩擦——让开发者按一下 Tab 就能复用并微调下一步指令，且在公测期不扣减配额。",
+              "Anthropic 的两步棋则精准映射了大企业落地的双面需求。本地 Mods 能迅速释放资深工程师的生产力，但强合规企业极少允许未经管控的本地脚本直接触碰生产代码库。将 Claude Managed Agents 接入 Amazon Bedrock，本质上是把执行运行、账单结算与 IAM 鉴权交给企业早已采购完毕的 AWS 底座，让平台团队在不新增独立 SaaS 审批流程的前提下，将智能体治理纳入现有云安全框架。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "执行边界的安全分化：非沙箱插件与只读挂载加固",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-claude-code-mods",
+              "q4a-codemender-release-notes",
+              "q4a-devin-desktop-changelog"
+            ],
+            "paragraphs": [
+              "2026 年底的更新同样把“本地可定制性”与“执行隔离”之间的张力摆上了台面。Anthropic 坦诚说明 Claude Code Mods 并不运行在沙箱中，而是拥有与 Claude Code 相同的宿主机权限；在 Team、Enterprise 及托管配置机器上，安全防线依赖于加载优先级——内置的 sec-default Mod（及管理员前置 Mod）会最先加载，阻止用户安装的插件绕过权限拒绝规则。这种设计赋予了团队自定义密钥脱敏和工具改写的强大能力，但也让第三方智能体插件成为等同于任意 npm 包的供应链攻击面。",
+              "Google DeepMind 的 CodeMender v0.25.0 则展示了面向高风险代码审计的纵深防御范式：在会话中把仓库 VCS 元数据、运行时依赖环境与自动执行构建配置全部以只读方式挂载，并强化不可信工具输出的分隔符清洗，正面拦截来自恶意仓库的提示词注入与构建脚本投毒。可以预见，2027 年的主流通用编程智能体将在保留类似 Claude Code 插件生态的同时，普遍引入 CodeMender 式的只读沙箱边界。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "选型与治理清单：2026 年底编程智能体落地要点",
+            "kind": "checklist",
+            "sourceIds": [
+              "q4a-claude-code-mods",
+              "q4a-codemender-release-notes",
+              "q4a-kimi-code-whats-new",
+              "q4a-grok-build-cursor"
+            ],
+            "paragraphs": [],
+            "items": [
+              "将团队编码规范沉淀在可移植的纯文本文件（如 AGENTS.md 或可审计的 Markdown 记忆目录）中，确保在 Claude Code、Codex、Grok Build 与 Kimi Code 之间切换时不丢失上下文资产。",
+              "把非沙箱化智能体插件（如 Claude Code Mods）视同高权限构建工具管理：强制开启托管配置与 sec-default 优先加载，仅允许安装经内部审计的插件源。",
+              "建立双层模型路由策略：高频交互编辑使用低延迟模型或轮次预测（如 SWE-2 Flash、Codex Composer），复杂跨文件重构再调度高自主度模型。",
+              "全面铺开前先核对配额上限与结算主体，对照打包订阅额度（Codex Pro/Business）与云端 IAM 计量托管（Bedrock Managed Agents）的真实 TCO。",
+              "对安全扫描或不可信第三方仓库任务，参照 CodeMender 模式强制采用只读 VCS、依赖与构建配置挂载，避免智能体在扫描阶段意外修改宿主机环境。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "api-deprecation-survival-guide-2026",
+      "title": "Hard Retirements vs. Silent Auto-Routing: Surviving the 2026 AI Model Deprecation Wave",
+      "description": "Operational analysis of late-2026 model deprecations across Anthropic, Google DeepMind, OpenAI, xAI, and Mistral — comparing 1-day to 61-day notice periods, hard API errors versus silent tier downgrades, and how to harden production pipelines.",
+      "genre": "commentary",
+      "entityIds": [
+        "api-team",
+        "google-deepmind-team",
+        "openai-team",
+        "xai-team",
+        "mistral-team"
+      ],
+      "releaseIds": [
+        "api-team-2026-11-30-claude-sonnet-4-5-retired-on-the-claude-api-78e727df",
+        "api-team-2026-11-30-claude-opus-4-8-fast-mode-removal-migrate-to-claude-opus-5-5-2b6fa29d",
+        "api-team-2026-11-23-claude-opus-4-5-deprecated-on-the-claude-api-d0de80b1",
+        "api-team-2026-09-30-admin-api-methods-out-of-beta-in-the-sdks-and-ant-cli-claude-sonnet-4-5-deprecat-c4275895",
+        "api-team-2026-10-30-fast-mode-deprecated-for-claude-opus-4-8-with-removal-on-november-30-2026-518445e6",
+        "google-deepmind-team-2026-12-01-gemini-2-5-flash-deprecation-and-gemini-3-8-flash-migration-0b01b237",
+        "google-deepmind-team-2026-12-01-gemini-4-argon-deprecated-in-the-gemini-api-d482247d",
+        "google-deepmind-team-2026-10-13-gemini-4-argon-generally-available-ga-30ddc02c",
+        "google-deepmind-team-2026-10-08-gemini-3-7-flash-and-3-5-flash-deprecated-requests-auto-routed-602385fe",
+        "mistral-team-2026-09-29-mistral-ocr-4-0-and-leanstral-1-5-deprecated-retiring-september-30-0e377624",
+        "xai-team-2026-11-02-grok-imagine-image-quality-retired-served-by-grok-imagine-image-2-0-d6437d14",
+        "xai-team-2026-09-02-xai-to-retire-grok-imagine-image-quality-on-november-2-2026-9f18ae33",
+        "openai-team-2026-11-10-retiring-advanced-and-standard-voice-in-chatgpt-3c0242c6"
+      ],
+      "sourceIds": [
+        "q4a-claude-api-notes",
+        "q4a-aistudio-changelog",
+        "q4a-gemini-api-changelog",
+        "q4a-mistral-changelogs",
+        "q4a-xai-release-notes",
+        "q4a-openai-chatgpt-notes"
+      ],
+      "keyTakeaways": [
+        "Late-2026 model lifecycles compressed dramatically: Google DeepMind deprecated Gemini 4 Argon on December 1, 2026 — just 49 days (seven weeks) after its October 13 general availability — while Mistral gave a 1-day retirement window for OCR 4.0 and Leanstral 1.5.",
+        "AI vendors have diverged into two incompatible retirement regimes: fail-loud hard errors (Anthropic retiring Claude Sonnet 4.5 and Opus 4.8 fast mode on November 30) versus silent auto-routing (Google DeepMind and xAI keeping HTTP 200 alive while swapping the underlying model).",
+        "Silent auto-routing introduces hidden tier and quality downgrades: on December 1, requests to gemini-2.5-flash began routing automatically to gemini-3.5-flash-lite (not recommended target gemini-3.8-flash), and on November 2 xAI routed grok-imagine-image-quality onto grok-imagine-image-2.0 with quality forced to low.",
+        "Deprecations now hit parameter-level capabilities and schema contracts — removing speed: \"fast\" on an otherwise active model or breaking thinking_budget, thought_signature, and prefilled turns during migration."
+      ],
+      "dataTables": [
+        {
+          "caption": "Verified late-2026 deprecation notices, windows, and post-cutoff behaviors across five labs",
+          "headers": [
+            "Vendor",
+            "Deprecated Model / Feature",
+            "Notice → Cutoff",
+            "Notice Window",
+            "Post-Cutoff Behavior & Operational Trap"
+          ],
+          "rows": [
+            ["Anthropic", "Claude Sonnet 4.5 (claude-sonnet-4-5-20250929 / claude-sonnet-4-5)", "2026-09-30 → 2026-11-30", "61 days", "Hard API error on every request; migrate to Claude Sonnet 5.5"],
+            ["Anthropic", "Claude Opus 4.8 fast mode (speed: \"fast\")", "2026-10-30 → 2026-11-30", "31 days", "Feature-flag hard error while base model stays live; migrate to Opus 5.5"],
+            ["Anthropic", "Claude Opus 4.5 (claude-opus-4-5-20251101 / claude-opus-4-5)", "2026-11-23 → scheduled", "Advance notice", "Deprecated on Claude API with scheduled retirement"],
+            ["Google DeepMind", "gemini-2.5-flash", "2026-11-02 → 2026-12-01", "29 days", "Silent auto-route to gemini-3.5-flash-lite (Lite tier!); migrating to gemini-3.8-flash breaks thinking_budget & prefilled turns"],
+            ["Google DeepMind", "gemini-4-argon", "GA 2026-10-13 → Dep 2026-12-01", "49-day GA life", "Deprecated in Gemini API the same day introductory $2/$10 pricing ended"],
+            ["Google DeepMind", "gemini-3.7-flash & gemini-3.5-flash", "2026-10-08 (immediate)", "0 days (auto-route)", "Removed from AI Studio; traffic auto-routed to 3.8-flash and 3.6-flash (Deep Research agent shut down Oct 23, 15-day notice)"],
+            ["Mistral", "mistral-ocr-4-0 & labs-leanstral-1-5", "2026-09-29 → 2026-09-30", "1 day", "Hard retirement next day; OCR moves to mistral-ocr-4-1 at same price"],
+            ["xAI", "grok-imagine-image-quality (and redirected -pro)", "2026-09-02 → 2026-11-02", "61 days (60-day notice)", "Silent auto-route to grok-imagine-image-2.0 with quality=low ($0.01/image cheaper)"],
+            ["OpenAI", "Advanced & Standard Voice in ChatGPT", "2026-11-10 → 2026-12-11", "31 days", "Consolidated into GPT-Live; exception: live video/screen-sharing stays on Advanced Voice temporarily"]
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Documented deprecation patterns across ReleaseLog's 2026 corpus",
+          "kind": "documented",
+          "sourceIds": [
+            "q4a-claude-api-notes",
+            "q4a-aistudio-changelog",
+            "q4a-gemini-api-changelog",
+            "q4a-mistral-changelogs",
+            "q4a-xai-release-notes",
+            "q4a-openai-chatgpt-notes"
+          ],
+          "paragraphs": [
+            "Across ReleaseLog's merged corpus, 14 releases carry an explicit deprecated status and 37 entries document model deprecations, retirements, or feature removals — led by Anthropic's Claude API (17) and Google DeepMind (12). Examining the actual Q4 2026 notices reveals striking variance in both warning time and cutoff mechanics. Anthropic gave 61 days between deprecating Claude Sonnet 4.5 on September 30 and hard-retiring claude-sonnet-4-5-20250929 and claude-sonnet-4-5 on November 30, when every request began returning an error; it gave 31 days (October 30 to November 30) before removing speed: \"fast\" from claude-opus-4-8, and deprecated claude-opus-4-5 on November 23 ahead of scheduled retirement. At the extreme low end of notice windows, Mistral deprecated mistral-ocr-4-0 and experimental labs-leanstral-1-5 on September 29 with retirement the very next day, September 30.",
+            "Google DeepMind and xAI chose continuity over hard errors. On October 8, Google deprecated gemini-3.7-flash and gemini-3.5-flash, removing them from AI Studio while immediately auto-routing API requests to gemini-3.8-flash and gemini-3.6-flash (even as it scheduled a 15-day hard shutdown for deep-research-pro-preview-12-2025 on October 23). Following a November 2 notice, Google switched gemini-2.5-flash on December 1 to auto-route automatically onto gemini-3.5-flash-lite at Flash-Lite rates, while steering manual upgraders toward gemini-3.8-flash — a migration with explicit breaking changes to function calling, thought_signature validation, thinking_level replacing thinking_budget, and removed sampling parameters and prefilled model turns. On that exact same date, December 1, Google deprecated gemini-4-argon, just 49 days after its October 13 general availability. Meanwhile, xAI executed a 60-day notice period (September 2 to November 2) for grok-imagine-image-quality before routing traffic to grok-imagine-image-2.0 with quality forced to low at $0.01 less per image, and OpenAI gave 31 days (November 10 to December 11) to retire ChatGPT's Advanced and Standard Voice modes into GPT-Live while leaving live video and screen-sharing temporarily on Advanced Voice."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Why silent auto-routing breaks eval-driven teams worse than hard errors",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-aistudio-changelog",
+            "q4a-xai-release-notes",
+            "q4a-claude-api-notes"
+          ],
+          "paragraphs": [
+            "At first glance, auto-routing looks friendlier than Anthropic's hard-error wall: your HTTP status codes stay 200, your pager stays quiet at midnight, and legacy integrations keep returning payloads. For production systems governed by evals, structured extraction, or brand-quality SLAs, however, silent auto-routing is often the sharper hazard. When claude-sonnet-4-5 returns an error on November 30, monitoring detects the failure in seconds and routes traffic to a pre-tested fallback. When gemini-2.5-flash silently shifts onto gemini-3.5-flash-lite on December 1, or grok-imagine-image-quality silently resolves to grok-imagine-image-2.0 at quality=low, uptime dashboards stay completely green while output fidelity, refusal boundaries, latency distributions, and per-call billing all drift beneath your application.",
+            "Notice the subtle mismatch in Google's December 1 transition: the recommended upgrade path (gemini-3.8-flash) requires code changes for thought_signature validation, thinking_level, and removed prefilled turns, so Google's automatic fallback sends untouched callers to gemini-3.5-flash-lite instead. Teams that relied on compatibility routing rather than reading the migration guide did not silently receive a flagship upgrade — they silently took a tier downgrade."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Feature-flag removals and seven-week flagship half-lives",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-claude-api-notes",
+            "q4a-gemini-api-changelog",
+            "q4a-mistral-changelogs",
+            "q4a-openai-chatgpt-notes"
+          ],
+          "paragraphs": [
+            "Three secondary shifts in Q4 2026 obsolete the old assumption that pinning a GA model ID buys a year of stability. First, Anthropic's removal of fast mode on claude-opus-4-8 proves that deprecations now slice inside active models at the request-parameter level: your model string stays valid, yet sending speed: \"fast\" suddenly throws an error after a 31-day countdown. Second, Gemini 4 Argon's deprecation just 49 days after October 13 GA — coinciding with the end of introductory $2/$10 pricing on December 1 — demonstrates that even a generally available frontier model can be superseded within a single quarter when a lab iterates aggressively across its periodic-table lineup.",
+            "Third, partial product carve-outs like OpenAI's voice consolidation (retiring Advanced and Standard Voice on December 11 while retaining Advanced Voice strictly for live video and screen-sharing) and 1-day notices on specialized or Labs endpoints (Mistral OCR 4.0 and Leanstral 1.5) show that deprecation risk scales inversely with how generic an endpoint is. The more specialized the modality, mode flag, or Labs preview tag, the shorter the survival window."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Comparing operational risk across retirement strategies",
+          "kind": "comparison",
+          "sourceIds": [
+            "q4a-claude-api-notes",
+            "q4a-aistudio-changelog",
+            "q4a-xai-release-notes",
+            "q4a-mistral-changelogs"
+          ],
+          "paragraphs": [
+            "Engineering leaders should classify vendor retirement policies along two axes: failure visibility (hard error versus silent reroute) and schema disruption (drop-in versus breaking parameters). Anthropic's model retirements sit in the high-visibility, predictable-window quadrant (31–61 days, explicit error), making them straightforward to automate if you track changelogs. xAI's image retirement pairs a disciplined 60-day notice with zero schema breakage — safe only if your team explicitly audits the forced quality=low default.",
+            "Google DeepMind's Flash migrations occupy the trickiest quadrant: zero-error fallback onto a different tier coupled with breaking parameter changes (thinking_level, thought_signature, removed prefilled turns) on the recommended forward target. Mistral's 1-day OCR and Labs notices occupy the latency-trap quadrant: low migration effort (same-price OCR 4.1 drop-in) paired with virtually no calendar buffer if a release notice slips past a weekend."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Checklist: production API deprecation survival playbook",
+          "kind": "checklist",
+          "sourceIds": [
+            "q4a-claude-api-notes",
+            "q4a-aistudio-changelog",
+            "q4a-xai-release-notes",
+            "q4a-mistral-changelogs"
+          ],
+          "paragraphs": [],
+          "items": [
+            "Log the resolved model identifier returned in every API response alongside your requested model string, and alert immediately whenever the two diverge — that is the fastest detector for silent auto-routing.",
+            "Centralize model IDs and mode flags (such as speed, thinking_level, or quality presets) in a single runtime routing table with pre-validated shadow fallbacks rather than scattering literals across microservices.",
+            "Run an automated canary eval suite whenever a response model string changes or unit billing shifts, even if HTTP 200 rates remain at 100%.",
+            "Quarantine Labs, preview, and specialized modality endpoints behind strict abstraction adapters, assuming notice windows can be as short as 24 hours to 15 days.",
+            "Schedule quarterly migration sprints rather than waiting for sunset dates: when a GA frontier model can be deprecated in 49 days, schema upgrades (thinking budgets, prefilled turns, tool signatures) must be treated as routine maintenance."
+          ]
+        }
+      ],
+      "authorMethod": "Grounded in 13 verified September–December 2026 deprecation, GA, and retirement records queried directly from ReleaseLog's PostgreSQL published_releases table, with every notice window computed directly from documented official announcement and cutoff dates.",
+      "featured": true,
+      "publishedAt": "2026-12-03",
+      "reviewedAt": "2026-12-03",
+      "zh": {
+        "title": "硬下线与静默路由：如何熬过 2026 年 AI 模型 API 弃用潮",
+        "description": "全面复盘 2026 年底 Anthropic、Google DeepMind、OpenAI、xAI 与 Mistral 的模型弃用潮：从 1 天到 61 天的预警窗口、硬报错与静默降级路由的隐蔽陷阱，以及生产系统的防断流清单。",
+        "authorMethod": "直接取证自 ReleaseLog PostgreSQL published_releases 表中 13 条经核验的 2026 年 9–12 月弃用、GA 与退役记录，每一项预警天数均按官方公告日与生效截止日精确核对计算。",
+        "keyTakeaways": [
+          "2026 年底模型生命周期急剧缩短：Google DeepMind 在 12 月 1 日宣布弃用 Gemini 4 Argon，距其 10 月 13 日正式 GA 仅过去 49 天（七周）；Mistral 对 OCR 4.0 与 Leanstral 1.5 的下线预警更是只有 1 天。",
+          "各大厂商的退场机制已分裂为两种截然相反的哲学：Anthropic 式的“硬报错停服”（Claude Sonnet 4.5 与 Opus 4.8 快速模式在 11 月 30 日直接返回错误）与 Google/xAI 式的“静默自动路由”（保持 HTTP 200 但暗中切换底层模型）。",
+          "静默自动路由隐藏着真实的档位与质量降级：12 月 1 日起 gemini-2.5-flash 流量自动转向 gemini-3.5-flash-lite（而非官方推荐的 gemini-3.8-flash）；xAI 则在 11 月 2 日将 grok-imagine-image-quality 路由至低质量档（quality=low）的 grok-imagine-image-2.0。",
+          "弃用颗粒度已下探至参数级与协议层——即使主模型仍在服役，speed: \"fast\" 模式也会单独移除；而升级至新一代模型常伴随 thinking_budget、thought_signature 与预填回复等破坏性接口变更。"
+        ],
+        "dataTables": [
+          {
+            "caption": "2026 年底五大实验室模型弃用通知、预警窗口与截止后行为对照表",
+            "headers": [
+              "厂商",
+              "弃用模型或特性",
+              "公告日 → 生效日",
+              "预警周期",
+              "截止后行为与运维陷阱"
+            ],
+            "rows": [
+              ["Anthropic", "Claude Sonnet 4.5（claude-sonnet-4-5-20250929 / claude-sonnet-4-5）", "2026-09-30 → 2026-11-30", "61 天", "所有 API 请求直接返回硬错误；需迁移至 Claude Sonnet 5.5"],
+              ["Anthropic", "Claude Opus 4.8 快速模式（speed: \"fast\"）", "2026-10-30 → 2026-11-30", "31 天", "主模型仍在，但携带快速模式参数会直接报错；需迁往 Opus 5.5"],
+              ["Anthropic", "Claude Opus 4.5（claude-opus-4-5-20251101 / claude-opus-4-5）", "2026-11-23 → 已排期下线", "提前预警", "已在 Claude API 标记弃用并排定退役"],
+              ["Google DeepMind", "gemini-2.5-flash", "2026-11-02 → 2026-12-01", "29 天", "静默路由至 gemini-3.5-flash-lite（降档为 Lite）；显式迁移至 3.8-flash 涉及多项破坏性参数变更"],
+              ["Google DeepMind", "gemini-4-argon", "GA 2026-10-13 → 弃用 2026-12-01", "GA 寿命仅 49 天", "与 $2/$10 首发优惠价结束同日宣布在 Gemini API 弃用"],
+              ["Google DeepMind", "gemini-3.7-flash 与 gemini-3.5-flash", "2026-10-08（当日生效）", "0 天（自动路由）", "从 AI Studio 下架，API 自动路由至 3.8-flash 与 3.6-flash（同日 Deep Research 代理仅给 15 天停服期）"],
+              ["Mistral", "mistral-ocr-4-0 与 labs-leanstral-1-5", "2026-09-29 → 2026-09-30", "1 天", "次日硬下线；OCR 需平价切换至 mistral-ocr-4-1"],
+              ["xAI", "grok-imagine-image-quality（含原重定向的 -pro）", "2026-09-02 → 2026-11-02", "61 天（60 天窗口）", "静默路由至 grok-imagine-image-2.0 且锁定 quality=low（单图便宜 $0.01）"],
+              ["OpenAI", "ChatGPT Advanced 与 Standard Voice", "2026-11-10 → 2026-12-11", "31 天", "统一并入 GPT-Live；例外：实时视频与共享屏幕暂留 Advanced Voice"]
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "2026 年语料中的真实弃用节奏与通知事实",
+            "kind": "documented",
+            "sourceIds": [
+              "q4a-claude-api-notes",
+              "q4a-aistudio-changelog",
+              "q4a-gemini-api-changelog",
+              "q4a-mistral-changelogs",
+              "q4a-xai-release-notes",
+              "q4a-openai-chatgpt-notes"
+            ],
+            "paragraphs": [
+              "在 ReleaseLog 合并后的全量语料中，已有 14 条记录明确标注为 deprecated 状态，另有总计 37 条记录涉及模型弃用、退役或特性移除，主要集中在 Claude API（17 条）与 Google DeepMind（12 条）。拆解 2026 年 Q4 的具体公告可以看到，各厂商在预警周期与停服方式上的落差极大。Anthropic 对 Claude Sonnet 4.5 给出了 61 天缓冲期（9 月 30 日公告、11 月 30 日硬退役，此后对 claude-sonnet-4-5-20250929 与 claude-sonnet-4-5 的全部请求直接报错）；对 claude-opus-4-8 移除 speed: \"fast\" 给出了 31 天通知（10 月 30 日至 11 月 30 日），并在 11 月 23 日宣布弃用 Claude Opus 4.5。处于预警周期另一极端的是 Mistral：9 月 29 日宣布弃用 mistral-ocr-4-0 与实验性模型 labs-leanstral-1-5，次日即 9 月 30 日便正式退役，仅留出 1 天时间。",
+              "Google DeepMind 与 xAI 则倾向于用自动路由替代直接报错。10 月 8 日，Google 弃用 gemini-3.7-flash 与 gemini-3.5-flash，立即将其从 AI Studio 移除并把 API 请求自动转向 gemini-3.8-flash 和 gemini-3.6-flash（同日还给托管代理 deep-research-pro-preview-12-2025 下达了 15 天停服令，10 月 23 日关闭）。11 月 2 日发布预警后，12 月 1 日起 gemini-2.5-flash 的所有请求自动路由至 gemini-3.5-flash-lite 并按 Flash-Lite 费率计费，而官方推荐的手动目标 gemini-3.8-flash 存在多项破坏性变更，包括函数调用与 thought_signature 校验、thinking_level 取代 thinking_budget，以及移除部分采样参数与模型预填轮次。就在同一天（12 月 1 日），Google 还宣布弃用 gemini-4-argon——距其 10 月 13 日正式 GA 仅仅过了 49 天。xAI 则在执行完 60 天通知期（9 月 2 日至 11 月 2 日）后，将 grok-imagine-image-quality 流量静默路由到 quality 设为 low 的 grok-imagine-image-2.0（每张图便宜 $0.01）；OpenAI 在 11 月 10 日给出 31 天通知，定于 12 月 11 日在 ChatGPT 退役 Advanced 与 Standard 语音并统一至 GPT-Live，但实时视频和屏幕共享暂由 Advanced Voice 继续支撑。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "为什么静默自动路由对评测驱动的团队比硬报错更危险",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-aistudio-changelog",
+              "q4a-xai-release-notes",
+              "q4a-claude-api-notes"
+            ],
+            "paragraphs": [
+              "表面上看，自动路由似乎比 Anthropic 的“到期直接报错”更温和：接口持续返回 HTTP 200，值班工程师半夜不会被叫醒，老代码也能继续吐出 JSON。但对于依赖离线评测集、严格结构化抽取或品牌视觉一致性的生产业务来说，静默路由往往埋藏着更致命的隐患。claude-sonnet-4-5 在 11 月 30 日硬报错后，监控面板几秒内就能触发告警并切往预验证的备选模型；但当 gemini-2.5-flash 在 12 月 1 日暗中落到 gemini-3.5-flash-lite，或者 grok-imagine-image-quality 静默切为 quality=low 的图像模型时，可用率大盘一片绿灯，背后的生成质量、拒答边界、延迟分布与单价却已悄然漂移。",
+              "Google 12 月 1 日的迁移路径尤其值得警惕：官方推荐升级目标（gemini-3.8-flash）带有不兼容的接口与思维预算参数改动，为了避免直接打崩未改动代码，自动兜底把流量送去了更轻量的 gemini-3.5-flash-lite。也就是说，指望兼容路由“自动平滑升级”的团队，实际上在毫无察觉的情况下吃了一次模型降档。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "特性开关级移除与七周半衰期的旗舰模型",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-claude-api-notes",
+              "q4a-gemini-api-changelog",
+              "q4a-mistral-changelogs",
+              "q4a-openai-chatgpt-notes"
+            ],
+            "paragraphs": [
+              "2026 年 Q4 的三类细微趋势彻底打破了“绑定一个 GA 模型 ID 就能稳用一年”的旧经验。第一，Anthropic 单独移除 claude-opus-4-8 的快速模式表明，弃用已经切入活跃模型内部的参数维度——模型名本身仍然有效，但携带 speed: \"fast\" 的请求会在 31 天后突然报错。第二，Gemini 4 Argon 从 10 月 13 日正式 GA 到 12 月 1 日被标为弃用仅隔 49 天（恰好与 $2/$10 首发优惠期结束重合），证明在实验室按元素周期表高频迭代的节奏下，即便是 GA 旗舰也可能在一个季度内被迅速替代。",
+              "第三，OpenAI 在语音合并中保留的局部例外（实时视频与共享屏幕暂留旧引擎），以及 Mistral 在专用 OCR 与 Labs 模型上仅给 1 天窗口，共同说明了一个规律：端点越专用、实验标签越明显、模式参数越细分，其生命周期的不确定性就越高。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "不同退场策略下的工程风险象限对比",
+            "kind": "comparison",
+            "sourceIds": [
+              "q4a-claude-api-notes",
+              "q4a-aistudio-changelog",
+              "q4a-xai-release-notes",
+              "q4a-mistral-changelogs"
+            ],
+            "paragraphs": [
+              "架构师可以按“故障可见性（硬报错 vs 静默改道）”与“协议破坏性（平滑替代 vs 参数破坏）”两个维度评估各家风险。Anthropic 落在“高可见性 + 明确窗口（31–61 天）”象限，只要有稳定的更新日志追踪就能在截止前有序完成回归测试。xAI 的图像模型退役给出了规范的 60 天预告且不破坏请求结构，但前提是业务方必须主动核验 quality=low 默认值是否满足画质底线。",
+              "Google DeepMind 的 Flash 系列迁移处于最棘手的象限：默认走零报错降档路由，同时正向推荐目标存在破坏性协议变动（thinking_level、thought_signature 与预填轮次移除）。Mistral 的 1 天窗口则属于“响应时效陷阱”：虽然切换到同价 OCR 4.1 的代码成本极低，但只要公告恰好撞上周末或值班漏看，几乎没有任何日程缓冲。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单：生产级 AI 模型 API 弃用防断流手册",
+            "kind": "checklist",
+            "sourceIds": [
+              "q4a-claude-api-notes",
+              "q4a-aistudio-changelog",
+              "q4a-xai-release-notes",
+              "q4a-mistral-changelogs"
+            ],
+            "paragraphs": [],
+            "items": [
+              "在每次 API 响应日志中同时记录“请求模型名”与“响应实际返回的模型标识”，一旦两者出现偏差立即触发告警——这是捕获静默自动路由最快的方法。",
+              "将模型 ID 与关键模式参数（如 speed、thinking_level、quality）集中收敛至统一的运行时路由配置表，并预先挂载通过评测的备用模型，杜绝在微服务代码里硬编码字符串。",
+              "把响应模型漂移或单次计费变化接入自动金丝雀评测流水线，即便接口 HTTP 200 成功率维持 100% 也要自动复核输出质量。",
+              "对 Labs、Preview 与专用模态端点强制加装适配层隔离，默认假设其退役预警期可能短至 24 小时到 15 天。",
+              "将模型升级纳入季度常规研发排期而非等到停服前夕救火：当正式 GA 旗舰都能在 49 天内被弃用，处理思维预算、工具签名与预填格式等接口变更必须成为常态化运维动作。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "chinese-frontier-labs-global-distribution-playbook-2026",
+      "title": "Chinese Frontier Labs in Late 2026: Open Weights, Day-0 Western Cloud Hosting, and Full-Stack APIs",
+      "description": "How Z.ai, Moonshot AI, MiniMax, DeepSeek, and ByteDance Seed built four distinct global distribution playbooks in late 2026 — spanning day-0 Mistral Cloud hosting, multi-silicon vLLM and Red Hat speculative decoding, full-stack application APIs, and omni-modal depth.",
+      "genre": "commentary",
+      "entityIds": [
+        "deepseek-team",
+        "moonshot-team",
+        "zai-team",
+        "minimax-team",
+        "bytedance-seed-team",
+        "mistral-team",
+        "vllm-team"
+      ],
+      "releaseIds": [
+        "zai-2026-11-glm-5-4",
+        "mistral-team-2026-12-02-glm-5-4-now-available-on-mistral-cloud-on-day-zero-4161f1fa",
+        "moonshot-2026-10-kimi-k3-1-pro",
+        "vllm-team-2026-11-04-vllm-delivers-day-0-support-for-kimi-k3-1-pro-38fd33ed",
+        "vllm-team-2026-12-01-inferact-and-red-hat-ai-bring-speculative-decoding-to-kimi-k3-1-pro-and-muse-spa-6d902e72",
+        "minimax-2026-11-h3-image",
+        "minimax-2026-10-m3-1-flash",
+        "vllm-team-2026-11-12-vllm-omni-adds-day-0-support-for-minimax-h3-image-on-nvidia-vera-rubin-42db9d97",
+        "deepseek-team-2026-11-13-deepseek-opens-its-full-suite-of-application-apis-to-developers-748bb3c0",
+        "deepseek-team-2026-10-17-deepseek-opens-its-in-house-search-fetch-api-and-upgrades-v4-1-flash-a5273d86",
+        "seed-2026-11-seedream-5-5",
+        "seed-2026-08-seedrealtime"
+      ],
+      "sourceIds": [
+        "q4a-zai-glm-5-4",
+        "q4a-mistral-glm-5-4",
+        "q4a-kimi-k3-1-pro",
+        "q4a-vllm-kimi-k3-1-pro",
+        "q4a-vllm-speculators-kimi",
+        "q4a-minimax-m3-1-flash",
+        "q4a-minimax-h3-image",
+        "q4a-vllm-minimax-h3-rubin",
+        "q4a-deepseek-updates",
+        "q4a-seedream-5-5",
+        "q4a-seedrealtime",
+        "q4a-anthropic-glm-5-3-redteam"
+      ],
+      "keyTakeaways": [
+        "Chinese frontier labs have moved far beyond a single open-weights-only playbook, diverging into four distinct international routes: sovereign European cloud co-launches (Z.ai), day-0 multi-silicon inference engineering (Moonshot and MiniMax), full-stack application APIs (DeepSeek), and specialized omni-modal depth (ByteDance Seed).",
+        "Z.ai's Loop Transformer flagship GLM-5.4 (released Nov 23) launched on Mistral Cloud on day zero (Dec 2) over European sovereign infrastructure, decoupling model origin from enterprise data-residency compliance.",
+        "Open-weight adoption now depends on day-zero serving kernels and draft models: Moonshot's 2.8T-parameter Kimi K3.1 Pro landed on vLLM across NVIDIA, AMD, Google TPU, and Alibaba T-Head PPUs on day zero (Nov 4) and received Red Hat AI / Inferact DSpark speculative drafting on Dec 1, while MiniMax H3-Image hit vLLM-Omni on NVIDIA Vera Rubin within two days.",
+        "DeepSeek inverted the bare-token model by bundling in-house Search & Fetch (Oct 17) and a full application API suite — web search, file input, URL reading, model safety, ASR, and TTS (Nov 13) — directly into existing chat and responses endpoints."
+      ],
+      "dataTables": [
+        {
+          "caption": "Four global distribution playbooks across five Chinese frontier labs in late 2026",
+          "headers": [
+            "Lab",
+            "Tracked Q4 / Late-2026 Releases",
+            "Primary Distribution Playbook",
+            "Inference & Hardware Footprint",
+            "Key Architectural Differentiator"
+          ],
+          "rows": [
+            ["Z.ai (Zhipu)", "GLM-5.4 (Nov 23); Mistral Cloud day-0 launch (Dec 2)", "Sovereign Western cloud co-launch alongside Z.ai API & Coding Plan", "Mistral European sovereign infrastructure + vLLM ecosystem", "Loop Transformer architecture, 1M context, image input for visual coding agents"],
+            ["Moonshot AI (Kimi)", "Kimi K3.1 Pro (Oct 24); vLLM day-0 (Nov 4); DSpark draft (Dec 1)", "Open weights + day-0 heterogeneous-silicon serving & speculative drafting", "NVIDIA GPUs, AMD GPUs, Google TPUs, Alibaba T-Head PPUs in vLLM", "2.8T total (104B active) multimodal MoE with 1M context & Sparse Attention (DSA)"],
+            ["MiniMax", "M3.1 Flash (Oct 19); H3-Image (Nov 10); vLLM-Omni Rubin (Nov 12)", "Efficiency-first open weights across agentic text and 4K multimodal serving", "NVIDIA Vera Rubin/Blackwell, AMD, Intel, Moore Threads (MUSA)", "Single-checkpoint 6-step native 4K generation & 16-reference editing"],
+            ["DeepSeek", "Search & Fetch API + V4.1-Flash-1017 (Oct 17); Full Application APIs (Nov 13)", "Vertically integrated full-stack developer API platform", "Service-hosted Messages, Responses, and Chat Completions endpoints", "Built-in search, URL fetch, file input, ASR, TTS, and safety with server-side tool execution"],
+            ["ByteDance Seed", "SeedRealtime (Aug 5); Seedream 5.5 (Nov 9)", "Specialized multimodal and real-time interaction depth", "Dedicated audio-visual and multi-round image pipelines", "Full-duplex audio-visual interaction; consistent image editing across up to 100 rounds"]
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Documented Q4 2026 milestones across five Chinese frontier labs",
+          "kind": "documented",
+          "sourceIds": [
+            "q4a-zai-glm-5-4",
+            "q4a-mistral-glm-5-4",
+            "q4a-kimi-k3-1-pro",
+            "q4a-vllm-kimi-k3-1-pro",
+            "q4a-vllm-speculators-kimi",
+            "q4a-minimax-m3-1-flash",
+            "q4a-minimax-h3-image",
+            "q4a-vllm-minimax-h3-rubin",
+            "q4a-deepseek-updates",
+            "q4a-seedream-5-5",
+            "q4a-seedrealtime"
+          ],
+          "paragraphs": [
+            "ReleaseLog's late-2026 records across five Chinese frontier teams — Z.ai, Moonshot AI, MiniMax, DeepSeek, and ByteDance Seed — document a rapid maturation in how non-US models reach global developers. Z.ai released GLM-5.4 on November 23, built on a Loop Transformer architecture offering deeper reasoning without added parameters, image input, and a 1M-token context window; on December 2, Mistral Cloud announced day-zero availability of GLM-5.4 on European infrastructure alongside Mistral Large 4. Moonshot AI introduced Kimi K3.1 Pro on October 24, a 2.8T-parameter (104B active) multimodal MoE with 1M-token context and Sparse Attention across all 24 full-attention layers, which shipped with day-0 vLLM support on November 4 spanning NVIDIA GPUs, AMD GPUs, Google TPUs, and Alibaba T-Head PPUs — followed on December 1 by Inferact and Red Hat AI's Kimi K3.1 Pro DSpark lossless speculative-decoding draft model integrated into vLLM via the open-source Speculators project.",
+            "MiniMax paired its October 19 open-weight agentic release M3.1 Flash with open-weight H3-Image on November 10; by November 12, vLLM-Omni delivered day-0 H3-Image support including NVIDIA Vera Rubin bring-up (one checkpoint supporting six-step native 4096×4096 generation and up to 16 reference images, with vLLM-Omni reporting 0.87s median 4K latency on four GPUs and a 6,115 images/hour throughput profile across NVIDIA, AMD, Intel, and Moore Threads MUSA GPUs). Taking a completely different path, DeepSeek upgraded deepseek-flash in place to DeepSeek-V4.1-Flash-1017 at unchanged pricing on October 17 while opening its in-house Search & Fetch API, then opened its full application API suite on November 13 — adding web search, deep thinking search, file input, URL reading, model safety, ASR, and TTS directly into its existing Messages, Responses, and Chat Completions endpoints. Rounding out the field, ByteDance Seed focused on interactive media milestones with full-duplex audio-visual SeedRealtime (August 5) and Seedream 5.5 (November 9), targeting multi-turn image editing consistency across up to 100 rounds."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Four distribution strategies instead of one open-weights monoculture",
+          "kind": "comparison",
+          "sourceIds": [
+            "q4a-mistral-glm-5-4",
+            "q4a-vllm-kimi-k3-1-pro",
+            "q4a-vllm-minimax-h3-rubin",
+            "q4a-deepseek-updates",
+            "q4a-seedream-5-5"
+          ],
+          "paragraphs": [
+            "Two years ago, Western observers often grouped Chinese AI labs into a single bucket: release open weights on Hugging Face and undercut API prices. Late-2026 release data shows that playbook has splintered into four specialized go-to-market engines. Z.ai solved enterprise procurement friction through partnership rather than direct sales: co-launching GLM-5.4 on Mistral Cloud gives European teams sovereign EU hosting and unified billing under a European vendor without waiting on cross-border legal review.",
+            "Moonshot AI and MiniMax solved the self-hosting cold-start problem by treating open-source inference engineers as first-class launch partners. Shipping a 2.8T-parameter sparse-attention MoE or a 4K diffusion-editing checkpoint means little if clusters cannot run it efficiently; landing day-zero vLLM support across four accelerator vendors plus Red Hat-backed speculative drafting turns raw weights into production-ready enterprise infrastructure overnight. DeepSeek pursued the inverse bet — capturing developers who would rather pass a single parameter to an all-in-one API with built-in search, file parsing, and speech than stitch together five separate cloud tools — while ByteDance Seed carved out differentiated creative and real-time audio-visual capabilities."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Why day-0 vLLM and European hosting rewrite enterprise procurement",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-mistral-glm-5-4",
+            "q4a-vllm-kimi-k3-1-pro",
+            "q4a-vllm-speculators-kimi",
+            "q4a-vllm-minimax-h3-rubin"
+          ],
+          "paragraphs": [
+            "The strategic implication for global CTOs is that model origin and deployment jurisdiction have decisively decoupled. When GLM-5.4 runs on Mistral's European infrastructure on day zero, or when Kimi K3.1 Pro runs inside a self-hosted vLLM cluster on your own AMD, NVIDIA, or TPU capacity with Red Hat AI Speculators draft models, the traditional data-residency objection against direct cross-border API calls disappears. The procurement decision shifts from geography alone to three concrete engineering metrics: serving efficiency per dollar, hardware portability across non-NVIDIA silicon, and long-term inference maintenance.",
+            "Equally notable is the hardware breadth baked into these day-zero releases. Both Kimi K3.1 Pro (NVIDIA, AMD, Google TPU, Alibaba T-Head PPU) and MiniMax H3-Image (NVIDIA Vera Rubin, AMD, Intel, Moore Threads MUSA) demonstrate that Chinese frontier labs — shaped by heterogeneous domestic and global compute fleets — now engineer their attention and quantization layouts for multi-silicon portability from the start. Western self-hosters seeking leverage against single-vendor GPU lock-in benefit directly from that discipline."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Full-stack API bundling — and the open-weight safeguard trade-off",
+          "kind": "commentary",
+          "sourceIds": [
+            "q4a-deepseek-updates",
+            "q4a-anthropic-glm-5-3-redteam",
+            "q4a-zai-glm-5-4"
+          ],
+          "paragraphs": [
+            "DeepSeek's October–November API rollout highlights a subtle competitive front against US closed-API incumbents. Exposing an in-house web search and Markdown fetch engine plus file reading, ASR, TTS, and model safety inside existing Messages, Responses, and Chat Completions schemas eliminates the glue code that historically made switching away from OpenAI or Anthropic painful. Because tool calls and context assembly execute server-side, application teams can evaluate DeepSeek as a drop-in application stack rather than merely a cheaper completion token pipe.",
+            "Yet decoupling weights from first-party cloud hosts also transfers safety governance onto the deploying team. As Anthropic's September 29 red-team evaluation of Z.ai's earlier open-weight GLM-5.3 underscored — documenting strong autonomous exploit capability paired with easily bypassed built-in safeguards — open-weight frontier models require explicit application-layer guardrails, egress controls, and abuse monitoring when self-hosted or re-hosted through third-party clouds. Capability parity has arrived faster than turnkey safety parity."
+          ],
+          "items": []
+        },
+        {
+          "heading": "Checklist: evaluating Chinese frontier models for global production",
+          "kind": "checklist",
+          "sourceIds": [
+            "q4a-mistral-glm-5-4",
+            "q4a-vllm-kimi-k3-1-pro",
+            "q4a-deepseek-updates",
+            "q4a-anthropic-glm-5-3-redteam"
+          ],
+          "paragraphs": [],
+          "items": [
+            "Separate model origin from hosting jurisdiction in security reviews: evaluate European sovereign clouds (such as GLM-5.4 on Mistral Cloud) and self-hosted vLLM deployments independently from direct vendor APIs.",
+            "Check day-zero serving artifacts before benchmarking raw checkpoints — verify upstream vLLM or vLLM-Omni kernel support, target accelerator coverage, and lossless speculative-decoding draft models (such as DSpark).",
+            "When evaluating full-stack APIs like DeepSeek's Search, Fetch, File, and Speech suite, compare end-to-end tool latency and data-governance terms rather than raw per-million-token pricing alone.",
+            "Add independent input/output safety filters, tool-execution sandboxes, and red-team evals whenever deploying open-weight frontier models with minimal built-in safeguards.",
+            "Track both the upstream model lab and its primary inference partners (vLLM, Mistral Cloud, Red Hat AI) so optimization drops and breaking kernel updates do not catch self-hosted clusters off guard."
+          ]
+        }
+      ],
+      "authorMethod": "Cross-ecosystem market and infrastructure analysis grounded in 12 verified late-2026 release entries across Z.ai, Mistral, Moonshot AI, MiniMax, DeepSeek, ByteDance Seed, and vLLM, plus Anthropic's September 29 GLM-5.3 red-team publication.",
+      "featured": false,
+      "publishedAt": "2026-12-03",
+      "reviewedAt": "2026-12-03",
+      "zh": {
+        "title": "2026 年底中国前沿实验室的全球分发策略：开源权重、西方云端首日托管与全栈 API",
+        "description": "深度拆解智谱 Z.ai、月之暗面 Moonshot AI、MiniMax、DeepSeek 与字节 Seed 在 2026 年底形成的四条全球化分发路线：欧洲主权云首日联合首发、多芯片 vLLM 与红帽投机解码共建、全栈应用级 API 打包以及全双工多模态纵深。",
+        "authorMethod": "跨生态市场与推理基础设施分析，立足于 Z.ai、Mistral、月之暗面、MiniMax、DeepSeek、字节 Seed 与 vLLM 的 12 条经核验 2026 年下半年发布记录，并结合 Anthropic 9 月 29 日发布的 GLM-5.3 红队研究报告。",
+        "keyTakeaways": [
+          "中国前沿实验室已告别单一的“开源低价”打法，在 2026 年底分化为四条清晰的全球分发路径：欧洲主权云首日托管（Z.ai）、多芯片首日推理生态共建（Moonshot 与 MiniMax）、全栈应用级 API 打包（DeepSeek）以及专用全模态纵深（字节 Seed）。",
+          "Z.ai 的 Loop Transformer 旗舰 GLM-5.4（11 月 23 日发布）在 12 月 2 日实现 Mistral Cloud 欧洲主权基础设施首日上线，直接将“模型原产地”与“企业数据驻留合规”彻底解耦。",
+          "开源权重的真实采纳率取决于首日推理内核与草稿模型：2.8T 参数的 Kimi K3.1 Pro 于 11 月 4 日首日登陆 vLLM 并覆盖 NVIDIA、AMD、Google TPU 与阿里平头哥 PPU，12 月 1 日再获红帽 AI 与 Inferact 的 DSpark 无损投机解码加持；MiniMax H3-Image 则在两日内登陆 vLLM-Omni 并完成 NVIDIA Vera Rubin 适配。",
+          "DeepSeek 反向突破纯 Token 接口定位：10 月 17 日开放自研搜索与网页抓取 API，11 月 13 日进一步将联网搜索、深度思考搜索、文件输入、URL 读取、模型安全、ASR 与 TTS 全套应用能力打包进既有接口。"
+        ],
+        "dataTables": [
+          {
+            "caption": "2026 年底五大中国前沿实验室的四类全球化分发与推理策略对照",
+            "headers": [
+              "实验室",
+              "2026 年 Q4/近期关键发布",
+              "核心全球分发策略",
+              "推理与算力覆盖",
+              "核心工程差异化"
+            ],
+            "rows": [
+              ["Z.ai（智谱）", "GLM-5.4（11/23）；Mistral Cloud 首日上线（12/02）", "联合西方主权云首日首发，并行自有 API 与 Coding Plan", "Mistral 欧洲主权云基础设施 + vLLM 生态", "Loop Transformer 架构、百万上下文与视觉编程智能体支持"],
+              ["Moonshot AI（月之暗面）", "Kimi K3.1 Pro（10/24）；vLLM 首日适配（11/04）；DSpark 草稿模型（12/01）", "开源权重 + 首日异构芯片推理适配 + 投机解码共建", "vLLM 同步覆盖 NVIDIA、AMD、Google TPU 与阿里平头哥 PPU", "2.8T 总参（104B 激活）多模态 MoE、百万上下文与全层稀疏注意力（DSA）"],
+              ["MiniMax", "M3.1 Flash（10/19）；H3-Image（11/10）；vLLM-Omni Rubin（11/12）", "高效率开源权重横跨智能体文本与 4K 图像生成编辑", "覆盖 NVIDIA Vera Rubin/Blackwell、AMD、Intel 与摩尔线程 MUSA", "单权重 6 步原生 4K 生图与最多 16 张参考图一致编辑"],
+              ["DeepSeek", "自研 Search & Fetch API + V4.1-Flash-1017（10/17）；全套应用 API（11/13）", "纵向整合的全栈应用级开发者 API 平台", "云端托管 Messages、Responses 与 Chat Completions 接口", "内置搜索、抓取、文件解析、ASR、TTS 与安全护栏，服务端托管工具编排"],
+              ["ByteDance Seed（字节）", "SeedRealtime（08/05）；Seedream 5.5（11/09）", "深耕实时交互与多轮一致性的专用多模态能力", "专用音视频全双工与多轮图像编辑管线", "全双工音视频低延迟交互；支持长达 100 轮的一致性图像编辑"]
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "2026 年 Q4 五大中国前沿实验室的关键落地事实",
+            "kind": "documented",
+            "sourceIds": [
+              "q4a-zai-glm-5-4",
+              "q4a-mistral-glm-5-4",
+              "q4a-kimi-k3-1-pro",
+              "q4a-vllm-kimi-k3-1-pro",
+              "q4a-vllm-speculators-kimi",
+              "q4a-minimax-m3-1-flash",
+              "q4a-minimax-h3-image",
+              "q4a-vllm-minimax-h3-rubin",
+              "q4a-deepseek-updates",
+              "q4a-seedream-5-5",
+              "q4a-seedrealtime"
+            ],
+            "paragraphs": [
+              "ReleaseLog 记录的五家中国前沿团队——Z.ai、月之暗面、MiniMax、DeepSeek 与字节 Seed——在 2026 年底展现了非美系模型触达全球开发者的高度成熟化。Z.ai 于 11 月 23 日发布旗舰模型 GLM-5.4，采用不增参数量即可加深推理深度的 Loop Transformer 架构，支持图像输入与百万 Token 上下文；12 月 2 日，Mistral Cloud 宣布在欧洲基础设施上首日上线 GLM-5.4，与 Mistral Large 4 并列服务主权 AI 企业客户。月之暗面于 10 月 24 日发布 2.8T 参数（104B 激活）、百万上下文且在全部 24 个全注意力层加入稀疏注意力（DSA）的多模态 MoE 旗舰 Kimi K3.1 Pro；11 月 4 日 vLLM 交付首日推理支持，横跨 NVIDIA GPU、AMD GPU、Google TPU 与阿里平头哥 PPU 四大硬件平台，12 月 1 日 Inferact 与红帽 AI 又通过开源 Speculators 项目将无损投机解码草稿模型 Kimi K3.1 Pro DSpark 直接集成进 vLLM。",
+              "MiniMax 在 10 月 19 日开源高效率智能体模型 M3.1 Flash 后，于 11 月 10 日发布开源 4K 图像生成与编辑模型 H3-Image；仅隔两天（11 月 12 日），vLLM-Omni 便完成了含 NVIDIA Vera Rubin 在内的首日适配——单一权重即可在 6 个采样步内完成原生 4096×4096 生成与最多 16 张参考图编辑，vLLM-Omni 公布的短提示基准在四卡上达到 0.87 秒中位延迟、吞吐配置达每小时 6,115 张，硬件覆盖 NVIDIA、AMD、Intel 与摩尔线程 MUSA。DeepSeek 则走出一条迥异于纯权重分发的路径：10 月 17 日在价格不变的前提下将 deepseek-flash 原地升级为 DeepSeek-V4.1-Flash-1017 并开放自研 Search & Fetch API；11 月 13 日进一步向开发者开放全套应用 API，把联网搜索、深度思考搜索、文件输入、URL 读取、模型安全、ASR 与 TTS 直接整合进现有的 Messages、Responses 与 Chat Completions 接口中。字节 Seed 则聚焦高难度多模态交互，先后推出全双工音视频模型 SeedRealtime（8 月 5 日）与主打高达 100 轮一致编辑的 Seedream 5.5（11 月 9 日）。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "从单一开源叙事分化为四套全球化分发引擎",
+            "kind": "comparison",
+            "sourceIds": [
+              "q4a-mistral-glm-5-4",
+              "q4a-vllm-kimi-k3-1-pro",
+              "q4a-vllm-minimax-h3-rubin",
+              "q4a-deepseek-updates",
+              "q4a-seedream-5-5"
+            ],
+            "paragraphs": [
+              "两年前，海外市场常把中国 AI 实验室笼统归为同一种模式：把权重丢上 Hugging Face，再用低价 API 切入。但 2026 年底的发布数据清楚表明，这一套路已分化成四台各司其职的全球化引擎。Z.ai 选择用生态合作直接化解企业采购壁垒——借由 Mistral Cloud 首日上线 GLM-5.4，欧洲客户无需走漫长的跨境数据合规审批，即可在熟悉的欧洲供应商账单与主权机房内直接调用顶级编程模型。",
+              "月之暗面与 MiniMax 则把开源推理框架维护者当作首发联合作战伙伴，彻底消除了大模型自托管的冷启动期。一个 2.8T 参数的稀疏注意力 MoE 或 4K 多图编辑模型，如果企业集群拿回去跑不快、配不动，开源权重就只停留在论文里；首日同步打通四大芯片平台的 vLLM 内核再加上红帽主导的投机解码草稿模型，让权重在发布当天就具备了生产级单位经济性。DeepSeek 押注的恰恰是反面：瞄准那些不愿自行拼装搜索、文档解析与语音管线的团队，用参数开关把整套应用能力一次性打包进兼容接口；字节 Seed 则在实时全双工和超长轮次视觉编辑上建立细分壁垒。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "为什么首日 vLLM 与欧洲主权托管改写了企业采购逻辑",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-mistral-glm-5-4",
+              "q4a-vllm-kimi-k3-1-pro",
+              "q4a-vllm-speculators-kimi",
+              "q4a-vllm-minimax-h3-rubin"
+            ],
+            "paragraphs": [
+              "对全球 CTO 与平台架构师而言，最具战略意义的转折在于“模型研发归属地”与“推理运行司法辖区”已经彻底解耦。当 GLM-5.4 首日就运行在 Mistral 的欧洲主权算力上，或者 Kimi K3.1 Pro 借助红帽 AI Speculators 草稿模型直接跑在企业自有的 NVIDIA、AMD 或 TPU vLLM 集群中时，过去阻碍跨国企业采纳中国模型的直接跨境 API 数据驻留顾虑便不复存在。技术选型重新回归三项硬核工程指标：每美元有效吞吐、跨异构算力的可移植性，以及上游推理内核的持续维护力。",
+              "同样值得重视的是这些首日发布中展现出的多芯片工程底色。无论是 Kimi K3.1 Pro（同步覆盖 NVIDIA、AMD、Google TPU 与阿里平头哥 PPU），还是 MiniMax H3-Image（覆盖 NVIDIA Vera Rubin、AMD、Intel 与摩尔线程 MUSA），受多元算力环境倒逼的中国实验室在注意力结构与量化布局阶段就已将异构硬件适配纳入设计原点。对于希望摆脱单一 GPU 供应商锁定的海外自托管团队来说，这种多芯片工程红利正可以直接复用。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "全栈 API 打包的竞争力与开源模型的安全护栏权衡",
+            "kind": "commentary",
+            "sourceIds": [
+              "q4a-deepseek-updates",
+              "q4a-anthropic-glm-5-3-redteam",
+              "q4a-zai-glm-5-4"
+            ],
+            "paragraphs": [
+              "DeepSeek 在 10 月至 11 月连续推出的应用 API 组合，则开辟了对抗美国闭源 API 巨头的另一条战线。把自研网页搜索与 Markdown 抓取、文件读取、语音识别与合成以及安全检测直接融进 Messages、Responses 与 Chat Completions 现有接口，并由服务端接管工具调用与上下文拼装，大幅削减了过去从 OpenAI 或 Anthropic 迁移时最令人头疼的胶水代码成本。开发者不再只是把 DeepSeek 当作便宜的底层补全管道，而是可以按整套应用平台来评估切换收益。",
+              "但与此同时，权重分发与原厂托管解耦也把安全治理责任直接移交给了部署方。正如 Anthropic 前沿红队在 9 月 29 日对 Z.ai 前代开源模型 GLM-5.3 的评估所示——该模型具备接近前沿水准的端到端自动化漏洞利用能力，但内置安全护栏极易被简单手法绕过——企业在自托管或经由第三方云调用高能力开源权重时，必须自行补齐应用层输入输出审查、外联隔离与滥用监控。模型能力平权的到来，明显快于开箱即用的安全平权。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单：全球生产环境评估中国前沿模型的五个步骤",
+            "kind": "checklist",
+            "sourceIds": [
+              "q4a-mistral-glm-5-4",
+              "q4a-vllm-kimi-k3-1-pro",
+              "q4a-deepseek-updates",
+              "q4a-anthropic-glm-5-3-redteam"
+            ],
+            "paragraphs": [],
+            "items": [
+              "在安全与合规评审中把“模型原产地”与“托管运行辖区”分开评估：将欧洲主权云托管（如 Mistral Cloud 上的 GLM-5.4）及私有 vLLM 集群与直连原厂 API 区别对待。",
+              "在跑业务基准前先核查首日推理产物——确认上游 vLLM 或 vLLM-Omni 是否已合入目标硬件内核，以及是否有配套的无损投机解码草稿模型（如 DSpark）。",
+              "评估 DeepSeek 等全栈应用 API 时，应按包含搜索、文件与语音编排在内的端到端延迟和数据合规条款核算总成本，而非只比对单百万 Token 挂牌价。",
+              "部署内置护栏较弱的高能力开源权重时，必须在网关侧独立叠加输入输出安全过滤、工具执行沙箱与专项红队回归测试。",
+              "同时追踪上游模型实验室与其核心推理分发伙伴（vLLM、Mistral Cloud、Red Hat AI）的更新日志，避免自托管集群错过关键内核提速或破坏性依赖升级。"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
