@@ -11,6 +11,8 @@ type ReleaseRow = {
   slug: string | null;
   description: string | null;
   what_changed: string | null;
+  editorial_take: string | null;
+  editorial_take_zh: string | null;
   how_to_steps: unknown;
   how_to_prerequisites: unknown;
   doc_urls: unknown;
@@ -53,6 +55,8 @@ function rowToPublishedRelease(row: ReleaseRow): PublishedReleaseRecord {
       slug: row.slug ?? undefined,
       description: row.description ?? undefined,
       whatChanged: row.what_changed ?? undefined,
+      editorialTake: row.editorial_take ?? undefined,
+      editorialTakeZh: row.editorial_take_zh ?? undefined,
       howTo:
         asStringArray(row.how_to_steps).length > 0
           ? {
@@ -172,6 +176,8 @@ export async function createPublishedRelease(args: {
   slug?: string;
   description?: string;
   whatChanged?: string;
+  editorialTake?: string;
+  editorialTakeZh?: string;
   howToSteps?: string[];
   howToPrerequisites?: string[];
   docUrls?: string[];
@@ -189,6 +195,8 @@ export async function createPublishedRelease(args: {
     throw new Error("db_unconfigured");
   }
   const releaseId = buildReleaseId(args.entityId, args.date, args.title);
+  const editorialTake = args.editorialTake?.trim() || null;
+  const editorialTakeZh = args.editorialTakeZh?.trim() || null;
   const rows = await sql<ReleaseRow[]>`
     insert into published_releases (
       id,
@@ -199,6 +207,8 @@ export async function createPublishedRelease(args: {
       slug,
       description,
       what_changed,
+      editorial_take,
+      editorial_take_zh,
       how_to_steps,
       how_to_prerequisites,
       doc_urls,
@@ -222,6 +232,8 @@ export async function createPublishedRelease(args: {
       ${args.slug ?? null},
       ${args.description ?? null},
       ${args.whatChanged ?? null},
+      ${editorialTake},
+      ${editorialTakeZh},
       ${JSON.stringify(args.howToSteps ?? [])}::jsonb,
       ${JSON.stringify(args.howToPrerequisites ?? [])}::jsonb,
       ${JSON.stringify(args.docUrls ?? [])}::jsonb,
@@ -241,6 +253,8 @@ export async function createPublishedRelease(args: {
         slug = excluded.slug,
         description = excluded.description,
         what_changed = excluded.what_changed,
+        editorial_take = coalesce(excluded.editorial_take, published_releases.editorial_take),
+        editorial_take_zh = coalesce(excluded.editorial_take_zh, published_releases.editorial_take_zh),
         how_to_steps = excluded.how_to_steps,
         how_to_prerequisites = excluded.how_to_prerequisites,
         doc_urls = excluded.doc_urls,
@@ -255,6 +269,74 @@ export async function createPublishedRelease(args: {
     returning *
   `;
   return rowToPublishedRelease(rows[0]!);
+}
+
+export async function updateReleaseEditorialTake(args: {
+  id: string;
+  editorialTake?: string | null;
+  editorialTakeZh?: string | null;
+}): Promise<PublishedReleaseRecord | null> {
+  const sql = await ensureDb();
+  if (!sql) return null;
+  const hasEn = args.editorialTake !== undefined;
+  const hasZh = args.editorialTakeZh !== undefined;
+  const takeEn = hasEn ? (args.editorialTake?.trim() || null) : null;
+  const takeZh = hasZh ? (args.editorialTakeZh?.trim() || null) : null;
+  const rows = await sql<ReleaseRow[]>`
+    update published_releases
+    set editorial_take = case when ${hasEn} then ${takeEn} else editorial_take end,
+        editorial_take_zh = case when ${hasZh} then ${takeZh} else editorial_take_zh end
+    where id = ${args.id}
+    returning *
+  `;
+  return rows[0] ? rowToPublishedRelease(rows[0]) : null;
+}
+
+export type TrackedReleaseLookup = {
+  entityId: string;
+  entityName: string;
+  item: ReleaseItem;
+};
+
+export async function getReleasesByIds(ids: string[]): Promise<TrackedReleaseLookup[]> {
+  const uniqueIds = [
+    ...new Set(
+      ids.filter((id): id is string => typeof id === "string" && id.trim().length > 0),
+    ),
+  ];
+  if (uniqueIds.length === 0) return [];
+  const wanted = new Set(uniqueIds);
+  const byId = new Map<string, TrackedReleaseLookup>();
+
+  for (const entity of entities) {
+    for (const item of entity.releases) {
+      if (wanted.has(item.id)) {
+        byId.set(item.id, { entityId: entity.id, entityName: entity.name, item });
+      }
+    }
+  }
+
+  const sql = await ensureDb();
+  if (sql) {
+    const rows = await sql<ReleaseRow[]>`
+      select *
+      from published_releases
+      where id in ${sql(uniqueIds)}
+    `;
+    for (const row of rows) {
+      const record = rowToPublishedRelease(row);
+      const entity = getEntityById(record.entityId);
+      byId.set(record.id, {
+        entityId: record.entityId,
+        entityName: entity?.name ?? record.entityId,
+        item: record.item,
+      });
+    }
+  }
+
+  return uniqueIds
+    .map((id) => byId.get(id))
+    .filter((entry): entry is TrackedReleaseLookup => Boolean(entry));
 }
 
 export async function listRecentPublishedReleases(limit = 50): Promise<PublishedReleaseRecord[]> {

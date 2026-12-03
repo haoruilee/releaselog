@@ -5,6 +5,8 @@
   "nav": {
     "pricing": "定价",
     "subscribe": "订阅",
+    "privacy": "隐私政策",
+    "guides": "深度分析",
     "back_home": "← ReleaseLog"
   },
   "headline": {
@@ -41,12 +43,22 @@
     "close": "关闭",
     "for": "面向:",
     "before": "前置条件:",
-    "event_badge": "事件"
+    "event_badge": "事件",
+    "releaselog_take": "ReleaseLog 点评",
+    "take_layer_what": "这是什么",
+    "take_layer_impact": "行业影响",
+    "take_layer_trend": "未来趋势"
   },
   "footer": {
     "subscribe_label": "订阅",
     "subscribe_intro": " —— 每个团队都有独立的 Atom 订阅源(也可订阅全部);你的阅读器会自动保持同步。可选每周邮件摘要。",
-    "share_hint": "分享:对本页截图,或使用导出 PNG(仅包含标题、统计与日历)。"
+    "share_hint": "分享:对本页截图,或使用导出 PNG(仅包含标题、统计与日历)。",
+    "for_agents": "给 Agent",
+    "agent_native_index": "另见 · Agent-Native 索引"
+  },
+  "ads": {
+    "label": "广告",
+    "reserved": "广告位已预留"
   },
   "reset_log": {
     "kicker": "重置日志",
@@ -118,6 +130,11 @@
     "editorial": "所有广告均明确标注。赞助合作不会影响内容判断，也不会改变我们收录的事件。"
   },
   "site": {
+    "guides_title": "深度分析与指南",
+    "guides_intro": "基于一手追踪数据的原创 AI 发布评论、节奏数据简报、开发者指南与项目手记。",
+    "guides_link": "浏览全部深度分析与指南",
+    "entity_analysis_title": "{name} 相关分析与指南",
+    "editorial_feed": "分析订阅源",
     "calendar": "发布日历",
     "navigation": "主导航",
     "menu": "打开导航",

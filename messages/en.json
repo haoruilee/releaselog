@@ -5,6 +5,8 @@
   "nav": {
     "pricing": "Pricing",
     "subscribe": "Subscribe",
+    "privacy": "Privacy",
+    "guides": "Guides & Analysis",
     "back_home": "← ReleaseLog"
   },
   "headline": {
@@ -41,12 +43,22 @@
     "close": "Close",
     "for": "For:",
     "before": "Before:",
-    "event_badge": "event"
+    "event_badge": "event",
+    "releaselog_take": "ReleaseLog Take",
+    "take_layer_what": "What it is",
+    "take_layer_impact": "Industry impact",
+    "take_layer_trend": "Future trend"
   },
   "footer": {
     "subscribe_label": "Subscribe",
     "subscribe_intro": " — Atom feeds for each team (or all together); your reader stays in sync. Optional weekly email when enabled.",
-    "share_hint": "Share: screenshot this page or use Export PNG (header, stats, and calendar only)."
+    "share_hint": "Share: screenshot this page or use Export PNG (header, stats, and calendar only).",
+    "for_agents": "For agents",
+    "agent_native_index": "Also · Agent-Native Index"
+  },
+  "ads": {
+    "label": "Advertisements",
+    "reserved": "Advertising placement reserved"
   },
   "reset_log": {
     "kicker": "Reset Log",
@@ -118,6 +130,11 @@
     "editorial": "Advertising is clearly labeled. Sponsorship does not influence editorial decisions or the events we report."
   },
   "site": {
+    "guides_title": "Guides & Analysis",
+    "guides_intro": "Original AI release commentary, cadence data reports, developer guides, and project field notes.",
+    "guides_link": "Browse all guides & analysis",
+    "entity_analysis_title": "Analysis & guides for {name}",
+    "editorial_feed": "Editorial Atom",
     "calendar": "Calendar",
     "navigation": "Main navigation",
     "menu": "Open navigation",

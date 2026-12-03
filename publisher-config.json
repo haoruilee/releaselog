@@ -1,0 +1,12 @@
+{
+  "adsense": {
+    "enabled": false,
+    "clientId": "ca-pub-7668037987581637",
+    "consentIntegration": "not_configured",
+    "slots": {
+      "home-banner": null,
+      "article-in-content": null,
+      "content-footer": null
+    }
+  }
+}

@@ -34,6 +34,8 @@ export type AiReviewDecision = {
   action: "approve" | "reject" | "needs_review";
   confidence?: number;
   reason?: string;
+  editorialTake?: string;
+  editorialTakeZh?: string;
   release?: {
     entityId?: string;
     date?: string;
@@ -42,6 +44,8 @@ export type AiReviewDecision = {
     slug?: string;
     description?: string;
     whatChanged?: string;
+    editorialTake?: string;
+    editorialTakeZh?: string;
     sourceUrl?: string;
     importance?: 1 | 2 | 3;
     tags?: string[];
@@ -88,6 +92,10 @@ function normalizeDate(value: string | undefined, fallback: string): string {
 
 function normalizeStringArray(value: string[] | undefined): string[] {
   return Array.isArray(value) ? value.filter((entry) => typeof entry === "string" && entry.trim()).map((entry) => entry.trim()) : [];
+}
+
+function normalizeOptionalText(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }
 
 function inferCandidateDate(candidate: AiReviewCandidate): string {
@@ -260,6 +268,8 @@ export async function applyAiReviewDecisions(input: AiReviewApplyInput): Promise
         slug: release.slug,
         description: release.description ?? candidate.rawBody ?? undefined,
         whatChanged: release.whatChanged,
+        editorialTake: normalizeOptionalText(release.editorialTake ?? decision.editorialTake),
+        editorialTakeZh: normalizeOptionalText(release.editorialTakeZh ?? decision.editorialTakeZh),
         sourceUrl: release.sourceUrl ?? candidate.sourceUrl,
         importance: release.importance,
         tags: normalizeStringArray(release.tags),
