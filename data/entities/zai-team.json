@@ -1,0 +1,122 @@
+{
+  "id": "zai-team",
+  "name": "Z.ai / Zhipu GLM",
+  "type": "team",
+  "description": "High-signal Z.ai (Zhipu AI) GLM foundation model and developer platform launches verified against official Z.ai developer documentation and release notes.",
+  "headline": "Verified Z.ai / GLM releases across {days} days.",
+  "subtitle": "June 2026 — December 2026. Official GLM-5 series language, multimodal, and coding model releases from Z.ai.",
+  "footnote": "Cross-checked on December 3, 2026 against official Z.ai Developer Documentation (docs.z.ai) and GLM model announcements.",
+  "brandLine": "Z.ai official sources",
+  "brandUrl": "https://docs.z.ai/release-notes/new-released",
+  "members": [
+    {
+      "name": "Z.ai / Zhipu",
+      "handle": "GLM Team",
+      "avatar": "/avatars/zai.svg"
+    }
+  ],
+  "theme": {
+    "primary": "#0d9488",
+    "bgPage": "#071211",
+    "bgPanel": "#0d1f1d",
+    "bgEmptyCell": "#13302d",
+    "bgActiveCell": "#0f766e",
+    "textPrimary": "#f0fdfa",
+    "textSecondary": "#5eead4",
+    "accentNumber": "#2dd4bf"
+  },
+  "releases": [
+    {
+      "id": "zai-2026-06-glm-5-2",
+      "date": "2026-06-16",
+      "kind": "release",
+      "title": "GLM-5.2 Released with 1M Lossless Context",
+      "shortTitle": "GLM-5.2",
+      "description": "Z.ai released GLM-5.2 featuring a 1-million-token lossless context window and improved long-horizon coding and deep debugging reliability.",
+      "whatChanged": "Released GLM-5.2 with 1M context and stronger long-horizon coding.",
+      "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.2",
+      "docUrls": [
+        "https://docs.z.ai/release-notes/new-released"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "glm-5",
+        "long-context",
+        "coding"
+      ]
+    },
+    {
+      "id": "zai-2026-08-glm-5-3",
+      "date": "2026-08-18",
+      "kind": "release",
+      "title": "GLM-5.3 Released",
+      "shortTitle": "GLM-5.3",
+      "description": "Z.ai launched GLM-5.3 with major coding gains on Z.ai Code Bench and Terminal Bench 3.0 alongside emergent white-box code review and cybersecurity capabilities.",
+      "whatChanged": "Launched GLM-5.3 flagship open-source coding and security-analysis model.",
+      "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.3",
+      "docUrls": [
+        "https://docs.z.ai/release-notes/new-released"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "glm-5",
+        "coding",
+        "security"
+      ]
+    },
+    {
+      "id": "zai-2026-08-glm-5-3-flash",
+      "date": "2026-08-26",
+      "kind": "release",
+      "title": "GLM-5.3-Flash Released",
+      "shortTitle": "GLM-5.3-Flash",
+      "description": "Z.ai released GLM-5.3-Flash, a 320B total / 18B active hybrid linear-sparse attention model adding native visual capabilities for GUI, browser, and coding loops.",
+      "whatChanged": "Released hybrid-attention multimodal GLM-5.3-Flash model.",
+      "sourceUrl": "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+      "docUrls": [
+        "https://docs.z.ai/release-notes/new-released"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "glm-5",
+        "vlm",
+        "hybrid-attention"
+      ]
+    },
+    {
+      "id": "zai-2026-11-glm-5-4",
+      "date": "2026-11-23",
+      "kind": "release",
+      "title": "GLM-5.4 Released",
+      "shortTitle": "GLM-5.4",
+      "description": "Z.ai released GLM-5.4, its flagship Loop Transformer coding and agentic model available on the Z.ai API and GLM Coding Plan.",
+      "whatChanged": "Launched GLM-5.4 flagship model with Loop Transformer architecture.",
+      "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.4",
+      "docUrls": [
+        "https://z.ai/blog/glm-5.4"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "glm-5",
+        "flagship",
+        "coding"
+      ]
+    }
+  ]
+}

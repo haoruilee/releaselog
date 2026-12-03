@@ -1,0 +1,137 @@
+{
+  "id": "minimax-team",
+  "name": "MiniMax Team",
+  "type": "team",
+  "description": "High-signal MiniMax language, multimodal, video, image, and music model releases verified against official MiniMax news and developer release notes.",
+  "headline": "Verified MiniMax releases across {days} days.",
+  "subtitle": "June 2026 — December 2026. Official MiniMax M-series language models, H3 video/image models, and Music releases.",
+  "footnote": "Cross-checked on December 3, 2026 against official MiniMax news (minimax.io/news) and MiniMax Platform release notes.",
+  "brandLine": "MiniMax official sources",
+  "brandUrl": "https://www.minimax.io/news",
+  "members": [
+    {
+      "name": "MiniMax",
+      "handle": "Team",
+      "avatar": "/avatars/minimax.svg"
+    }
+  ],
+  "theme": {
+    "primary": "#e11d48",
+    "bgPage": "#13090c",
+    "bgPanel": "#1e0f14",
+    "bgEmptyCell": "#2f1720",
+    "bgActiveCell": "#be123c",
+    "textPrimary": "#fff1f2",
+    "textSecondary": "#fda4af",
+    "accentNumber": "#fb7185"
+  },
+  "releases": [
+    {
+      "id": "minimax-2026-06-m3",
+      "date": "2026-06-01",
+      "kind": "release",
+      "title": "MiniMax M3 Released",
+      "shortTitle": "MiniMax M3",
+      "description": "MiniMax released MiniMax M3, an M-series language model built for agentic reasoning, tool use, coding, multimodal input, and long-context workflows.",
+      "whatChanged": "Released flagship MiniMax M3 generalist agentic language model.",
+      "sourceUrl": "https://www.minimax.io/models/text/m3",
+      "docUrls": [
+        "https://platform.minimax.io/docs/release-notes/models"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "minimax-m3",
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "id": "minimax-2026-07-music-3-0",
+      "date": "2026-07-16",
+      "kind": "release",
+      "title": "MiniMax Music 3.0 Released",
+      "shortTitle": "Music 3.0",
+      "description": "MiniMax launched Music 3.0, upgrading production-ready music generation with expanded genre control and acoustic fidelity.",
+      "whatChanged": "Launched MiniMax Music 3.0 audio generation model.",
+      "sourceUrl": "https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model",
+      "importance": 2,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "music",
+        "audio",
+        "open-weights"
+      ]
+    },
+    {
+      "id": "minimax-2026-07-h3",
+      "date": "2026-07-31",
+      "kind": "release",
+      "title": "MiniMax H3 Multimodal Video Model Released",
+      "shortTitle": "MiniMax H3",
+      "description": "MiniMax introduced MiniMax H3, an open-weight general-purpose multimodal video model understanding text, image, video, and audio context.",
+      "whatChanged": "Released open-weight MiniMax H3 multimodal video generation model.",
+      "sourceUrl": "https://www.minimax.io/blog/minimax-h3",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "minimax-h3",
+        "video",
+        "open-weights"
+      ]
+    },
+    {
+      "id": "minimax-2026-10-m3-1-flash",
+      "date": "2026-10-19",
+      "kind": "release",
+      "title": "MiniMax M3.1 Flash Released",
+      "shortTitle": "MiniMax M3.1 Flash",
+      "description": "MiniMax launched MiniMax M3.1 Flash, a high-efficiency open-weight agentic model delivering faster execution and lower inference cost.",
+      "whatChanged": "Released MiniMax M3.1 Flash open-weight fast agentic model.",
+      "sourceUrl": "https://www.minimax.io/blog/minimax-m31f",
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "minimax-m3",
+        "open-weights",
+        "agents"
+      ]
+    },
+    {
+      "id": "minimax-2026-11-h3-image",
+      "date": "2026-11-10",
+      "kind": "release",
+      "title": "MiniMax H3-Image Released",
+      "shortTitle": "MiniMax H3-Image",
+      "description": "MiniMax released MiniMax H3-Image, an open-weight image generation model targeting high-speed 4K generation.",
+      "whatChanged": "Launched MiniMax H3-Image open-weight 4K image generation model.",
+      "sourceUrl": "https://www.minimax.io/blog/minimax-h3-image",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "minimax-h3",
+        "image",
+        "open-weights"
+      ]
+    }
+  ]
+}
