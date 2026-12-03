@@ -57,6 +57,14 @@ function dateKey(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
+function extractFirstTakeParagraph(text?: string | null): string | undefined {
+  const trimmed = text?.trim();
+  if (!trimmed) return undefined;
+  const firstParagraph = trimmed.split(/\n\s*\n+/)[0] ?? "";
+  const singleLine = firstParagraph.replace(/\s+/g, " ").trim();
+  return singleLine || undefined;
+}
+
 interface Props {
   initialEntityId?: string;
 }
@@ -305,9 +313,10 @@ export default function HomeClient({ initialEntityId }: Props) {
           {!posterMode && <section data-export-exclude className="pb-4" aria-busy={loading}>
             <h2 className="font-serif text-3xl text-primary">{t("site.recent")}</h2>
             {loading ? <p role="status" className="py-8 text-sm text-secondary">{t("site.loading")}</p> : !loadError && releasesInRange.length === 0 ? <p className="py-8 text-sm text-secondary">{t("site.no_releases")}</p> : <ol className="mt-5 divide-y divide-slate-200 border-y border-slate-200">{[...releasesInRange].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map(item => {
-              const takePreview = isZh
+              const rawTake = isZh
                 ? item.editorialTakeZh?.trim() || item.editorialTake?.trim()
                 : item.editorialTake?.trim() || item.editorialTakeZh?.trim();
+              const takePreview = extractFirstTakeParagraph(rawTake);
               const takeLang = isZh
                 ? item.editorialTakeZh?.trim()
                   ? "zh"

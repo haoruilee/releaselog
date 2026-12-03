@@ -14,6 +14,20 @@ type Props = {
   entityId?: string;
 };
 
+const TAKE_LAYERS = [
+  { slug: "what", labelKey: "day.take_layer_what" },
+  { slug: "impact", labelKey: "day.take_layer_impact" },
+  { slug: "trend", labelKey: "day.take_layer_trend" },
+] as const;
+
+function splitTakeParagraphs(text?: string): string[] {
+  if (!text) return [];
+  return text
+    .split(/\n\s*\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
 export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
   const t = useT();
   const locale = useLocale();
@@ -90,6 +104,7 @@ export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
                   : item.editorialTake?.trim()
                     ? "en"
                     : "zh";
+              const takeParagraphs = splitTakeParagraphs(takeText);
 
               return (
                 <li
@@ -131,7 +146,7 @@ export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
                       {item.description}
                     </p>
                   )}
-                  {takeText && (
+                  {takeParagraphs.length > 0 && (
                     <aside
                       data-releaselog-take
                       aria-label={t("day.releaselog_take")}
@@ -140,12 +155,43 @@ export function DayDetails({ dateStr, items, onClose, entityId }: Props) {
                       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
                         {t("day.releaselog_take")}
                       </p>
-                      <p
-                        lang={takeLang}
-                        className="mt-1.5 text-sm leading-relaxed text-primary"
-                      >
-                        {takeText}
-                      </p>
+                      {takeParagraphs.length === 3 ? (
+                        <div className="mt-2.5 space-y-2.5">
+                          {TAKE_LAYERS.map((layer, index) => (
+                            <div
+                              key={layer.slug}
+                              data-take-layer={layer.slug}
+                              className={
+                                index > 0
+                                  ? "border-t border-amber-200/60 pt-2.5"
+                                  : undefined
+                              }
+                            >
+                              <span className="inline-block rounded bg-amber-100/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent ring-1 ring-amber-200/70">
+                                {t(layer.labelKey)}
+                              </span>
+                              <p
+                                lang={takeLang}
+                                className="mt-1 text-sm leading-relaxed text-primary"
+                              >
+                                {takeParagraphs[index]}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="mt-1.5 space-y-2">
+                          {takeParagraphs.map((paragraph, index) => (
+                            <p
+                              key={index}
+                              lang={takeLang}
+                              className="text-sm leading-relaxed text-primary"
+                            >
+                              {paragraph}
+                            </p>
+                          ))}
+                        </div>
+                      )}
                     </aside>
                   )}
                   {audiences.length > 0 && (

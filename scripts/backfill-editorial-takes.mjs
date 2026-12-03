@@ -1,13 +1,155 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const DEFAULT_INPUT = resolve(
   fileURLToPath(new URL('../data/editorial-takes-backfill-2026q4.json', import.meta.url))
 );
-const BANNED_CLAIMS_RE = /we measured|our benchmark results|guaranteed approval|passed (?:the )?adsense/i;
+
+export const EDITORIAL_TAKE_LIMITS = Object.freeze({
+  minEnWords: 110,
+  maxEnWords: 260,
+  minZhChars: 200,
+  maxZhChars: 480,
+  minZhHanChars: 120,
+  requiredParagraphs: 3,
+});
+
+export const BANNED_CLAIMS_RE =
+  /\b(?:we measured|our benchmark results|guaranteed approval|passed (?:the )?adsense|independently benchmarked|our lab tested|our own benchmarks)\b|我们实测|我们的基准测试结果|保证通过.*adsense/i;
+
+export const BANNED_AI_SLOP_EN_RE =
+  /\bin today['’]s rapidly evolving\b|\bit is worth noting\b|\bneedless to say\b|\bundeniably\b|\bin conclusion\s*,|\bgame[- ]changer\b|\bparadigm shift\b|\bdelve into\b|\bunderscores the importance\b|\bempowers teams to\b/i;
+
+export const BANNED_AI_SLOP_EN_ENUM_RE =
+  /\bfirst,\s[\s\S]*?\bsecond,\s[\s\S]*?\bfinally\b/i;
+
+export const BANNED_AI_SLOP_ZH_RE =
+  /说白了|意味着什么|这意味着|本质上|换句话说|不可否认|综上所述|总的来说|值得注意的是|不难发现|赋能|抓手|打造闭环|闭环|让我们来看看|在当今[^。！？\n]{0,24}的时代|随着[^。！？\n]{0,24}的[^。！？\n]{0,6}发展/;
+
+export const BANNED_AI_SLOP_ZH_ENUM_RE = /首先[\s\S]*?其次/;
+
+const RAW_INLINE_HEADER_RE = /[【】]|\*\*/;
+
+function stripCodeAndUrls(text) {
+  return String(text ?? '')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ');
+}
+
+export function normalizeTakeText(value) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .split(/\n\s*\n+/)
+    .map((p) => p.replace(/[ \t]*\n[ \t]*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export function splitTakeParagraphs(value) {
+  const normalized = normalizeTakeText(value);
+  return normalized ? normalized.split(/\n\s*\n+/) : [];
+}
+
+export function countEnWords(text) {
+  const cleaned = String(text ?? '').trim();
+  return cleaned ? cleaned.split(/\s+/).filter(Boolean).length : 0;
+}
+
+export function countZhChars(text) {
+  return String(text ?? '').replace(/\s+/g, '').length;
+}
+
+export function countHanChars(text) {
+  return (String(text ?? '').match(/[\u3400-\u9fff]/g) || []).length;
+}
+
+export function validateTakeItem(item) {
+  if (!item || typeof item.id !== 'string' || !item.id.trim()) {
+    throw new Error('Every backfill item must have a non-empty string id');
+  }
+  const id = item.id.trim();
+  const en = normalizeTakeText(item.editorialTake);
+  const zh = normalizeTakeText(item.editorialTakeZh);
+
+  const enParagraphs = splitTakeParagraphs(en);
+  const zhParagraphs = splitTakeParagraphs(zh);
+  if (enParagraphs.length !== EDITORIAL_TAKE_LIMITS.requiredParagraphs) {
+    throw new Error(
+      `editorialTake must have exactly ${EDITORIAL_TAKE_LIMITS.requiredParagraphs} paragraphs separated by \\n\\n (got ${enParagraphs.length}) for ${id}`
+    );
+  }
+  if (zhParagraphs.length !== EDITORIAL_TAKE_LIMITS.requiredParagraphs) {
+    throw new Error(
+      `editorialTakeZh must have exactly ${EDITORIAL_TAKE_LIMITS.requiredParagraphs} paragraphs separated by \\n\\n (got ${zhParagraphs.length}) for ${id}`
+    );
+  }
+
+  if (RAW_INLINE_HEADER_RE.test(en)) {
+    throw new Error(`editorialTake must not contain inline 【】 or ** headers for ${id}`);
+  }
+  if (RAW_INLINE_HEADER_RE.test(zh)) {
+    throw new Error(`editorialTakeZh must not contain inline 【】 or ** headers for ${id}`);
+  }
+
+  const enWords = countEnWords(en);
+  const zhChars = countZhChars(zh);
+  const zhHanChars = countHanChars(zh);
+
+  if (enWords < EDITORIAL_TAKE_LIMITS.minEnWords || enWords > EDITORIAL_TAKE_LIMITS.maxEnWords) {
+    throw new Error(
+      `editorialTake word count out of ${EDITORIAL_TAKE_LIMITS.minEnWords}-${EDITORIAL_TAKE_LIMITS.maxEnWords} bounds (${enWords}) for ${id}`
+    );
+  }
+  if (zhChars < EDITORIAL_TAKE_LIMITS.minZhChars || zhChars > EDITORIAL_TAKE_LIMITS.maxZhChars) {
+    throw new Error(
+      `editorialTakeZh non-whitespace char count out of ${EDITORIAL_TAKE_LIMITS.minZhChars}-${EDITORIAL_TAKE_LIMITS.maxZhChars} bounds (${zhChars}) for ${id}`
+    );
+  }
+  if (zhHanChars < EDITORIAL_TAKE_LIMITS.minZhHanChars) {
+    throw new Error(
+      `editorialTakeZh Han char count below ${EDITORIAL_TAKE_LIMITS.minZhHanChars} (${zhHanChars}) for ${id}`
+    );
+  }
+
+  if (BANNED_CLAIMS_RE.test(en) || BANNED_CLAIMS_RE.test(zh)) {
+    throw new Error(`Forbidden ungrounded claim phrase detected in ${id}`);
+  }
+
+  const strippedEn = stripCodeAndUrls(en);
+  const enSlopHit = strippedEn.match(BANNED_AI_SLOP_EN_RE);
+  if (enSlopHit) {
+    throw new Error(`Banned EN AI-slop phrase "${enSlopHit[0]}" in editorialTake for ${id}`);
+  }
+  if (BANNED_AI_SLOP_EN_ENUM_RE.test(strippedEn)) {
+    throw new Error(`Banned EN AI-slop enumeration ("First... Second... Finally") in editorialTake for ${id}`);
+  }
+
+  const strippedZh = stripCodeAndUrls(zh);
+  const zhSlopHit = strippedZh.match(BANNED_AI_SLOP_ZH_RE);
+  if (zhSlopHit) {
+    throw new Error(`Banned ZH AI-slop phrase "${zhSlopHit[0]}" in editorialTakeZh for ${id}`);
+  }
+  if (BANNED_AI_SLOP_ZH_ENUM_RE.test(strippedZh)) {
+    throw new Error(`Banned ZH AI-slop enumeration ("首先...其次...最后") in editorialTakeZh for ${id}`);
+  }
+  if (/——/.test(strippedZh)) {
+    throw new Error(`Decorative "——" found in editorialTakeZh for ${id}`);
+  }
+  if (/：/.test(strippedZh)) {
+    throw new Error(`Prose full-width colon "：" found in editorialTakeZh for ${id}`);
+  }
+
+  return {
+    id,
+    editorialTake: en,
+    editorialTakeZh: zh,
+  };
+}
 
 function parseArgs(argv) {
   let apply = false;
@@ -37,7 +179,7 @@ function parseArgs(argv) {
   return { mode: apply ? 'apply' : 'dry-run', inputPath, container };
 }
 
-function loadAndValidateItems(inputPath) {
+export function loadAndValidateItems(inputPath) {
   const raw = JSON.parse(readFileSync(inputPath, 'utf8'));
   const items = Array.isArray(raw) ? raw : raw?.items;
   if (!Array.isArray(items) || items.length === 0) {
@@ -45,36 +187,17 @@ function loadAndValidateItems(inputPath) {
   }
 
   const seen = new Set();
+  const validated = [];
   for (const item of items) {
-    if (!item || typeof item.id !== 'string' || !item.id.trim()) {
-      throw new Error('Every backfill item must have a non-empty string id');
+    const cleaned = validateTakeItem(item);
+    if (seen.has(cleaned.id)) {
+      throw new Error(`Duplicate release id in backfill dataset: ${cleaned.id}`);
     }
-    if (seen.has(item.id)) {
-      throw new Error(`Duplicate release id in backfill dataset: ${item.id}`);
-    }
-    seen.add(item.id);
-
-    const en = typeof item.editorialTake === 'string' ? item.editorialTake.trim() : '';
-    const zh = typeof item.editorialTakeZh === 'string' ? item.editorialTakeZh.trim() : '';
-    const enWords = en ? en.split(/\s+/).length : 0;
-    const zhChars = zh.length;
-
-    if (enWords < 25 || enWords > 75) {
-      throw new Error(`editorialTake word count out of 25-75 bounds (${enWords}) for ${item.id}`);
-    }
-    if (zhChars < 40 || zhChars > 130) {
-      throw new Error(`editorialTakeZh char length out of 40-130 bounds (${zhChars}) for ${item.id}`);
-    }
-    if (BANNED_CLAIMS_RE.test(en) || BANNED_CLAIMS_RE.test(zh)) {
-      throw new Error(`Forbidden ungrounded claim phrase detected in ${item.id}`);
-    }
+    seen.add(cleaned.id);
+    validated.push(cleaned);
   }
 
-  return items.map((item) => ({
-    id: item.id.trim(),
-    editorialTake: item.editorialTake.trim(),
-    editorialTakeZh: item.editorialTakeZh.trim(),
-  }));
+  return validated;
 }
 
 function b64Expr(value) {
@@ -317,4 +440,10 @@ function main() {
   );
 }
 
-main();
+const isCli =
+  Boolean(process.argv[1]) &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+
+if (isCli) {
+  main();
+}

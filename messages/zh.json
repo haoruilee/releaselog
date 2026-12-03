@@ -44,7 +44,10 @@
     "for": "面向:",
     "before": "前置条件:",
     "event_badge": "事件",
-    "releaselog_take": "ReleaseLog 点评"
+    "releaselog_take": "ReleaseLog 点评",
+    "take_layer_what": "这是什么",
+    "take_layer_impact": "行业影响",
+    "take_layer_trend": "未来趋势"
   },
   "footer": {
     "subscribe_label": "订阅",

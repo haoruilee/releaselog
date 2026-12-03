@@ -31,12 +31,36 @@ function toSafeAtomTimestamp(dateStr?: string | null): string {
   return new Date().toISOString();
 }
 
+function formatEditorialTakeBlock(rawTake?: string | null): string | null {
+  const trimmed = rawTake?.trim();
+  if (!trimmed) return null;
+  const paragraphs = trimmed
+    .split(/\n\s*\n+/)
+    .map((p) =>
+      p
+        .replace(/[ \t]*\r?\n[ \t]*/g, " ")
+        .replace(/[ \t]{2,}/g, " ")
+        .trim(),
+    )
+    .filter(Boolean);
+  if (paragraphs.length === 0) return null;
+  if (paragraphs.length === 3) {
+    return [
+      `ReleaseLog Take:\nWhat it is: ${paragraphs[0]}`,
+      `Industry impact: ${paragraphs[1]}`,
+      `Future trend: ${paragraphs[2]}`,
+    ].join("\n\n");
+  }
+  return `ReleaseLog Take:\n${paragraphs.join("\n\n")}`;
+}
+
 function formatEntrySummary(item: ReleaseItem, entityName: string): string {
   const blocks: string[] = [];
   if (item.whatChanged) blocks.push(item.whatChanged);
   if (item.description) blocks.push(item.description);
-  if (item.editorialTake?.trim()) {
-    blocks.push(`ReleaseLog Take: ${item.editorialTake.trim()}`);
+  const takeBlock = formatEditorialTakeBlock(item.editorialTake);
+  if (takeBlock) {
+    blocks.push(takeBlock);
   }
   if (item.sourceUrl) blocks.push(`Link: ${item.sourceUrl}`);
   if (item.howTo?.steps?.length) {

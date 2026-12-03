@@ -67,6 +67,15 @@ function safeHostname(url: string): string {
   }
 }
 
+function splitTakeParagraphs(text?: string | null): string[] {
+  const trimmed = text?.trim();
+  if (!trimmed) return [];
+  return trimmed
+    .split(/\n\s*\n+/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getLocale()]);
   const guide = await getPublishedEditorialArticle(slug);
@@ -467,9 +476,19 @@ export default async function GuidePage({ params }: Props) {
             </p>
             <ul className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
               {trackedReleases.map(({ entityId, entityName, item }) => {
-                const takePreview = isZhLocale
+                const rawTake = isZhLocale
                   ? item.editorialTakeZh?.trim() || item.editorialTake?.trim()
                   : item.editorialTake?.trim() || item.editorialTakeZh?.trim();
+                const takeParagraphs = splitTakeParagraphs(rawTake);
+                const takePreview = takeParagraphs[0];
+                const hasMoreLayers = takeParagraphs.length > 1;
+                const takeLang = isZhLocale
+                  ? item.editorialTakeZh?.trim()
+                    ? "zh"
+                    : "en"
+                  : item.editorialTake?.trim()
+                    ? "en"
+                    : "zh";
                 return (
                   <li
                     key={item.id}
@@ -501,12 +520,31 @@ export default async function GuidePage({ params }: Props) {
                         </p>
                       )}
                       {takePreview && (
-                        <p className="mt-1.5 rounded border-l-2 border-accent/70 bg-amber-50/60 px-2.5 py-1 text-xs leading-relaxed text-primary/90">
-                          <span className="mr-1 font-semibold text-accent">
-                            {isZhLocale ? "ReleaseLog 点评：" : "ReleaseLog Take: "}
-                          </span>
-                          {takePreview}
-                        </p>
+                        <div
+                          data-release-take-preview
+                          className="mt-1.5 rounded border-l-2 border-accent/70 bg-amber-50/60 px-2.5 py-1.5 text-xs leading-relaxed text-primary/90"
+                        >
+                          <p lang={takeLang} className="line-clamp-2">
+                            <span className="mr-1 font-semibold text-accent">
+                              {isZhLocale ? "ReleaseLog 点评：" : "ReleaseLog Take: "}
+                            </span>
+                            {takePreview}
+                          </p>
+                          {hasMoreLayers && (
+                            <Link
+                              href={`/${entityId}#feed-${entityId}-${item.id}`}
+                              className="mt-1 inline-block text-[11px] font-medium text-accent hover:underline"
+                            >
+                              {takeParagraphs.length === 3
+                                ? isZhLocale
+                                  ? "查看完整三层点评 →"
+                                  : "Read full 3-layer take →"
+                                : isZhLocale
+                                  ? "查看完整点评 →"
+                                  : "Read full take →"}
+                            </Link>
+                          )}
+                        </div>
                       )}
                     </div>
                     {item.sourceUrl && (

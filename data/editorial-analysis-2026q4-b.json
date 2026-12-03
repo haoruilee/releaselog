@@ -292,10 +292,10 @@
       "reviewedAt": "2026-12-03",
       "authorMethod": "ReleaseLog editorial analysis grounded in official Q4 2026 release notes and engineering blogs from vLLM, SGLang/RadixArk, NVIDIA, and Hugging Face.",
       "keyTakeaways": [
-        "GPU VRAM is no longer treated as a rigid capacity boundary: MoRI UMBP moves long-prefix agentic KV caches directly to NVMe while SGLang Paged Experts caches MoE weights in VRAM over host RAM and NVMe.",
-        "Speculative decoding has split into two complementary tracks: zero-draft-model GPU suffix decoding in vLLM Model Runner V2 for general high-concurrency serving, and custom lossless drafters such as DSpark and DFlash2 for trillion-parameter open models.",
-        "vLLM v0.34.0 and EPD disaggregation turn inference engines into modular distributed systems, while Kinference lifts multi-tenant rate limits and cost policies into a Kubernetes control plane.",
-        "Day-0 serving parity across vLLM, SGLang, TensorRT-LLM, and Transformers is now a launch requirement for frontier open-weight models like Amazon Ergo."
+        "GPU VRAM is no longer a hard capacity wall. MoRI UMBP moves long-prefix agentic KV caches straight to NVMe, while SGLang Paged Experts turns VRAM into an active weight cache backed by host RAM and NVMe.",
+        "Speculative decoding now runs on two separate tracks. vLLM Model Runner V2 handles general high-concurrency serving with draft-free GPU suffix decoding, while DSpark and DFlash2 drafters cut tail latency on trillion-parameter open models.",
+        "vLLM v0.34.0 and EPD disaggregation push inference engines into distributed-systems territory, while Kinference lifts multi-tenant token quotas and cost controls into Kubernetes.",
+        "Day-0 parity across vLLM, SGLang, TensorRT-LLM, and Transformers is now table stakes for frontier open-weight drops like Amazon Ergo."
       ],
       "dataTables": [
         {
@@ -342,7 +342,7 @@
       ],
       "sections": [
         {
-          "heading": "What shipped: a five-week overhaul of self-hosted serving",
+          "heading": "Five weeks that rebuilt the self-hosted inference stack",
           "kind": "documented",
           "sourceIds": [
             "vllm-mori-umbp",
@@ -359,14 +359,15 @@
             "vllm-speculators-kimi-muse"
           ],
           "paragraphs": [
-            "Between November 4 and December 2, 2026, the open-source inference stack underwent its steepest architectural transition since paged attention became standard. Rather than chasing incremental single-node kernel speedups alone, vLLM, SGLang, NVIDIA TensorRT-LLM, and Hugging Face Transformers converged on a new baseline: long-context agent loops and sparse trillion-parameter mixture-of-experts (MoE) models that routinely outgrow GPU memory.",
-            "The concrete milestones arrived in rapid succession. On November 4, Buoyant introduced Kinference as an open-source Kubernetes control plane layered above vLLM for token rate limiting, tenant cost accounting, and OpenAI- or Anthropic-compatible routing. On November 11, vLLM expanded Encoder/Prefill/Decode (EPD) disaggregation for multimodal workloads, demonstrated with DeepSeek V4.1 Flash across vLLM Router, SMG, and llm-d. On November 16, vLLM v0.34.0 shipped 1,061 commits, removed Model Runner V1 in favor of Model Runner V2, and turned extensible KV caching on by default with gpu_memory_utilization defaulting to 1.0.",
-            "Memory hierarchy breakthroughs landed immediately after. On November 23, vLLM detailed MoRI UMBP, an NVMe-backed agentic KV cache pool that skips host DRAM as a primary storage tier. On November 30, vLLM documented GPU-native suffix decoding inside Model Runner V2 with async scheduling and no Arctic Inference dependency. On December 1, both vLLM and SGLang (with Miles for colocated LoRA RL) delivered day-0 support for Amazon Frontier Model Research's 1.1T-parameter, 55B-active Amazon Ergo MoE model, while Inferact and Red Hat AI released lossless DSpark and DFlash2 speculators for Kimi K3.1 Pro and Muse Spark Open. On December 2, SGLang unveiled Paged Experts to serve MoE weights larger than available GPU VRAM, alongside NVIDIA's TensorRT-LLM v1.3.0 (November 20) and v1.4.0rc5 (December 2) and Hugging Face Transformers v5.25.0 (December 1)."
+            "Between November 4 and December 2, 2026, open-source inference went through its sharpest architectural reset since paged attention went mainstream. Across vLLM, SGLang, NVIDIA TensorRT-LLM, and Hugging Face Transformers, teams stopped optimizing purely for single-node kernel speed and started rebuilding around a harsher workload reality. Long-context agent loops and sparse trillion-parameter mixture-of-experts (MoE) models no longer fit comfortably inside GPU memory.",
+            "The control plane and runtime shifts arrived back to back. On November 4, Buoyant introduced Kinference as an open-source Kubernetes control plane layered over vLLM for token rate limits, tenant cost accounting, and OpenAI- or Anthropic-compatible routing. On November 11, vLLM expanded Encoder/Prefill/Decode (EPD) disaggregation for multimodal traffic, demonstrated with DeepSeek V4.1 Flash across vLLM Router, SMG, and llm-d. Five days later, vLLM v0.34.0 landed 1,061 commits, removed Model Runner V1 in favor of Model Runner V2, and turned extensible KV caching on by default with gpu_memory_utilization set to 1.0.",
+            "Memory-tier and speculation releases followed within two weeks. On November 23, vLLM published MoRI UMBP, an NVMe-backed agentic KV cache pool that skips host DRAM as a primary storage tier. On November 30, vLLM shipped GPU-native suffix decoding inside Model Runner V2 with async scheduling and zero Arctic Inference dependency.",
+            "December opened with day-0 open-weight coordination at full speed. On December 1, both vLLM and SGLang (paired with Miles for colocated LoRA RL) shipped day-0 support for Amazon Frontier Model Research's 1.1T-parameter, 55B-active Amazon Ergo MoE model, while Inferact and Red Hat AI released lossless DSpark and DFlash2 speculators for Kimi K3.1 Pro and Muse Spark Open. On December 2, SGLang unveiled Paged Experts to serve MoE weights larger than available GPU VRAM, rounding out a window that also brought TensorRT-LLM v1.3.0 (November 20), TensorRT-LLM v1.4.0rc5 (December 2), and Transformers v5.25.0 (December 1)."
           ],
           "items": []
         },
         {
-          "heading": "Why VRAM stopped being the whole story for agentic and MoE traffic",
+          "heading": "Why GPU memory became a cache tier instead of a hard wall",
           "kind": "comparison",
           "sourceIds": [
             "vllm-mori-umbp",
@@ -374,13 +375,15 @@
             "vllm-amazon-ergo"
           ],
           "paragraphs": [
-            "Two structural properties of late-2026 workloads broke the old assumption that every active weight and cached prefix must live permanently in HBM or host DRAM. First, agentic sessions are overwhelmingly prefix-heavy. The vLLM MoRI UMBP post notes that in the AgentX benchmark replaying real Claude Code sessions, the median turn sends 142K input tokens and more than 96% of those tokens repeat a prefix the server already computed. Across 42 Kimi-K3 runs reported by the vLLM team, lifting the KV cache hit rate by a single percentage point (such as 95% to 96%) translated to roughly 10% higher throughput. Because long agent sessions sit idle between tool calls, holding terabytes of cold-but-reusable prefixes in host DRAM becomes cost-prohibitive; NVMe matched DRAM at equivalent pool sizes while DRAM dropped back to write buffering and read staging.",
-            "Second, frontier open-weight architectures pushed sparse MoE capacity past single-GPU or small-node memory limits while keeping active compute narrow. Amazon Ergo spans 64 layers—one dense layer plus 63 MoE layers of 256 non-gated ReLU-squared experts activating top-8 plus one shared expert—yielding 1.1T total parameters with 55B active per token. SGLang's Paged Experts exploits the exact flip side of that sparsity: because a decode step only reads top-k experts per layer and reuses hot experts across tokens, VRAM acts as a cache over host RAM and NVMe while the MoE kernel stays agnostic and copy decisions execute inside the GPU graph."
+            "Older serving architectures assumed active weights and reusable prefixes had to sit permanently in HBM or host DRAM. Two traits of late-2026 production traffic broke that rule.",
+            "The primary trigger is prefix repetition inside coding and tool-calling agents. In the AgentX benchmark replaying real Claude Code sessions, the vLLM MoRI UMBP post reports a median turn of 142K input tokens where more than 96% repeat an already computed prefix. Across 42 Kimi-K3 runs reported by the vLLM team, nudging the KV hit rate up by a single percentage point (from 95% to 96%) delivered roughly 10% higher throughput.",
+            "Host DRAM made sense when sessions finished in seconds. Once agent sessions pause for minutes between tool calls, parking terabytes of cold-but-reusable prefixes in DRAM wrecks unit economics. MoRI UMBP showed NVMe matching DRAM at equivalent pool sizes while demoting DRAM to write buffering and read staging.",
+            "Sparse MoE weights flipped the exact same boundary on the parameter side. Amazon Ergo spans 64 layers (one dense layer plus 63 MoE layers of 256 non-gated ReLU-squared experts activating top-8 plus one shared expert), packing 1.1T total parameters into 55B active per token. Because decode steps only pull top-k experts per layer and reuse hot experts across adjacent tokens, SGLang Paged Experts treats VRAM as a weight cache over host RAM and NVMe, scheduling copies inside the GPU graph while leaving the MoE kernel agnostic."
           ],
           "items": []
         },
         {
-          "heading": "Two flavors of speculation replace one-size-fits-all drafting",
+          "heading": "Two speculation tracks replace one-size-fits-all drafting",
           "kind": "commentary",
           "sourceIds": [
             "vllm-suffix-decoding",
@@ -389,13 +392,15 @@
             "sglang-amazon-ergo"
           ],
           "paragraphs": [
-            "Speculative decoding used to force an uncomfortable operational choice: train and co-deploy a smaller draft model, or accept slower single-stream decode. Late-2026 releases split the problem cleanly. For general workloads—especially coding and structured agent loops with repetitive tokens—vLLM's GPU-native suffix decoding in Model Runner V2 eliminates external draft weights completely. With adaptive verification, vLLM reports 1.05x to 1.22x offline throughput gains up to 64 concurrent requests and 1.19x to 1.33x at 128 to 256 concurrent requests over the prior implementation, critically staying faster than non-speculative serving even at high load where earlier CPU-assisted suffix decoding regressed.",
-            "At the same time, frontier open-weight launches are increasingly shipping with first-party or ecosystem-trained lossless drafters. Amazon Ergo includes a native 5-layer DSpark speculator supported on day zero in both vLLM and SGLang, and Red Hat AI plus Inferact shipped Kimi K3.1 Pro DSpark and Muse Spark Open DFlash2 through the open-source Speculators project. The engineering rule of thumb is now clear: enable GPU suffix decoding first as a low-maintenance baseline on Model Runner V2, and graduate to model-specific drafters like DSpark or DFlash2 only when dedicated latency targets justify holding extra draft weights in VRAM."
+            "Speculative decoding used to force a messy trade-off. Teams either trained, versioned, and co-hosted a separate draft model, or lived with sluggish single-stream decode.",
+            "Late-2026 releases split that decision into two clean tiers. For everyday coding and structured agent loops full of repeated tokens, vLLM's GPU-native suffix decoding in Model Runner V2 removes draft weights completely. Paired with adaptive verification, vLLM reports 1.05x to 1.22x offline throughput gains up to 64 concurrent requests and 1.19x to 1.33x at 128 to 256 concurrent requests over the prior version, staying faster than non-speculative serving even at high load where earlier CPU-assisted suffix decoding regressed.",
+            "For frontier open-weight drops where raw latency matters more than simplicity, vendors and ecosystem teams are bundling bespoke lossless drafters directly at launch. Amazon Ergo ships with a native 5-layer DSpark speculator supported on day zero in both vLLM and SGLang, while Red Hat AI and Inferact published Kimi K3.1 Pro DSpark and Muse Spark Open DFlash2 via the open-source Speculators project.",
+            "In practice, the rollout sequence is straightforward. Turn on GPU suffix decoding in Model Runner V2 as your low-maintenance default, and reserve VRAM for DSpark or DFlash2 drafters only when strict interactive latency SLAs pay for the extra operational weight."
           ],
           "items": []
         },
         {
-          "heading": "The hidden tax: upgrade cliffs, SSD wear, and control-plane sprawl",
+          "heading": "The hidden bill in upgrade cliffs, SSD wear, and control-plane sprawl",
           "kind": "commentary",
           "sourceIds": [
             "vllm-v0-34-0-release",
@@ -407,8 +412,29 @@
             "hf-transformers-5-25"
           ],
           "paragraphs": [
-            "Every layer of abstraction added in November carries a real operational bill. Upgrading to vLLM v0.34.0 is not a drop-in patch: removing Model Runner V1, raising default KV block size from 16 to 64, dropping ROCm 7.2 images for ROCm 10.0, and requiring huggingface_hub >= 2.0.0 plus tokenizers >= 0.23.3 will invalidate custom plugins and sizing formulas built on older releases. Likewise, shifting KV pools to NVMe converts a capital expenditure problem (DRAM per terabyte held) into a lifecycle problem (NVMe terabytes written and tail read latency under bursty evictions).",
-            "Meanwhile, EPD disaggregation and Kubernetes control planes like Kinference signal that production self-hosting is starting to resemble database engineering. Separating vision/audio encoders from prefill and decode pools stops multimodal preprocessing from starving text decode, and moving token quotas and tenant routing into Kinference keeps multi-team clusters governable. Yet small teams serving one or two models on homogeneous nodes can easily over-engineer their stack by adopting disaggregation before exhausting simpler wins like extensible KV sizing, MXFP8/MXFP4 checkpoints, and GPU suffix decoding. TensorRT-LLM v1.3.0/v1.4.0rc5 and Transformers v5.25.0 remind operators that runtime choice still hinges on hardware generation—especially Blackwell and Vera Rubin kernel maturity—rather than feature checklists alone."
+            "The vLLM maintainers had solid engineering reasons to cut dead weight in v0.34.0, from clearing out Model Runner V1 debt to aligning memory blocks for newer kernels. Even so, the upgrade is a real cliff rather than a drop-in patch. Raising default KV block size from 16 to 64, dropping ROCm 7.2 images for ROCm 10.0, and requiring huggingface_hub >= 2.0.0 plus tokenizers >= 0.23.3 will break custom plugins and capacity formulas calibrated on older builds.",
+            "Tiered NVMe caching carries its own accounting shift. Moving agentic KV pools off DRAM trades a capital cost (DRAM dollars per terabyte held) for a wear-and-tail-latency problem (NVMe terabytes written and read spikes under bursty evictions). Operators who skip SSD endurance math will discover the savings evaporated in premature drive churn.",
+            "EPD disaggregation and Kinference solve genuine production headaches at scale. Splitting multimodal encoders from prefill and decode stops heavy image or video preprocessing from starving text tokens, and pushing quotas into Kubernetes keeps multi-team clusters governable. Yet small teams running one or two text models on homogeneous nodes can easily over-build by splitting pools before exhausting extensible KV sizing, MXFP8/MXFP4 checkpoints, and GPU suffix decoding. TensorRT-LLM v1.3.0/v1.4.0rc5 and Transformers v5.25.0 reinforce a simple truth: runtime picks still depend heavily on Blackwell and Vera Rubin kernel maturity, not feature checklists alone."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6–12 Month Outlook for Self-Hosted Inference and Signals to Watch",
+          "kind": "commentary",
+          "sourceIds": [
+            "vllm-mori-umbp",
+            "sglang-paged-experts",
+            "vllm-suffix-decoding",
+            "vllm-speculators-kimi-muse",
+            "vllm-kinference",
+            "vllm-amazon-ergo",
+            "sglang-amazon-ergo",
+            "nvidia-trt-llm-1-4rc5"
+          ],
+          "paragraphs": [
+            "Our read is that over the next six to twelve months, local NVMe bandwidth and PCIe topology will sit right next to HBM capacity on every inference sizing sheet. Once vLLM proved NVMe-direct KV pooling with MoRI UMBP and SGLang proved GPU-graph weight caching with Paged Experts, both ecosystems face strong competitive pressure to close the mirror gap. Memory-tier telemetry—cache hit slopes, expert-swap stalls, and SSD write rates—is on track to become a standard engine export rather than a custom benchmark harness.",
+            "We also expect open-weight model releases to bundle lossless speculators as standard launch artifacts rather than post-hoc community extras. Amazon Ergo's day-0 5-layer DSpark drafter alongside Inferact and Red Hat AI's DSpark/DFlash2 drops for Kimi K3.1 Pro and Muse Spark Open show how fast buyers now expect sub-second decode on trillion-parameter MoEs. Above the engine layer, control planes like Kinference will face pressure to absorb prefix-locality and EPD-aware routing so FinOps rate limits do not destroy KV cache hit rates.",
+            "Three concrete signals on ReleaseLog will confirm or refute this trajectory. Watch whether vLLM or TensorRT-LLM ships native MoE expert paging to answer SGLang Paged Experts, or whether SGLang introduces an NVMe-direct KV pool comparable to MoRI UMBP. Watch whether upcoming trillion-parameter open-weight launches ship day-0 DSpark or DFlash2 weights in the same release notes as vLLM and SGLang parity. Watch whether vllm-team and nvidia-ai-team changelogs standardize SSD wear diagnostics and Blackwell or Vera Rubin MXFP4 kernel defaults without triggering another v0.34.0-scale breaking migration."
           ],
           "items": []
         },
@@ -424,23 +450,23 @@
           ],
           "paragraphs": [],
           "items": [
-            "Audit vLLM v0.34.0 breaking changes in staging first: verify plugins against Model Runner V2, recalculate prefix-cache alignment for block size 64, and pin huggingface_hub >= 2.0.0 and tokenizers >= 0.23.3.",
-            "Profile multi-turn prefix hit rates before buying more host DRAM; if agent sessions resend >80% repeated prefixes across long pauses, evaluate NVMe-backed KV pools (MoRI UMBP) alongside SSD TBW endurance budgets.",
-            "Start speculation with draft-model-free GPU suffix decoding on MRV2 across realistic concurrency sweeps, and adopt DSpark or DFlash2 drafters only where dedicated tail-latency SLAs justify extra VRAM.",
-            "Treat SGLang Paged Experts as a capacity unlock for sparse MoE deployments exceeding GPU memory, and track expert-swap traffic so PCIe/interconnect saturation does not erode interactive decode speeds.",
-            "Adopt EPD disaggregation and a control plane such as Kinference only once multimodal preprocessing starvation or multi-tenant quota isolation shows up in production telemetry."
+            "Audit vLLM v0.34.0 breaking changes in staging before touching production: verify custom extensions against Model Runner V2, recalculate prefix alignment for block size 64, and pin huggingface_hub >= 2.0.0 with tokenizers >= 0.23.3.",
+            "Measure multi-turn prefix hit rates before buying more host DRAM; when agent loops resend >80% repeated prefixes across idle pauses, evaluate NVMe KV pools (MoRI UMBP) alongside SSD TBW endurance budgets.",
+            "Roll out draft-free GPU suffix decoding on MRV2 across realistic concurrency sweeps first, and adopt DSpark or DFlash2 drafters only where strict tail-latency SLAs justify extra VRAM.",
+            "Use SGLang Paged Experts as a capacity unlock for sparse MoE models exceeding GPU VRAM, and track expert-swap traffic so PCIe saturation does not drag down interactive decode speeds.",
+            "Introduce EPD disaggregation and a control plane like Kinference only after telemetry proves multimodal preprocessing starvation or multi-tenant quota contention."
           ]
         }
       ],
       "zh": {
         "title": "突破 GPU 显存墙：2026 年末 NVMe KV 缓存、分页 MoE 专家与 GPU 原生推测解码的推理栈转向",
-        "description": "深度解析 2026 年 11–12 月 vLLM、SGLang、TensorRT-LLM 与 Transformers 的关键发布，看自托管推理栈如何将 GPU 显存从硬性容量上限改造成面向智能体与万亿参数 MoE 的分层缓存体系。",
+        "description": "拆解 2026 年 11 至 12 月 vLLM、SGLang、TensorRT-LLM 与 Transformers 的关键发布，看自托管推理栈如何把 GPU 显存从硬容量红线改造成面向智能体与万亿参数 MoE 的分层缓存体系。",
         "authorMethod": "ReleaseLog 原创编辑分析，严格依据 2026 年 Q4 vLLM、SGLang/RadixArk、NVIDIA 与 Hugging Face 官方发布说明及技术博客。",
         "keyTakeaways": [
-          "GPU 显存不再是绝对容量红线：vLLM MoRI UMBP 将长前缀智能体 KV 缓存直接下沉至 NVMe，SGLang Paged Experts 则把显存变成跨主机内存与 NVMe 的 MoE 专家权重缓存。",
-          "推测解码分化出两条清晰路线：vLLM Model Runner V2 的免草稿模型 GPU 后缀解码面向通用高并发场景，而 DSpark 与 DFlash2 等专用无损草稿模型负责为万亿级开源模型压低延迟。",
-          "vLLM v0.34.0 与 EPD 编解码分离将单机引擎推向模块化分布式系统，Kinference 则将多租户令牌限流与成本策略上移到 Kubernetes 控制平面。",
-          "从 Amazon Ergo 的首发实践看，vLLM、SGLang、TensorRT-LLM 与 Transformers 的 Day-0 协同支持已成为前沿开源权重模型的标准门槛。"
+          "GPU 显存不再是写死的容量红线，vLLM MoRI UMBP 把长前缀智能体 KV 缓存直接下沉到 NVMe，SGLang Paged Experts 把显存变成跨主机内存与 NVMe 的 MoE 专家缓存。",
+          "推测解码切出两条清晰路线，vLLM Model Runner V2 的免草稿模型 GPU 后缀解码扛起通用高并发，DSpark 与 DFlash2 专用无损草稿器负责压低万亿级开源模型延迟。",
+          "vLLM v0.34.0 与 EPD 编解码分离把单机引擎推向模块化分布式系统，Kinference 把多租户令牌限流和成本策略上收到 Kubernetes 控制面。",
+          "从 Amazon Ergo 的首发节奏看，vLLM、SGLang、TensorRT-LLM 与 Transformers 的 Day-0 协同支持已经成为前沿开源模型的入场门槛。"
         ],
         "dataTables": [
           {
@@ -487,7 +513,7 @@
         ],
         "sections": [
           {
-            "heading": "五周密集演进：开源推理栈发生了哪些实质性变化",
+            "heading": "五周密集重构，开源推理栈到底换了什么底座",
             "kind": "documented",
             "sourceIds": [
               "vllm-mori-umbp",
@@ -504,14 +530,15 @@
               "vllm-speculators-kimi-muse"
             ],
             "paragraphs": [
-              "2026 年 11 月 4 日至 12 月 2 日的短短五周内，开源大模型推理栈经历了自 PagedAttention 普及以来最陡峭的一次架构跃迁。vLLM、SGLang、NVIDIA TensorRT-LLM 与 Hugging Face Transformers 不再只比拼单机算子微调，而是集体转向同一个现实约束：长上下文智能体循环与万亿参数稀疏混合专家（MoE）模型，早已超出单节点 GPU 显存的静态承载能力。",
-              "关键能力几乎接踵而至。11 月 4 日，Buoyant 推出面向 vLLM 与 Kubernetes 的开源推理控制平面 Kinference，在兼容 OpenAI 与 Anthropic 协议的入口后统一提供令牌限流、租户计量计费与路由策略。11 月 11 日，vLLM 扩展了面向多模态推理的编码/预填充/解码（EPD）分离方案，并以 DeepSeek V4.1 Flash 为例串联 vLLM Router、SMG 与 llm-d 编排层。11 月 16 日，vLLM v0.34.0 合并 1,061 次提交，正式移除 Model Runner V1，全面转向 Model Runner V2，并默认启用可扩展 KV 缓存（gpu_memory_utilization 默认值调整为 1.0）。",
-              "紧接着，存储与解码层同步突破。11 月 23 日，vLLM 发布 MoRI UMBP，让智能体 KV 缓存池绕过主机 DRAM 主层级直接运行在 NVMe 之上；11 月 30 日，vLLM 在 Model Runner V2 中落地完全运行于 GPU 侧的后缀解码，摆脱对 Arctic Inference 的外部依赖。12 月 1 日，vLLM 与 SGLang（连同支持同节点 LoRA 强化学习的 Miles）同步完成亚马逊 Frontier Model Research 首个开源权重模型 Amazon Ergo（1.1T 总参数、55B 激活参数）的 Day-0 适配，同一天 Inferact 与 Red Hat AI 发布了面向 Kimi K3.1 Pro 与 Muse Spark Open 的 DSpark/DFlash2 无损推测解码草稿模型。12 月 2 日，SGLang 推出 Paged Experts 实现超显存 MoE 服务，与 NVIDIA TensorRT-LLM v1.3.0/v1.4.0rc5 及 Transformers v5.25.0 共同构成了年末自托管栈的新基线。"
+              "2026 年 11 月 4 日到 12 月 2 日这五周，开源推理栈完成了自 PagedAttention 普及以来最陡峭的一次换血。vLLM、SGLang、NVIDIA TensorRT-LLM 和 Hugging Face Transformers 不再只盯着单机算子提速，而是集体向同一个物理现实低头。动辄十几万上下文的智能体循环，加上万亿参数的稀疏混合专家（MoE）模型，早就把单节点 GPU 显存撑爆了。",
+              "控制面与运行时底座率先变阵。11 月 4 日，Buoyant 发布面向 vLLM 与 Kubernetes 的开源推理控制平面 Kinference，在兼容 OpenAI 与 Anthropic 协议的入口后收拢令牌限流、租户计量与路由策略。11 月 11 日，vLLM 扩展多模态编码/预填充/解码（EPD）分离方案，并以 DeepSeek V4.1 Flash 打通 vLLM Router、SMG 与 llm-d。11 月 16 日，vLLM v0.34.0 合并 1,061 次提交，正式删掉 Model Runner V1，全面切到 Model Runner V2，同时默认开启可扩展 KV 缓存并将 gpu_memory_utilization 设为 1.0。",
+              "存储层级与解码加速紧随其后。11 月 23 日，vLLM 公开 MoRI UMBP，让智能体 KV 缓存池绕开主机 DRAM 主层级，直接落在 NVMe 上。11 月 30 日，vLLM 又在 Model Runner V2 里落地纯 GPU 侧后缀解码，配合异步调度跑通全流程，彻底拿掉对 Arctic Inference 的外部依赖。",
+              "进入 12 月，前沿模型首发与生态协同拉满节奏。12 月 1 日，vLLM 与 SGLang（连同支持同节点 LoRA 强化学习的 Miles）同步交付 Amazon Frontier Model Research 首个开源权重模型 Amazon Ergo（1.1T 总参数、55B 激活参数）的 Day-0 支持，同一天 Inferact 与 Red Hat AI 发布了 Kimi K3.1 Pro 与 Muse Spark Open 的 DSpark/DFlash2 无损推测解码草稿器。12 月 2 日，SGLang 推出 Paged Experts 跑通超显存 MoE 服务，连同 NVIDIA TensorRT-LLM v1.3.0（11 月 20 日）、v1.4.0rc5（12 月 2 日）以及 Transformers v5.25.0（12 月 1 日），直接抬高了年末自托管栈的工程基线。"
             ],
             "items": []
           },
           {
-            "heading": "为何显存不再决定全部：智能体前缀与稀疏 MoE 的双重驱动",
+            "heading": "显存不再是硬天花板，智能体前缀与稀疏 MoE 改写了内存层级",
             "kind": "comparison",
             "sourceIds": [
               "vllm-mori-umbp",
@@ -519,13 +546,15 @@
               "vllm-amazon-ergo"
             ],
             "paragraphs": [
-              "2026 年末两类主流生产负载彻底打破了“活跃权重与缓存必须常驻 HBM 或主机内存”的旧假设。首先是智能体对话极度偏向前缀复用。vLLM 在 MoRI UMBP 博客中披露，回放真实 Claude Code 会话的 AgentX 基准测试显示，单轮请求中位输入高达 142K 令牌，其中超过 96% 是服务端此前已计算过的前缀；在团队对 Kimi-K3 执行的 42 组测试中，KV 缓存命中率每提升 1 个百分点（如从 95% 提至 96%），整体吞吐便可提升约 10%。由于工具调用间隙存在大量挂起会话，用昂贵的主机 DRAM 长期囤积冷前缀极不划算；在同等缓存池规模下，NVMe 已能追平 DRAM 表现，让 DRAM 退回写缓冲与读暂存角色。",
-              "其次是稀疏 MoE 架构把总参数规模推高至万亿级，同时保持每令牌极低的激活比例。以 Amazon Ergo 为例，其 64 层结构包含 1 层稠密层与 63 层 MoE 层（每层 256 个非门控 ReLU² 专家，每次仅激活 top-8 加 1 个共享专家），总参数 1.1T 而激活仅 55B。SGLang Paged Experts 正是顺应这种稀疏局部性：解码步本质上是带宽受限的字节读取问题，且相邻步会高频复用热门专家，因此可将显存视作主机内存与 NVMe 之上的专家缓存，在 GPU 执行图内直接决策专家调度，同时保持底层 MoE 计算内核完全无感知。"
+              "旧推理架构有一个默认前提，活跃权重和可复用前缀必须常驻 HBM 或主机内存。2026 年末两类真实生产流量，把这条前提拆得干干净净。",
+              "一边是智能体对话惊人的前缀重复度。vLLM 在 MoRI UMBP 博客中披露，回放真实 Claude Code 会话的 AgentX 基准里，单轮请求中位输入高达 142K 令牌，超过 96% 都是服务端算过的老前缀。团队在 Kimi-K3 上跑的 42 组测试更直观，KV 缓存命中率每抬升 1 个百分点（比如从 95% 到 96%），整体吞吐就能多出大约 10%。",
+              "早年会话几秒钟就结束，把前缀塞在主机 DRAM 里完全合理。可现在的智能体会在工具调用间隙长时间挂起，拿昂贵的 DRAM 去囤几 TB 的冷前缀，账本根本算不平。MoRI UMBP 给出的解法很务实，在同等缓存池容量下让 NVMe 追平 DRAM 表现，把 DRAM 退回写缓冲和读暂存位置。",
+              "另一边是稀疏 MoE 把总参数拉上万亿级，每令牌实际激活却极窄。Amazon Ergo 一共 64 层，包含 1 层稠密层和 63 层 MoE 层（每层 256 个非门控 ReLU² 专家，每次只激活 top-8 加 1 个共享专家），1.1T 总参数里真正干活的只有 55B。SGLang Paged Experts 正是吃准了这种稀疏局部性，把显存当成主机内存和 NVMe 之上的专家权重缓存，在 GPU 执行图里直接调度换页，底层 MoE 算子完全不用改。"
             ],
             "items": []
           },
           {
-            "heading": "推测解码一分为二：零草稿基线与专用草稿模型各司其职",
+            "heading": "推测解码分化出两条路线，免草稿基线与专用草稿器各管一段",
             "kind": "commentary",
             "sourceIds": [
               "vllm-suffix-decoding",
@@ -534,13 +563,15 @@
               "sglang-amazon-ergo"
             ],
             "paragraphs": [
-              "过去部署推测解码往往意味着额外训练并运维一套小尺寸草稿模型，团队不得不在首字/解码延迟与运维复杂度之间妥协。年末发布的路线图给出了更务实的分层方案。面向代码编辑、结构化工具调用等重复度高的常规场景，vLLM Model Runner V2 内置的 GPU 原生后缀解码完全不需要草稿模型，并与异步调度无缝协作。官方测试显示，配合自适应验证后，新实现在 64 并发以内离线吞吐较旧版提升 1.05–1.22 倍，在 128–256 高并发区间提升 1.19–1.33 倍，且在高负载下依然快于关闭推测解码——修正了早期 CPU 侧后缀解码在高并发时反而拖慢速度的痛点。",
-              "与此同时，超大规模开源权重模型正走向“主模型 + 原生草稿器”联合发布。Amazon Ergo 自带 5 层 DSpark 推测器并获 vLLM 与 SGLang 首发支持，Red Hat AI 与 Inferact 则通过开源 Speculators 项目为 Kimi K3.1 Pro（DSpark）与 Muse Spark Open（DFlash2）补齐了无损加速。对工程团队而言，选型顺序已十分明确：先在 MRV2 上开启免维护的 GPU 后缀解码作为默认基线，仅当旗舰大模型存在严格交互延迟 SLA 且显存预算充裕时，再引入 DSpark 或 DFlash2 这类专用草稿模型。"
+              "以前上推测解码总是两头难。要么额外训练并维护一套小尺寸草稿模型，把发布流程变重一倍，要么忍受单流生成慢慢往外蹦字。",
+              "年末这波更新把选型拆干净了。针对代码修改、结构化工具调用这类重复模式极高的常规负载，vLLM Model Runner V2 内置的 GPU 原生后缀解码压根不用草稿模型，还能和异步调度配合。按官方公布的数据，开启自适应验证后，新实现在 64 并发以内离线吞吐较旧版快 1.05 到 1.22 倍，在 128 到 256 高并发区间快 1.19 到 1.33 倍，高负载下依然稳压关闭推测解码的基线，彻底修掉了早期 CPU 侧后缀解码一到高并发就拖后腿的老毛病。",
+              "反过来，万亿级旗舰开源模型开始流行「主权重配原生草稿器」同步交付。Amazon Ergo 自带 5 层 DSpark 推测器并拿到 vLLM 与 SGLang 首发支持，Red Hat AI 与 Inferact 则借助开源 Speculators 项目，为 Kimi K3.1 Pro（DSpark）和 Muse Spark Open（DFlash2）补上了无损加速。",
+              "落到一线工程团队，上车顺序非常清晰。先把 MRV2 的免维护 GPU 后缀解码当默认基线跑起来，只有遇到严格交互延迟 SLA 且显存余量充足的旗舰模型，再为 DSpark 或 DFlash2 这类专用草稿器买单。"
             ],
             "items": []
           },
           {
-            "heading": "新栈的隐性账单：升级断层、SSD 写寿命与控制面过载",
+            "heading": "架构红利背后的工程账单，从破坏性升级到 SSD 寿命与过度拆池",
             "kind": "commentary",
             "sourceIds": [
               "vllm-v0-34-0-release",
@@ -552,13 +583,34 @@
               "hf-transformers-5-25"
             ],
             "paragraphs": [
-              "这批架构红利并非免费午餐。首先，vLLM v0.34.0 是一次典型的破坏性大版本跨越：移除 Model Runner V1、将默认块大小从 16 改为 64、放弃 ROCm 7.2 全面转向 ROCm 10.0，以及强制要求 huggingface_hub >= 2.0.0 与 tokenizers >= 0.23.3，都会让依赖旧版内存估算公式或私有补丁的集群在升级时踩坑。其次，将智能体 KV 池下沉到 NVMe 本质上是把“DRAM 每 TB 持有成本”置换成“NVMe 每 TB 写入损耗”，在突发淘汰与高并发回填下必须严控 SSD 写放大和长尾读延迟。",
-              "同样值得注意的是，EPD 分离架构与 Kinference 等控制平面的出现，意味着自托管推理正演变为堪比分布式数据库的系统工程。对于多团队共享集群或重度视频/音频输入场景，分离编码节点并引入统一令牌限流能显著止损；但对于仅运行一两个文本模型的中小团队，在尚未吃透可扩展 KV 缓存、MXFP8/MXFP4 量化权重与 GPU 后缀解码之前盲目拆池，只会凭空制造网络跳数与排障负担。结合 TensorRT-LLM v1.3.0/v1.4.0rc5 对 Blackwell 内核的持续推进以及 Transformers v5.25.0 的模型层更新，理性策略依然是按硬件代际与真实瓶颈逐层演进。"
+              "vLLM 维护团队在 v0.34.0 里做减法有充分的工程理由，清掉 Model Runner V1 历史包袱、统一更大块大小，都能给后续内核优化腾地方。但对生产集群来说，这绝不是一次平滑小升级。移除 MRV1、默认块大小从 16 改成 64、放弃 ROCm 7.2 全面切向 ROCm 10.0，加上强制要求 huggingface_hub >= 2.0.0 和 tokenizers >= 0.23.3，凡是靠旧版本公式估算显存或打过私有补丁的团队，升级前都得在预发环境重算一遍账。",
+              "把智能体 KV 池下沉到 NVMe 也有一笔容易算漏的隐性账。过去花的是主机 DRAM 每 TB 的静态持有成本，现在换成 NVMe 每 TB 的写入耐久度损耗，一旦遇到突发淘汰和高并发回填，SSD 写放大与长尾读抖动会立刻冒出来。",
+              "EPD 分离与 Kinference 同样是把好工具，但只对真正踩到痛点的团队值回票价。多团队共享集群或重度音视频预处理挤占解码算力时，拆池加统一令牌限流能立竿见影止血。可要是中小团队只跑一两个文本模型，在还没吃透可扩展 KV 缓存、MXFP8/MXFP4 量化权重和 GPU 后缀解码前就急着上分离拓扑，只会平白多出一堆网络跳数和排障环节。对照 TensorRT-LLM v1.3.0/v1.4.0rc5 对 Blackwell 与 Vera Rubin 内核的打磨，以及 Transformers v5.25.0 的模型层推进，选型依然得跟着硬件代际和真实瓶颈走，别被功能清单牵着鼻子跑。"
             ],
             "items": []
           },
           {
-            "heading": "实操清单：规划 2026 年末自托管推理栈升级顺序",
+            "heading": "未来 6–12 个月自托管推理趋势与观察信号",
+            "kind": "commentary",
+            "sourceIds": [
+              "vllm-mori-umbp",
+              "sglang-paged-experts",
+              "vllm-suffix-decoding",
+              "vllm-speculators-kimi-muse",
+              "vllm-kinference",
+              "vllm-amazon-ergo",
+              "sglang-amazon-ergo",
+              "nvidia-trt-llm-1-4rc5"
+            ],
+            "paragraphs": [
+              "我们的判断是，接下来半年到一年，本地 NVMe 吞吐和 PCIe 互联拓扑会正式和 HBM 显存容量并列，成为自托管推理机型的必算指标。vLLM 用 MoRI UMBP 跑通了 NVMe 直存 KV 池，SGLang 用 Paged Experts 跑通了 GPU 图内专家换页，两家引擎在 2027 年上半年大概率会相互补齐对方的另一半能力。届时缓存命中曲线、专家换页停顿和 SSD 写入速率会直接进入引擎原生监控指标，不再靠团队自己写压测脚本盲猜。",
+              "另一条清晰走向，是「开源主模型加无损草稿器」成为万亿级稀疏模型的标配发版包。Amazon Ergo 首发自带 5 层 DSpark 推测器，加上 Inferact 与 Red Hat AI 为 Kimi K3.1 Pro 和 Muse Spark Open 补齐 DSpark/DFlash2，说明单靠裸权重已经满足不了企业对超大规模 MoE 交互速度的要求。引擎之上，Kinference 这类 Kubernetes 推理控制面也会被迫补上前缀亲和与 EPD 感知调度，避免限流路由和 KV 缓存命中率互相打架。",
+              "读者可以在 ReleaseLog 上盯紧三个可证伪信号。看 vLLM 或 TensorRT-LLM 何时推出原生 MoE 专家分页能力对标 SGLang Paged Experts，以及 SGLang 是否跟进类似 MoRI UMBP 的 NVMe 直连 KV 池。看后续万亿级开源模型发布时，是否在同一份更新日志里同步放出 DSpark 或 DFlash2 草稿权重。看 vllm-team 与 nvidia-ai-team 的版本日志，能否在不重演 v0.34.0 级破坏性迁移的前提下，把 SSD 写损耗可观测性与 Blackwell/Vera Rubin 的 MXFP4 内核做成默认体验。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单，规划 2026 年末自托管推理栈升级顺序",
             "kind": "checklist",
             "sourceIds": [
               "vllm-v0-34-0-release",
@@ -569,11 +621,11 @@
             ],
             "paragraphs": [],
             "items": [
-              "在预发环境逐项校验 vLLM v0.34.0 破坏性变更：确认自定义扩展兼容 Model Runner V2，按 64 块大小重新核算前缀对齐率，并锁定 huggingface_hub >= 2.0.0 与 tokenizers >= 0.23.3。",
-              "扩充主机内存前先量化真实前缀命中率；若智能体流量存在超过 80% 的长前缀复用且伴随长停顿，再评估 NVMe KV 池（MoRI UMBP）并同步核算 NVMe 盘 TBW 寿命。",
-              "优先在 MRV2 上对免草稿模型 GPU 后缀解码进行全并发梯度压测，仅在严格单流延迟指标仍不达标时再引入 DSpark 或 DFlash2 等专用草稿模型。",
-              "将 SGLang Paged Experts 视作突破显存上限的容量工具，上线后持续监测跨总线专家换页流量，避免互联带宽打满拖累交互式解码体验。",
-              "仅当监控明确暴露多模态预处理挤占解码算力或跨业务线配额失控时，再分阶段引入 EPD 分离与 Kinference 控制平面。"
+              "先在预发环境逐项校验 vLLM v0.34.0 破坏性变更，确认自定义扩展兼容 Model Runner V2，按 64 块大小重算前缀对齐率，并锁定 huggingface_hub >= 2.0.0 与 tokenizers >= 0.23.3。",
+              "扩充主机内存前先量出真实前缀命中率，只有智能体流量存在超过 80% 长前缀复用且伴随长停顿时，再评估 NVMe KV 池（MoRI UMBP）并同步核算 SSD 的 TBW 写入寿命。",
+              "优先在 MRV2 上对免草稿模型 GPU 后缀解码做全并发梯度压测，确实遇到严格单流延迟缺口时，再为 DSpark 或 DFlash2 专用草稿器拨付额外显存。",
+              "把 SGLang Paged Experts 当作突破显存上限的容量工具，上线后盯紧跨总线专家换页流量，避免 PCIe 带宽打满反过来拖慢交互式解码。",
+              "等监控真暴露出多模态预处理挤占解码算力或跨业务线配额失控后，再分阶段引入 EPD 分离与 Kinference 控制平面。"
             ]
           }
         ]
@@ -622,10 +674,10 @@
       "reviewedAt": "2026-12-03",
       "authorMethod": "ReleaseLog editorial analysis grounded in official Q4 2026 release notes and security advisories from Anthropic, Google Cloud/DeepMind, Mistral, OpenAI, Hugging Face, and SGLang.",
       "keyTakeaways": [
-        "Enterprise agent deployment has unbundled into four distinct custody models: vendor-hosted, cloud-IAM-operated (Bedrock), self-hosted agent control planes, and on-premises AWS AI Factories.",
-        "Silent default flips and generated glue code remain top enterprise risk vectors—exemplified by Gemini API enabling store=true on new paid projects and Agent Studio's /api-proxy SSRF patch requiring app regeneration.",
-        "Watermarking moved from research demos to production policy in November–December 2026, but defaults and technical exceptions differ sharply between Anthropic's sampling-sensitive text watermarks and Mistral's C2PA plus opt-in API marking.",
-        "Safety and governance instrumentation is shifting directly into runtime infrastructure via OpenAI and Cisco's Shirudo, huggingface_hub v2.5.0 token revocation and sandbox network policies, and SGLang's in-engine activation monitors."
+        "Enterprise agent custody has unbundled into four distinct modes. Teams can now separate vendor-hosted, AWS Bedrock IAM-operated, self-hosted agent control planes, and on-premises AWS AI Factories.",
+        "Silent default flips and scaffolded backend glue remain top audit traps. Gemini API turned store=true on for new paid projects, and Agent Studio's /api-proxy SSRF patch still requires regenerating pre-September apps.",
+        "Watermarking entered production across November and December 2026, but rules diverge sharply between Anthropic's sampling-sensitive text marks and Mistral's C2PA plus opt-in API marking.",
+        "Safety controls are moving inside the execution path through OpenAI and Cisco's Shirudo, huggingface_hub v2.5.0 token revocation and sandbox network policies, and SGLang's in-engine activation monitors."
       ],
       "dataTables": [
         {
@@ -678,7 +730,7 @@
       ],
       "sections": [
         {
-          "heading": "What changed: governance moved from PDF policies to runtime topology",
+          "heading": "Governance moved out of legal PDFs and into runtime topology",
           "kind": "documented",
           "sourceIds": [
             "claude-api-release-notes",
@@ -691,39 +743,45 @@
             "sglang-project-iris"
           ],
           "paragraphs": [
-            "In late October through early December 2026, enterprise AI releases stopped treating compliance as an add-on legal addendum and started re-architecting how agents store state, handle proxies, mark outputs, and guard running hosts. Anthropic spent November and December disassembling its agent stack into discrete custody layers: self-hosted Claude Managed Agents (November 12) lets organizations host the entire Managed Agents service and session history on internal infrastructure while routing inference to a chosen provider; Enterprise Frontier Safeguards beta (November 23) pairs Zero Data Retention for eligible organizations with customer-owned cloud buckets for encrypted Sealed Safety Data; and on December 2 Anthropic launched both Claude Managed Agents in beta on Amazon Bedrock (AWS-operated with IAM and direct billing) and on-premises Claude deployment via AWS AI Factories.",
-            "Over the same six weeks, default behavior and provenance mechanics shifted across every major vendor. On October 26, Google enabled request storage by default (store=true) for new paid-tier Gemini API projects calling generateContent, streamGenerateContent, or batchGenerateContent, aligning them with the Interactions API. On November 30, Google issued a Gemini Enterprise Agent Platform security update fixing an SSRF and confused-deputy vulnerability in the auto-generated /api-proxy endpoint of Agent Studio App Builder web apps created prior to September 2, 2026. On output marking, Anthropic rolled text watermarking onto Claude Mythos 5, Opus 4.7, and Sonnet 4.6 (November 3) and expanded it to Opus 4.6, Opus 4.5, Sonnet 4.5, and Haiku 4.5 (November 16), while Mistral shipped imperceptible watermarking, C2PA metadata, and a public/API verification suite on December 2. Completing the picture, OpenAI and Cisco open-sourced the Shirudo Linux runtime (November 23), Hugging Face shipped token revocation and sandbox network policies in huggingface_hub v2.5.0 (November 26), and SGLang integrated Reflection's activation monitors and Iris Content Guard per-token classifiers on November 30."
+            "From late October through early December 2026, enterprise AI releases stopped treating compliance as a contract addendum and began rewriting how agents hold state, expose proxies, mark outputs, and guard hosts.",
+            "Anthropic spent November and December breaking its agent stack into modular custody layers. On November 12, self-hosted Claude Managed Agents gave organizations a way to run the Managed Agents service and keep session history inside internal infrastructure while routing model calls to a chosen provider. On November 23, Enterprise Frontier Safeguards beta paired Zero Data Retention for eligible organizations with customer-owned cloud buckets storing encrypted Sealed Safety Data. On December 2, Anthropic launched both Claude Managed Agents in beta on Amazon Bedrock (AWS-operated with IAM and direct billing) and on-premises Claude via AWS AI Factories.",
+            "Two Google updates over the same six weeks highlighted how defaults and generated code shift real risk. On October 26, Google enabled request storage by default (store=true) for new paid-tier Gemini API projects calling generateContent, streamGenerateContent, or batchGenerateContent, aligning them with the Interactions API. On November 30, a Gemini Enterprise Agent Platform security update patched an SSRF and confused-deputy vulnerability in the auto-generated /api-proxy endpoint of Agent Studio App Builder web apps created before September 2, 2026.",
+            "Output provenance and runtime hardening rounded out the wave. Anthropic enabled text watermarking on Claude Mythos 5, Opus 4.7, and Sonnet 4.6 on November 3 and expanded coverage to Opus 4.6, Opus 4.5, Sonnet 4.5, and Haiku 4.5 on November 16, while Mistral launched imperceptible watermarking, C2PA metadata, and a public plus API verification suite on December 2. On the systems side, OpenAI and Cisco open-sourced the Shirudo Linux runtime (November 23), Hugging Face added token revocation and sandbox network policies in huggingface_hub v2.5.0 (November 26), and SGLang integrated Reflection's activation monitors and Iris Content Guard per-token classifiers (November 30)."
           ],
           "items": []
         },
         {
-          "heading": "Unbundling agent custody: control plane vs. safety logs vs. weights",
+          "heading": "Unbundling agent custody across session planes, safety logs, and weights",
           "kind": "comparison",
           "sourceIds": [
             "claude-api-release-notes",
             "claude-aws-ai-factories"
           ],
           "paragraphs": [
-            "A subtle but consequential pattern in Anthropic's November–December lineup is the separation of three custody planes that enterprises previously had to accept as a single bundle: session history, safety telemetry, and model weights. With self-hosted Claude Managed Agents, security teams can keep long-lived agent transcripts, tool outputs, and orchestration state inside private networks without waiting for full on-premises model hosting. Conversely, AWS AI Factories addresses organizations whose regulatory mandate requires the inference hardware itself to sit on premises, while Amazon Bedrock absorbs procurement and AWS IAM governance for teams standardizing on AWS accounts.",
-            "Enterprise Frontier Safeguards exposes how nuanced Zero Data Retention has become for frontier models. Rather than deleting every trace unconditionally, Anthropic keeps prompts and responses off its own storage while writing encrypted Sealed Safety Data into a bucket owned by the customer's cloud account—and introduces two dedicated webhook events, external_storage.failed and external_storage.recovered, because a misconfigured IAM policy or expired bucket credential now becomes a live compliance failure mode. Security architects can no longer treat ZDR as a one-time checkbox in a sales order; it is now an operational pipeline with daily health checks."
+            "Until this quarter, enterprises buying managed agents had to accept three custody surfaces as one package: session history, safety telemetry, and model weights. Anthropic's November and December lineup cleanly pulls those planes apart.",
+            "Self-hosted Claude Managed Agents lets security teams keep long-lived transcripts, tool outputs, and orchestration state inside private networks without waiting on local GPU procurement. Organizations under strict physical-residency rules can put inference hardware on premises via AWS AI Factories, while shops standardized on AWS accounts can use Amazon Bedrock to fold billing and IAM into existing cloud controls.",
+            "Enterprise Frontier Safeguards shows why Zero Data Retention for frontier models is rarely as simple as deleting every byte on sight. Frontier labs still need an abuse-investigation mechanism, so Anthropic keeps prompts and responses off its own storage while writing encrypted Sealed Safety Data into a bucket owned by the customer's cloud account.",
+            "That design comes with an operational catch built right into the webhook spec. Anthropic added external_storage.failed and external_storage.recovered events because an expired bucket credential or drifted IAM rule now breaks compliance in real time. ZDR stopped being a static clause in a sales agreement and became a monitored production pipeline."
           ],
           "items": []
         },
         {
-          "heading": "Why silent defaults and generated proxies break real security reviews",
+          "heading": "Why silent defaults and scaffolded proxies break security reviews",
           "kind": "commentary",
           "sourceIds": [
             "gemini-api-changelog",
             "google-agent-studio-security"
           ],
           "paragraphs": [
-            "If custody models show where enterprise governance is advancing, two Google updates reveal where production teams actually get burned: project-creation defaults and scaffolded backend glue. Google's October 26 Gemini API change preserves existing projects' settings, which creates a classic configuration-drift hazard. An organization that audited its original paid-tier project in Q3 and confirmed request logging was off can spin up a fresh project for a Q4 pilot and silently inherit store=true unless developers pass store=false on every call or disable logging during project bootstrap.",
-            "Google's November 30 Agent Studio advisory underscores a parallel blind spot in low-code agent builders. The vulnerability lived not inside a foundation model, but inside the auto-generated /api-proxy endpoint scaffolded by App Builder before September 2, 2026—a textbook SSRF and confused-deputy boundary bug. Crucially, fixing the builder platform does not automatically remediate already-deployed apps; teams must regenerate and redeploy every affected artifact. Generated agent frontends carry the same patch-lifecycle obligations as hand-written microservices, even when a platform console obscures the code."
+            "Custody unbundling shows where governance architecture is maturing. Google's two Q4 updates show where engineering teams still get blindsided: new-project defaults and scaffolded backend glue.",
+            "Google's October 26 Gemini API change had a sensible compatibility motive. Aligning generateContent with the Interactions API simplifies platform defaults, and preserving settings on existing projects avoids breaking active telemetry. Yet that split creates classic configuration drift. A team that audited its Q3 paid project and confirmed logging was off can spin up a fresh Q4 pilot project and silently inherit store=true unless shared SDK wrappers force store=false on every call.",
+            "Google's November 30 Agent Studio advisory exposes a parallel blind spot in low-code builders. App Builder accelerates prototyping by scaffolding frontend and proxy wiring, yet the SSRF and confused-deputy boundary bug lived inside that auto-generated /api-proxy endpoint for apps built before September 2, 2026.",
+            "Patching the builder platform protects newly created apps only. Already-deployed artifacts stay exposed until teams inventory, regenerate, and redeploy them. Auto-generated agent apps carry the exact same patch-lifecycle duties as hand-written microservices, even when a console hides the code."
           ],
           "items": []
         },
         {
-          "heading": "Watermarking diverges while safety checks move inside the inference loop",
+          "heading": "Watermarking splits while safety checks move inside the inference loop",
           "kind": "commentary",
           "sourceIds": [
             "claude-api-release-notes",
@@ -733,8 +791,29 @@
             "sglang-project-iris"
           ],
           "paragraphs": [
-            "November and December also exposed an emerging policy split around generative provenance. Anthropic's API release notes document an operational caveat that compliance teams should read twice: on Claude Sonnet 4.6 and the 4.5/4.6 generations covered in November, requests that supply non-default temperature, top_p, or top_k values might produce output without the text watermark. That caveat matters for enterprises building audit assumptions around universal watermarking—and helps explain why stricter API surfaces are moving away from arbitrary sampling overrides. Mistral took a complementary route aimed explicitly at EU AI Act transparency: combining imperceptible watermarking with C2PA metadata for supported file types, shipping both a verification API and public verification page, turning marking on by default in Vibe, and leaving API and Studio opt-in so regulated developers choose where provenance headers belong.",
-            "Finally, open infrastructure is closing the gap between hosted guardrails and self-managed stacks. Rather than running slow external moderation calls around every response, SGLang and Reflection built stateless and stateful activation monitors plus multi-label per-token Iris Content Guard scoring directly into /v1/classify with prefill CUDA graphs. Pair that with huggingface_hub v2.5.0 adding token revocation APIs and sandbox network policies, plus OpenAI and Cisco releasing Shirudo to harden Linux hosts during live patch windows, and the direction is unmistakable: in late 2026, enterprise AI security is becoming kernel-level, SDK-level, and engine-level engineering."
+            "November and December drew a clear contrast between two production watermarking philosophies. Anthropic's release notes carry a fine-print detail that legal and security leads need to read closely: on Claude Sonnet 4.6 and the 4.5/4.6 models covered in November, requests passing non-default temperature, top_p, or top_k values might produce output without the text watermark. Statistical text marking depends directly on token sampling distributions, which explains why stricter API surfaces are narrowing freeform sampling overrides—and why audit policies cannot assume 100% watermark coverage across custom inference settings.",
+            "Mistral aimed directly at EU AI Act transparency workflows with a dual-layer setup. It combines imperceptible watermarking with C2PA metadata for supported file types, ships both a verification API and a public verification page, enables marking by default in Vibe, and leaves API and Studio opt-in so regulated developers choose where provenance metadata applies.",
+            "Outside hosted APIs, safety instrumentation is moving straight into the serving and host runtime. Instead of wrapping responses in slow sidecar moderation calls, SGLang and Reflection wired stateless and stateful activation monitors plus multi-label per-token Iris Content Guard scoring directly into /v1/classify with prefill CUDA graphs. Pair that with huggingface_hub v2.5.0 adding token revocation APIs and sandbox network policies, plus OpenAI and Cisco open-sourcing Shirudo to shield Linux hosts during live patch windows, and enterprise AI defense now lives inside kernels, SDKs, and inference engines."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6–12 Month Outlook for Enterprise AI Governance and Signals to Watch",
+          "kind": "commentary",
+          "sourceIds": [
+            "claude-api-release-notes",
+            "claude-aws-ai-factories",
+            "mistral-content-authenticity",
+            "gemini-api-changelog",
+            "google-agent-studio-security",
+            "openai-cisco-shirudo",
+            "hf-hub-2-5-0",
+            "sglang-project-iris"
+          ],
+          "paragraphs": [
+            "Our read is that over the next six to twelve months, split custody will become the default blueprint for enterprise agent rollouts. Full on-premises model hardware like AWS AI Factories makes sense for strict defense or sovereign workloads, yet most regulated enterprises get 80% of what InfoSec asks for simply by keeping session transcripts, tool credentials, and encrypted safety logs inside their own VPCs and cloud buckets. Rival frontier providers will face sustained buyer pressure to match Anthropic's self-hosted session plane and customer-bucket ZDR model.",
+            "On provenance and runtime defense, we expect two converging shifts. As EU AI Act transparency obligations bite, watermark-enabled API tiers are likely to tighten default restrictions on custom temperature, top_p, and top_k overrides while expanding C2PA and verification endpoints across text, image, and document outputs. On the self-hosted side, engineering teams running untrusted agent inputs will steadily replace external moderation gateways with in-engine activation monitors, per-token classifiers like SGLang Iris, and strict sandbox egress controls modeled on huggingface_hub v2.5.0.",
+            "Three concrete signals on ReleaseLog will show how fast this plays out. Track whether OpenAI or Google DeepMind ships self-hosted agent control planes or customer-owned safety-storage webhooks mirroring Anthropic's external_storage.* events. Watch api-team and mistral-team changelogs for tighter sampling locks on watermarked models or default-on watermarking expanding into general API endpoints. Watch whether vLLM or TensorRT-LLM adopts in-engine activation and per-token classification hooks alongside SGLang, and whether low-code agent builders start issuing machine-readable regeneration advisories whenever scaffolded proxy templates change."
           ],
           "items": []
         },
@@ -750,23 +829,23 @@
           ],
           "paragraphs": [],
           "items": [
-            "Enforce explicit store=false in shared Gemini SDK wrappers and codify Logs & Datasets opt-out in new paid-tier GCP project provisioning scripts.",
-            "Inventory every Agent Studio App Builder application generated before September 2, 2026, and schedule regeneration and redeployment to eliminate the vulnerable /api-proxy endpoint.",
-            "For Claude Enterprise Frontier Safeguards deployments, subscribe on-call alerting to external_storage.failed and external_storage.recovered webhooks rather than assuming ZDR bucket writes never drift.",
-            "Audit watermark assumptions across legal and compliance teams: verify whether custom sampling parameters bypass Claude text marking and whether EU-facing workflows need Mistral's opt-in API watermarking and C2PA metadata.",
-            "Upgrade automation runners to huggingface_hub >= 2.5.0 to adopt token revocation and sandbox network policies, and evaluate in-engine SGLang activation monitors or per-token classifiers where self-hosted models face untrusted prompts."
+            "Enforce explicit store=false inside shared Gemini SDK wrappers and bake Logs & Datasets opt-out into new paid-tier GCP project provisioning templates.",
+            "Inventory every Agent Studio App Builder web app generated before September 2, 2026, and schedule regeneration plus redeployment to eliminate the vulnerable /api-proxy endpoint.",
+            "Subscribe on-call alerting to external_storage.failed and external_storage.recovered webhooks on Claude Enterprise Frontier Safeguards deployments, and test bucket credential rotation routinely.",
+            "Align legal and engineering teams on watermark boundaries: verify whether custom sampling overrides drop Claude text marks and whether EU-facing flows need Mistral's opt-in API watermarking and C2PA metadata.",
+            "Upgrade automation runners to huggingface_hub >= 2.5.0 for token revocation and sandbox network policies, and benchmark in-engine SGLang activation monitors or per-token classifiers where self-hosted clusters face untrusted prompts."
           ]
         }
       ],
       "zh": {
         "title": "2026 年末企业级 AI 治理变局：托管智能体、默认日志留存陷阱与强制水印落地",
-        "description": "拆解 2026 年末企业 AI 治理的实质转向：从 Claude 托管智能体的部署解耦与零留存机制，到 Gemini API 默认存储与 Agent Studio SSRF 修复、Anthropic/Mistral 水印策略，以及 Shirudo 与 SGLang 运行时安全监测。",
+        "description": "拆解 2026 年末企业 AI 治理的实质转向，覆盖 Claude 托管智能体部署解耦与零留存机制、Gemini API 默认存储与 Agent Studio SSRF 修复、Anthropic 与 Mistral 水印策略，以及 Shirudo 与 SGLang 运行时安全监测。",
         "authorMethod": "ReleaseLog 原创编辑分析，严格依据 2026 年 Q4 Anthropic、Google Cloud/DeepMind、Mistral、OpenAI、Hugging Face 与 SGLang 官方发布说明及安全公告。",
         "keyTakeaways": [
-          "企业智能体部署已彻底拆分为四种数据托管形态：厂商全托管、云厂商 IAM 托管（Bedrock）、客户自托管智能体会话平面，以及本地化 AWS AI Factories。",
-          "静默变更默认配置与自动生成代理代码仍是头号安全隐患——Gemini API 对新付费项目默认开启 store=true、Agent Studio 修复 /api-proxy 的 SSRF 漏洞要求重新生成并重部署应用即为明证。",
-          "生成内容水印在 11–12 月进入生产落地期，但各厂策略分化明显：Anthropic 文本水印在非默认采样参数下可能失效，Mistral 则结合 C2PA 与检测 API，在 Vibe 默认开启、在 API/Studio 供按需启用。",
-          "安全防线正加速下沉至运行时基础设施：OpenAI 与 Cisco 开源 Shirudo，huggingface_hub v2.5.0 补齐令牌吊销与沙箱网络策略，SGLang 将激活探针与逐令牌分类器直接嵌入推理引擎。"
+          "企业智能体数据托管已经拆出四种明确形态，分别对应厂商全托管、云厂商 IAM 托管（Bedrock）、客户自托管会话平面与本地化 AWS AI Factories。",
+          "静默改默认配置和自动生成的代理代码依然是头号审计暗坑，Gemini API 对新付费项目默认开启 store=true、Agent Studio 修复 /api-proxy 漏洞要求重建存量应用都是现成案例。",
+          "内容水印在 11 至 12 月进入生产落地期，Anthropic 文本水印在非默认采样参数下可能缺失，Mistral 则用 C2PA 加检测 API 区分 Vibe 默认开启与 API/Studio 按需开启。",
+          "安全防线正直接嵌入运行时基础设施，OpenAI 与 Cisco 开源 Shirudo，huggingface_hub v2.5.0 补齐令牌吊销与沙箱网络策略，SGLang 把激活探针与逐令牌分类器装进推理引擎内部。"
         ],
         "dataTables": [
           {
@@ -819,7 +898,7 @@
         ],
         "sections": [
           {
-            "heading": "核心演进：企业治理从纸面条款下沉到运行时拓扑",
+            "heading": "企业治理不再停在法务条款，开始直接改写运行时拓扑",
             "kind": "documented",
             "sourceIds": [
               "claude-api-release-notes",
@@ -832,39 +911,45 @@
               "sglang-project-iris"
             ],
             "paragraphs": [
-              "从 2026 年 10 月下旬到 12 月初，企业级 AI 发布不再把合规写成一纸补充协议，而是直接重构智能体的状态存放、代理边界、内容溯源与宿主机防护。Anthropic 在 11 月至 12 月连续拆解智能体托管栈：11 月 12 日推出自托管 Claude 托管智能体，允许企业将完整服务及会话历史留在自有基础设施上，仅按需把推理请求发往指定模型提供方；11 月 23 日推出 Enterprise Frontier Safeguards（EFS）测试版，为符合条件的企业提供零数据留存（ZDR），并将加密后的 Sealed Safety Data 写入客户自有云存储桶；12 月 2 日又同步上线由 AWS 运营并通过 IAM 管控的 Amazon Bedrock 版托管智能体，以及面向本地化机房的 AWS AI Factories 部署方案。",
-              "同期，默认策略变更与安全修补也在各大平台密集发生。10 月 26 日，Google 将 Gemini API 新建付费项目调用 generateContent、streamGenerateContent 与 batchGenerateContent 时的默认行为改为开启请求存储（store=true），与 Interactions API 拉齐。11 月 30 日，Google 为 Gemini 企业智能体平台中的 Agent Studio 发布安全更新，修复 2026 年 9 月 2 日前由 App Builder 自动生成的 /api-proxy 端点存在的 SSRF 与困惑代理人漏洞。在内容溯源侧，Anthropic 于 11 月 3 日和 11 月 16 日分批将文本水印覆盖至 Claude Mythos 5、Opus 4.7、Sonnet 4.6 以及 Opus 4.6/4.5、Sonnet 4.5 与 Haiku 4.5；Mistral 则在 12 月 2 日推出隐形水印、C2PA 元数据及公开/API 检测工具。与此同时，OpenAI 与 Cisco 开源 Linux 补丁窗口防护运行时 Shirudo（11 月 23 日），huggingface_hub v2.5.0 加入令牌吊销与沙箱网络策略（11 月 26 日），SGLang 引入 Reflection 的激活监测与 Iris 逐令牌内容分类（11 月 30 日）。"
+              "从 2026 年 10 月下旬到 12 月初，企业级 AI 发布不再把合规写成一纸补充协议，而是直接动手改造智能体的状态存放、代理边界、内容溯源和宿主机防护。",
+              "Anthropic 在 11 月至 12 月连续把智能体托管栈拆成独立积木。11 月 12 日推出自托管 Claude 托管智能体，企业可以把完整服务和会话历史留在自有基础设施里，只把模型推理发给选定提供方。11 月 23 日推出 Enterprise Frontier Safeguards（EFS）测试版，为符合条件的机构提供零数据留存（ZDR），同时把加密后的 Sealed Safety Data 写入客户自有云存储桶。12 月 2 日再同步上线 AWS 运营并接入 IAM 管控的 Amazon Bedrock 版托管智能体，以及面向本地机房的 AWS AI Factories 方案。",
+              "同一时间窗口里，Google 的两则变更直接戳中默认配置和低代码生成物的痛点。10 月 26 日，Google 把 Gemini API 新建付费项目调用 generateContent、streamGenerateContent 与 batchGenerateContent 时的默认行为改为开启请求存储（store=true），与 Interactions API 保持一致。11 月 30 日，Google 为 Gemini 企业智能体平台里的 Agent Studio 发布安全更新，修补 2026 年 9 月 2 日前由 App Builder 自动生成的 /api-proxy 端点存在的 SSRF 与困惑代理人漏洞。",
+              "内容溯源和底层安全组件也在同步收紧。Anthropic 于 11 月 3 日和 11 月 16 日分批把文本水印铺到 Claude Mythos 5、Opus 4.7、Sonnet 4.6 以及 Opus 4.6/4.5、Sonnet 4.5 与 Haiku 4.5。Mistral 于 12 月 2 日发布隐形水印、C2PA 元数据及公开与 API 检测工具。基础设施侧，OpenAI 与 Cisco 在 11 月 23 日开源 Linux 补丁窗口防护运行时 Shirudo，huggingface_hub v2.5.0 在 11 月 26 日补齐令牌吊销与沙箱网络策略，SGLang 则在 11 月 30 日集成 Reflection 激活监测与 Iris 逐令牌内容分类。"
             ],
             "items": []
           },
           {
-            "heading": "托管边界解耦：会话控制面、安全日志与模型权重各归其位",
+            "heading": "把会话控制面、安全日志与模型权重拆开托管，企业多了哪些真实选项",
             "kind": "comparison",
             "sourceIds": [
               "claude-api-release-notes",
               "claude-aws-ai-factories"
             ],
             "paragraphs": [
-              "Anthropic 这组连环发布释放出一个清晰信号：企业不再被迫把“智能体会话历史、安全审计数据、模型推理权重”三层打包交给单一云端。借助自托管托管智能体，安全团队可以把包含内部工单、工具返回值与长期记忆的会话数据牢牢锁在私有网络内，而无需苦等本地算力集群到位；相反，对于受强监管约束、必须把推理物理落地的机构，AWS AI Factories 提供了本地部署通道，而全面基于 AWS 体系的企业则可直接依托 Bedrock 统一 IAM 鉴权与账单结算。",
-              "Enterprise Frontier Safeguards 更揭示了前沿模型零留存的新常态：厂商不再简单承诺“一切即刻销毁”，而是把提示词与回复移出厂商存储，将加密后的 Sealed Safety Data 持续写入客户控制的云存储桶，并专门新增 external_storage.failed 与 external_storage.recovered 两类组织级 Webhook。这意味着一旦客户侧存储桶策略漂移或凭据过期，零留存链路就会触发日检失败——ZDR 已从合同签字项变成了需要接入值班告警的日常运维管道。"
+              "以前采购托管智能体，企业只能把「会话历史、安全审计数据、模型推理权重」三层打包交给同一朵云。Anthropic 这组连环发布，把三个托管平面拆开了。",
+              "借助自托管托管智能体，安全团队能把包含内部工单、工具返回值和长期记忆的会话数据牢牢锁在私有网络内，不必苦等本地算力集群到位。受强监管约束、硬性要求推理物理落地的机构可以走 AWS AI Factories，而深度绑定 AWS 体系的企业则直接依托 Bedrock 统一 IAM 鉴权与账单。",
+              "Enterprise Frontier Safeguards 更揭示了前沿模型零数据留存的真实面貌。站在前沿实验室角度，完全放弃滥用调查链路并不可行，因此 Anthropic 把提示词与回复移出自家存储，改把加密后的 Sealed Safety Data 持续写入客户控制的云存储桶。",
+              "这种折中带来一个非常具体的运维门槛。Anthropic 专门新增 external_storage.failed 与 external_storage.recovered 两类组织级 Webhook，因为一旦客户侧存储桶权限漂移或密钥过期，零留存合规链路就会立刻报警。ZDR 已经从合同签字项变成了必须接入值班告警的日常数据管道。"
             ],
             "items": []
           },
           {
-            "heading": "真正的盲区：静默默认开关与低代码生成的代理层",
+            "heading": "真正容易翻车的角落，藏在新项目默认开关与低代码代理层里",
             "kind": "commentary",
             "sourceIds": [
               "gemini-api-changelog",
               "google-agent-studio-security"
             ],
             "paragraphs": [
-              "如果说解耦托管代表企业治理的上限，Google 的两则公告则精准点出生产环境中最容易失守的下限：新项目默认参数漂移与平台自动生成的胶水代码。Gemini API 10 月 26 日的变更保留了存量项目原配置，表面看似平滑，实则暗藏配置分裂风险——安全团队在 Q3 审计过老项目确认已关闭日志，到了 Q4 业务线新开一个付费项目做试点，若未在统一客户端显式传入 store=false 或在开通流程中手动关闭日志，敏感业务上下文就会在不知不觉中被默认落库。",
-              "Agent Studio 11 月 30 日的安全公告则提醒架构师重新审视低代码智能体构建器。此次 SSRF 与困惑代理人漏洞并不在大模型本体，而藏在 App Builder 自动生成的 /api-proxy 端点里；更重要的是，平台侧升级并不能自动修补 2026 年 9 月 2 日之前已经部署上线的 Web 应用，企业必须逐一重新生成并重新发布。凡是面向内网或持有高权限服务账号的自动生成前端，都必须纳入与自研微服务同等级的资产台账和补丁生命周期管理。"
+              "托管解耦拉高了企业治理的上限，Google 的两则公告却精准点出生产环境最容易漏风的下限，那就是新建项目默认漂移和平台生成的胶水代码。",
+              "Google 在 10 月 26 日调整 Gemini API 默认存储有它的合理考量，把 generateContent 与 Interactions API 拉齐，同时保留存量项目原设置避免打断线上观测。可这恰恰埋下配置分裂隐患。安全团队在 Q3 审计过老项目确认日志关闭，到了 Q4 业务线新开一个付费试点项目，如果统一 SDK 封装层没有硬编码 store=false，也没有在项目开通脚本里手动关闭日志，业务上下文就会在无人察觉的情况下默认落库。",
+              "Agent Studio 在 11 月 30 日的安全公告提醒架构师重新审视低代码构建器。App Builder 帮业务方省掉了前后端脚手架，偏偏这次的 SSRF 与困惑代理人漏洞就藏在它自动生成的 /api-proxy 端点里。",
+              "最要紧的一点在于，平台侧打完补丁只能保住新生成的应用，2026 年 9 月 2 日之前已经部署上线的 Web 应用依然裸奔，必须逐一重新生成并重部署。只要自动生成的智能体前端连着内网或握有高权限服务账号，它就必须和自研微服务一样进资产台账、走补丁生命周期。"
             ],
             "items": []
           },
           {
-            "heading": "水印策略分化，而安全护栏正直接嵌入推理与执行内核",
+            "heading": "内容水印走向路线分化，安全探针开始直接进驻推理引擎",
             "kind": "commentary",
             "sourceIds": [
               "claude-api-release-notes",
@@ -874,13 +959,34 @@
               "sglang-project-iris"
             ],
             "paragraphs": [
-              "11–12 月的发布同时暴露了内容溯源路线的技术分歧。Anthropic 在官方更新日志中明确提示了一个极易被合规团队忽略的细节：在 11 月覆盖的 Claude Sonnet 4.6 及 4.5/4.6 系列模型上，只要请求把 temperature、top_p 或 top_k 设为非默认值，生成文本就可能不携带水印。这既说明统计型文本水印对采样分布高度敏感，也呼应了新版 API 逐步收紧自由采样参数的趋势。Mistral 则面向欧盟 AI 法案给出了另一套透明化组合：将隐形水印与支持文件格式的 C2PA 元数据结合，开放检测 API 与公开验证页，在 Vibe 中默认启用，但在 API 与 Studio 中交由开发者按需开启。",
-              "更值得关注的是自托管与基础运行时的防御纵深补强。SGLang 与 Reflection 不再把安全审核留在推理链路外围做高延迟二次调用，而是直接在推理引擎内接入无状态/有状态激活监测器，并通过带 Prefill CUDA 图优化的 /v1/classify 端点提供 Iris 逐令牌多标签分类。再结合 huggingface_hub v2.5.0 新增的令牌吊销 API 与沙箱网络策略，以及 OpenAI 联合 Cisco 开源、用于在打补丁空窗期保护运行中 Linux 系统的 Shirudo，2026 年末的企业 AI 安全正全面向内核级、SDK 级与推理引擎级演进。"
+              "11 至 12 月的发布把内容溯源的两条技术路线拉开了差距。Anthropic 在官方日志里写明一个法务和研发都极易看漏的例外条款，在 11 月覆盖的 Claude Sonnet 4.6 及 4.5/4.6 系列模型上，只要请求把 temperature、top_p 或 top_k 设成非默认值，输出文本就可能不带水印。统计型文本水印天然依赖采样分布，这既解释了为什么新 API 越来越收紧自由采样参数，也提醒合规团队别把文本水印当成百分之百必中的审计兜底。",
+              "Mistral 则直奔欧盟 AI 法案透明化需求，给出了另一套组合拳。它把隐形水印与支持文件格式的 C2PA 元数据打通，同时开放检测 API 和公开验证页，在消费端 Vibe 默认开启，在 API 与 Studio 则留给受监管开发者按需启用。",
+              "视线转向自托管与底层运行时，安全护栏正在摆脱高延迟的外部旁路审核。SGLang 与 Reflection 直接在推理引擎里接入无状态和有状态激活监测器，并通过带 Prefill CUDA 图优化的 /v1/classify 端点提供 Iris 逐令牌多标签分类。再叠上 huggingface_hub v2.5.0 新增的令牌吊销 API 和沙箱网络策略，以及 OpenAI 联合 Cisco 开源、在补丁空窗期保护运行中 Linux 系统的 Shirudo，企业级 AI 防御正在沉入内核、SDK 与推理循环内部。"
             ],
             "items": []
           },
           {
-            "heading": "实操清单：堵住 2026 年 Q4 企业 AI 治理漂移缺口",
+            "heading": "未来 6–12 个月企业治理趋势与观察信号",
+            "kind": "commentary",
+            "sourceIds": [
+              "claude-api-release-notes",
+              "claude-aws-ai-factories",
+              "mistral-content-authenticity",
+              "gemini-api-changelog",
+              "google-agent-studio-security",
+              "openai-cisco-shirudo",
+              "hf-hub-2-5-0",
+              "sglang-project-iris"
+            ],
+            "paragraphs": [
+              "我们的判断是，接下来半年到一年，「会话控制面与安全日志留在本方 VPC，前沿模型推理按需外调」的拆分托管架构，会成为大中型企业落地的默认方案。AWS AI Factories 这类纯本地化硬件主要服务强涉密和主权合规场景，而绝大多数受监管企业只要拿回会话记录、工具凭据和加密安全桶的控制权，就能过掉八成信息安全评审，成本远低于自建算力机房。其他前沿厂商很快会被客户推着补齐类似自托管会话面与客户桶 ZDR 机制。",
+              "内容溯源和运行时安全也将同步收口。欧盟 AI 法案进入细则执行期后，支持水印的 API 档位大概率会进一步限制自定义 temperature、top_p 和 top_k 覆盖，同时把 C2PA 与检测 API 扩到更多文本和富媒体形态。自托管阵营这边，面对不可信智能体输入的集群会加速弃用高延迟外置审核网关，转向 SGLang Iris 这类引擎内激活监测与逐令牌分类，再配齐类似 huggingface_hub v2.5.0 的沙箱出网白名单。",
+              "在 ReleaseLog 上可以重点追踪三个观察信号。看 OpenAI 与 Google DeepMind 是否推出自托管智能体会话平面，或类似 Anthropic external_storage.* 的客户桶 ZDR 告警事件。看 api-team 与 mistral-team 的更新日志是否进一步收紧水印模型的采样参数权限，或把默认水印从端侧应用扩大到通用 API。看 vLLM 与 TensorRT-LLM 是否跟进引擎内激活探针与逐令牌分类接口，以及低代码智能体平台能否在修补模板漏洞时直接推送可机器识别的重建清单。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单，堵住 2026 年 Q4 企业 AI 治理漂移缺口",
             "kind": "checklist",
             "sourceIds": [
               "gemini-api-changelog",
@@ -891,11 +997,11 @@
             ],
             "paragraphs": [],
             "items": [
-              "在企业内部共享的 Gemini API 客户端封装中默认注入 store=false，并将关闭 Logs & Datasets 存储写入新建付费项目自动化开通脚本。",
-              "全面盘点 2026 年 9 月 2 日前通过 Agent Studio App Builder 创建并部署的 Web 应用，安排统一重新生成与重部署以根除 /api-proxy 的 SSRF 隐患。",
-              "启用 Claude Enterprise Frontier Safeguards 时，务必将 external_storage.failed 与 external_storage.recovered Webhook 接入值班告警，定期演练存储桶密钥轮换。",
-              "与法务及合规团队对齐水印边界：核查业务调用是否使用非默认采样参数导致 Claude 文本水印缺失，并明确涉欧业务是否需要开启 Mistral API 水印与 C2PA 元数据。",
-              "将智能体与训练流水线依赖升级至 huggingface_hub >= 2.5.0 以落地令牌吊销和沙箱网络隔离，并在承载不可信输入的自托管 SGLang 集群中评估引擎内激活探针与逐令牌内容拦截。"
+              "在企业共享的 Gemini API 客户端封装层默认注入 store=false，并把关闭 Logs & Datasets 存储写进新建付费项目自动化开通模板。",
+              "全面盘点 2026 年 9 月 2 日前通过 Agent Studio App Builder 创建并部署的 Web 应用，排期统一重新生成并重部署，彻底清除存在隐患的 /api-proxy 端点。",
+              "启用 Claude Enterprise Frontier Safeguards 时，把 external_storage.failed 与 external_storage.recovered Webhook 接入值班告警，并把存储桶凭据轮换纳入常规演练。",
+              "拉通法务与研发核对水印边界，查清业务调用是否因非默认采样参数绕过 Claude 文本水印，同时明确涉欧业务是否需要开启 Mistral API 水印与 C2PA 元数据。",
+              "把智能体与自动化执行环境升级至 huggingface_hub >= 2.5.0 以落地令牌吊销和沙箱网络隔离，并在承接不可信输入的自托管 SGLang 集群上压测评估引擎内激活探针与逐令牌拦截开销。"
             ]
           }
         ]
@@ -943,10 +1049,10 @@
       "reviewedAt": "2026-12-03",
       "authorMethod": "ReleaseLog editorial analysis grounded in official Q3–Q4 2026 release notes and model announcements across Google DeepMind, OpenAI, Mistral, xAI, ByteDance Seed, and MiniMax.",
       "keyTakeaways": [
-        "Legacy bolted-on voice tiers are being actively sunset: OpenAI is retiring ChatGPT Advanced and Standard Voice on December 11, 2026 in favor of GPT-Live, while Gemini 4 Live unifies fast dialogue and deeper background reasoning on one endpoint.",
-        "End-to-end speech models have not killed modular speech pipelines—Mistral's Voxtral Transcribe 3/Realtime 3, Clipstral embeddings, and Gemini 3.5 Transcribe voice editing prove that diarization, context biasing, and deterministic text editing still demand specialized primitives.",
-        "Visual generation has shifted from one-shot prompt rendering to stateful, multi-turn continuity across Gemini Omni 1.2 Flash, OpenAI Images 2.6, ByteDance Seedream 5.5, and open-weight MiniMax H3-Image.",
-        "Feature-parity gaps during consolidation matter operationally: OpenAI explicitly kept live video and screen-sharing on Advanced Voice until GPT-Live catches up, and Gemini Omni 1.1 Flash auto-routes to 1.2 Flash starting December 3, 2026."
+        "Legacy bolted-on voice tiers are being retired on fixed dates. OpenAI shuts down ChatGPT Advanced and Standard Voice on December 11, 2026 in favor of GPT-Live, while Gemini 4 Live folds snappy dialogue and background reasoning into one endpoint.",
+        "Native speech-to-speech endpoints did not kill modular audio pipelines. Voxtral Transcribe 3/Realtime 3, Clipstral embeddings, and Gemini 3.5 Transcribe voice editing prove diarization, keyphrase biasing, and auditable rewriting still need dedicated primitives.",
+        "Visual generation pivoted from single-prompt demos to stateful multi-turn continuity across Gemini Omni 1.2 Flash, OpenAI Images 2.6, ByteDance Seedream 5.5, and open-weight MiniMax H3-Image.",
+        "Consolidation leaves sharp operational edges. OpenAI kept live video and screen-sharing on Advanced Voice until GPT-Live catches up, and gemini-omni-1.1-flash auto-routes to 1.2 Flash starting December 3, 2026."
       ],
       "dataTables": [
         {
@@ -987,7 +1093,7 @@
       ],
       "sections": [
         {
-          "heading": "The Q4 shift: legacy voice modes retire as native live endpoints consolidate",
+          "heading": "Legacy voice modes retire as native live endpoints take over",
           "kind": "documented",
           "sourceIds": [
             "gemini-api-changelog",
@@ -1001,13 +1107,15 @@
             "minimax-h3-image"
           ],
           "paragraphs": [
-            "For two years, production voice features lived inside awkward mode toggles—separate \"standard\" speech-to-text wrappers bolted onto chat models, alongside earlier \"advanced\" voice stacks that traded away reasoning depth. Q4 2026 marked the cleanup phase. On November 10, OpenAI announced that both Advanced and Standard Voice are retiring from ChatGPT Voice on December 11, 2026, consolidating the product around GPT-Live after voice usage nearly doubled since GPT-Live's July debut. Eight days later, OpenAI rolled out Live Dictation globally across web, desktop, iOS, and Android, removing the previous 10-minute recording cap and streaming speech to text in real time.",
-            "On December 2, Google DeepMind pushed the API side even further with Gemini 4 Live and Gemini 4 Live Translate on the Gemini Live API. Gemini 4 Live puts fast default dialogue and deeper asynchronous reasoning on a single endpoint: leaving thinking_level unset (or MINIMAL) delivers over 3x faster Time to First Audio than Gemini 3.8 Live according to Google's changelog, while setting LOW, MEDIUM, or HIGH unlocks multi-step reasoning and async tool calls, backed by 2,000+ preset voices, custom voice replication for Tier 3 projects, Proactive Video, mid-session send_context_update, and upgraded telephony VAD. Gemini 4 Live Translate adds real-time speech-to-speech translation across more than 70 languages with initial wait times under two seconds. Across the broader field, xAI launched Grok Voice 3.0 (October 14, reporting 97% on Full Duplex Bench and 71.6% on tau-Voice at sub-second latency), ByteDance Seed shipped full-duplex audio-visual SeedRealtime (August 5) and 100-round consistent image editor Seedream 5.5 (November 9), Mistral released Clipstral (November 30) and Voxtral Transcribe 3 / Realtime 3 (December 1), Google moved Gemini Omni 1.2 Flash to GA (November 5) and added voice editing to Gemini 3.5 Transcribe (November 17), OpenAI launched Images 2.6 (November 4), and MiniMax released open-weight 4K H3-Image (November 10)."
+            "For two years, AI voice lived inside awkward mode toggles. Users either got a stitched-together ASR, text LLM, and TTS wrapper labeled Standard Voice, or an early Advanced Voice mode that felt natural until a question needed real reasoning.",
+            "Q4 2026 moved straight into cleanup. On November 10, OpenAI announced that both Advanced and Standard Voice will retire from ChatGPT Voice on December 11, 2026, consolidating users onto GPT-Live after voice usage nearly doubled since GPT-Live debuted in July. Eight days later, OpenAI rolled out Live Dictation globally across web, desktop, iOS, and Android, lifting the 10-minute recording cap and streaming speech to text in real time.",
+            "On December 2, Google DeepMind pushed the developer API even harder with Gemini 4 Live and Gemini 4 Live Translate on the Gemini Live API. Gemini 4 Live puts fast default speech and deeper asynchronous reasoning behind one endpoint. Leaving thinking_level unset or MINIMAL delivers over 3x faster Time to First Audio than Gemini 3.8 Live per Google's changelog, while setting LOW, MEDIUM, or HIGH enables multi-step reasoning and async tool calls alongside 2,000+ preset voices, custom voice replication for Tier 3 projects, Proactive Video, mid-session send_context_update, and upgraded telephony VAD. Gemini 4 Live Translate adds speech-to-speech translation across 70+ languages with initial wait times under two seconds.",
+            "The wider ecosystem shipped in lockstep. xAI released Grok Voice 3.0 on October 14 (reporting 97% on Full Duplex Bench and 71.6% on tau-Voice at sub-second latency). ByteDance Seed followed its August 5 full-duplex audio-visual SeedRealtime release with 100-round consistent editor Seedream 5.5 on November 9. Mistral shipped Clipstral (November 30) and Voxtral Transcribe 3 / Realtime 3 (December 1), Google moved Gemini Omni 1.2 Flash to GA (November 5) and added voice editing to Gemini 3.5 Transcribe (November 17), OpenAI released Images 2.6 (November 4), and MiniMax published open-weight 4K H3-Image (November 10)."
           ],
           "items": []
         },
         {
-          "heading": "End-to-end Live APIs vs. modular speech primitives: a deliberate fork",
+          "heading": "Native full-duplex APIs versus modular speech primitives",
           "kind": "comparison",
           "sourceIds": [
             "gemini-api-changelog",
@@ -1016,13 +1124,14 @@
             "bytedance-seedrealtime"
           ],
           "paragraphs": [
-            "A common misreading of GPT-Live and Gemini 4 Live is that standalone speech recognition and text-to-speech pipelines are obsolete. Q4's release record contradicts that view. Native full-duplex endpoints clearly win whenever conversational latency, interruption handling, and emotional prosody dominate—such as telephony support agents powered by Grok Voice 3.0, live translation via Gemini 4 Live Translate, or audio-visual assistants like SeedRealtime. Putting thinking_level directly on Gemini 4 Live solves the biggest historic weakness of speech-to-speech models: having to choose at session setup between snappy banter and multi-step tool execution.",
-            "Yet Mistral's December 1 deep dive on Voxtral Transcribe 3 and Voxtral Transcribe Realtime 3, alongside Google's November 17 voice-editing update in Gemini 3.5 Transcribe, shows why modular speech engines remain essential. Contact centers, medical scribes, and legal workflows require speaker diarization, keyphrase and free-form context biasing, deterministic end-of-turn triggers, open-sourced evaluation normalizers, and the ability to rewrite pre-existing text passed via source_text. A black-box speech-to-speech endpoint cannot easily replace auditable transcript artifacts or custom domain vocabularies across 50+ languages."
+            "Watching GPT-Live and Gemini 4 Live swallow older chat voice modes tempts teams to declare standalone speech recognition dead. Q4's release record points to a clean fork instead.",
+            "Native full-duplex endpoints clearly own interactive conversations where interruption handling, prosody, and sub-second response define product quality. Telephony support lines built on Grok Voice 3.0, live interpreting on Gemini 4 Live Translate, and audio-visual assistants like SeedRealtime all depend on single-model turn-taking. Putting thinking_level directly onto Gemini 4 Live also fixes the oldest complaint against speech-to-speech models, removing the forced choice at session start between brisk small talk and multi-step tool execution.",
+            "Yet Mistral's December 1 deep dive on Voxtral Transcribe 3 and Realtime 3, paired with Google's November 17 voice-editing release in Gemini 3.5 Transcribe, explains why modular speech primitives are not going anywhere. Contact centers, clinical documentation, and legal teams need speaker diarization across 50+ languages, keyphrase and free-form context biasing, deterministic end-of-turn triggers, open-sourced evaluation normalizers, and predictable rewrites over existing source_text. A black-box speech-to-speech session cannot cleanly substitute for auditable transcripts and strict domain vocabularies."
           ],
           "items": []
         },
         {
-          "heading": "Why visual generation and multimodal embeddings converged on stateful workflows",
+          "heading": "Visual generation and multimodal embeddings converge on stateful workflows",
           "kind": "commentary",
           "sourceIds": [
             "gemini-api-changelog",
@@ -1032,8 +1141,10 @@
             "mistral-clipstral"
           ],
           "paragraphs": [
-            "Parallel convergence hit visual and retrieval models in November. Rather than competing purely on single-prompt aesthetics, every major image and video release targeted multi-turn state retention and agent integration. Gemini Omni 1.2 Flash brought 15-second video generation, conversational frame interpolation and extension up to 30 seconds, subject consistency across up to 6 reference images, 30% cheaper video output ($12.00 per 1M tokens), and—critically for agent developers—multimodal function responses that let tools return audio, video, or Office/OpenDocument files back into the model loop. OpenAI's Images 2.6 added GIF creation and tighter detail preservation across iterative edits, ByteDance Seedream 5.5 focused explicitly on maintaining editing stability across up to 100 rounds, and MiniMax H3-Image brought high-speed 4K generation into open weights.",
-            "Mistral's 1.2B-parameter open-weight Clipstral closes the missing link for enterprises running those media-rich workflows: unifying native-resolution images, video, and arbitrarily long multilingual text into a single shared embedding space. Once agents can ingest multimodal tool results, edit assets across dozens of turns, and index mixed media inside one vector space, \"multimodal\" stops being a separate siloed microservice and becomes standard application plumbing."
+            "Visual models went through the same maturation in November. Competition shifted away from one-shot prompt fireworks toward multi-turn state retention and agent tool compatibility.",
+            "Gemini Omni 1.2 Flash brought 15-second video generation, conversational frame interpolation and extension up to 30 seconds, subject consistency across up to 6 reference images, and 30% cheaper video output at $12.00 per 1M tokens. Just as consequential for agent builders, it added multimodal function responses so tools can pass audio, video, Office/OpenDocument files, or Files API URIs straight back into the model loop.",
+            "Across competing labs, every headline release targeted production continuity. OpenAI Images 2.6 added GIF creation and tighter detail preservation over iterative edits, ByteDance Seedream 5.5 focused explicitly on holding edit stability across up to 100 rounds, and MiniMax H3-Image delivered fast 4K generation in open weights.",
+            "Mistral's 1.2B-parameter open-weight Clipstral completes the retrieval layer for media-heavy applications by mapping native-resolution images, video, and arbitrarily long multilingual text into one shared vector space. Once an agent can ingest rich tool files, revise visuals over dozens of turns, and search mixed media inside one index, multimodal stops behaving like a fragile sidecar service and becomes ordinary application plumbing."
           ],
           "items": []
         },
@@ -1045,8 +1156,29 @@
             "gemini-api-changelog"
           ],
           "paragraphs": [
-            "Retiring legacy modes rarely delivers clean 1:1 parity on day one. OpenAI's November 10 retirement notice explicitly carves out an exception: live video and screen-sharing remain powered by Advanced Voice until GPT-Live gains those capabilities. Teams building internal workflows or support guides around ChatGPT voice sessions need to distinguish pure audio calls from visual screen-sharing flows during the December 11 transition.",
-            "On the API side, Google's Gemini Omni 1.2 Flash GA notice demonstrates the operational hazard of automatic model routing: starting December 3, 2026, requests targeting gemini-omni-1.1-flash automatically route to gemini-omni-1.2-flash at the new pricing. Even when an automatic upgrade lowers unit video cost by 30%, silent behavior shifts in frame interpolation, prompt adherence, or expanded file-format parsing can break visual regression tests if teams treat old model slugs as frozen binaries."
+            "Retiring legacy voice stacks makes obvious maintenance sense for vendors tired of running parallel audio paths, yet day-one consolidation rarely delivers clean one-to-one feature parity.",
+            "OpenAI's November 10 retirement notice explicitly carves out a crucial gap: live video and screen-sharing remain backed by Advanced Voice until GPT-Live catches up. Teams maintaining internal workflows or support playbooks around ChatGPT voice around December 11 need to split audio-only calls from visual screen-sharing flows during rollout.",
+            "Google's Gemini Omni 1.2 Flash GA notice shows the flip side of managed upgrades. Starting December 3, 2026, calls to gemini-omni-1.1-flash automatically route to gemini-omni-1.2-flash at the updated pricing. Cutting video output costs by 30% without a code deploy is welcome, yet quiet changes in frame interpolation, prompt adherence, or expanded Office document parsing will trip visual regression suites that treated legacy model slugs as immutable binaries."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6–12 Month Outlook for Voice and Multimodal Stacks and Signals to Watch",
+          "kind": "commentary",
+          "sourceIds": [
+            "gemini-api-changelog",
+            "chatgpt-release-notes",
+            "mistral-voxtral-transcribe-3",
+            "mistral-clipstral",
+            "xai-grok-voice-3",
+            "bytedance-seedrealtime",
+            "bytedance-seedream-5-5",
+            "minimax-h3-image"
+          ],
+          "paragraphs": [
+            "Our read is that over the next six to twelve months, dual-speed live endpoints—fast conversational audio by default, deeper asynchronous reasoning only when needed—will squeeze remaining cascaded ASR-LLM-TTS chat wrappers out of interactive products. Gemini 4 Live's thinking_level knob sets the template. At the same time, modular transcription and editing stacks like Voxtral Transcribe 3 and Gemini 3.5 Transcribe will not shrink; they will deepen around compliance features like diarization, custom keyphrase biasing, deterministic source_text rewriting, and verifiable word-error normalizers.",
+            "We also expect live audio-visual parity and multimodal tool returns to converge inside standard agent SDKs. GPT-Live's temporary live-video carve-out shows how uneven full-duplex vision remains next to SeedRealtime or Gemini 4 Live's Proactive Video, so closing screen-sharing and live-camera gaps is an immediate competitive priority. Behind the scenes, multimodal function responses (returning video, audio, and Office files straight into tool loops) paired with lightweight open-weight embedders like 1.2B Clipstral will push visual generation and media search into routine agent toolbars rather than isolated creative apps.",
+            "Three observable signals on ReleaseLog will test this outlook. Watch OpenAI's ChatGPT and API logs to see when GPT-Live absorbs live video and screen-sharing and whether it exposes per-turn reasoning latency knobs comparable to Gemini 4 Live's thinking_level. Watch xai-team and openai-team changelogs for telephony VAD, mid-session context updates, or native 70+-language live translation matching Gemini 4 Live Translate. Watch whether automatic slug cutovers like gemini-omni-1.1-flash to 1.2 Flash become the norm across multimodal APIs or trigger vendor commitments to stricter pinned-snapshot stability."
           ],
           "items": []
         },
@@ -1061,23 +1193,23 @@
           ],
           "paragraphs": [],
           "items": [
-            "Use native full-duplex endpoints (Gemini 4 Live, Grok Voice 3.0) for low-latency dialogue and interruption-heavy calls; tune thinking_level per intent instead of forcing deep reasoning on every utterance.",
-            "Keep modular ASR/editing primitives (Voxtral Transcribe 3/Realtime 3, Gemini 3.5 Transcribe with source_text) whenever compliance requires speaker diarization, custom keyphrase biasing, or auditable transcript editing.",
-            "Separate pure audio migrations from live-video or screen-sharing dependencies when transitioning users off retiring legacy voice modes.",
-            "Pin and regression-test visual endpoints ahead of automatic routing cutovers (such as gemini-omni-1.1-flash to 1.2-flash) rather than assuming silent upgrades preserve pixel or layout assertions.",
-            "Evaluate shared multimodal embeddings (Clipstral) and multimodal function responses when agent pipelines pass images, video clips, or Office documents between tools and LLMs."
+            "Use native full-duplex endpoints (Gemini 4 Live, Grok Voice 3.0) for low-latency dialogue and interruption-heavy calls, tuning thinking_level per intent instead of paying deep-reasoning latency on simple greetings.",
+            "Keep modular ASR and editing primitives (Voxtral Transcribe 3/Realtime 3, Gemini 3.5 Transcribe with source_text) whenever compliance demands speaker diarization, custom keyphrase biasing, or auditable transcript edits.",
+            "Separate pure audio transitions from live-video or screen-sharing flows when moving users off retiring legacy voice modes.",
+            "Snapshot and regression-test visual outputs ahead of automatic routing cutovers (such as gemini-omni-1.1-flash to 1.2 Flash) rather than assuming silent upgrades preserve pixel or layout assertions.",
+            "Evaluate shared multimodal embeddings (Clipstral) and multimodal function responses whenever agent loops pass images, video clips, or Office documents between tools and models."
           ]
         }
       ],
       "zh": {
         "title": "外挂语音模式的终结：2026 年 Q4 实时 Live API、流式转写与全模态融合观察",
-        "description": "深度分析 2026 年 Q4 语音与多模态架构分化：当 Gemini 4 Live、GPT-Live 与 Grok Voice 3.0 加速清退旧语音模式，Voxtral Transcribe 3、Clipstral 与新一代多轮图像视频模型如何重塑生产管线。",
+        "description": "深度拆解 2026 年 Q4 语音与多模态架构分化，看 Gemini 4 Live、GPT-Live 与 Grok Voice 3.0 清退旧语音模式的同时，Voxtral Transcribe 3、Clipstral 与新一代多轮图像视频模型如何重塑生产管线。",
         "authorMethod": "ReleaseLog 原创编辑分析，严格依据 2026 年 Q3–Q4 Google DeepMind、OpenAI、Mistral、xAI、字节跳动 Seed 与 MiniMax 官方发布说明及模型公告。",
         "keyTakeaways": [
-          "旧式“外挂语音模式”正加速退场：OpenAI 宣布 2026 年 12 月 11 日在 ChatGPT 下线高级与标准语音并统一至 GPT-Live，Gemini 4 Live 则在同一端点内整合极速对话与后台多步推理。",
-          "端到端语音大模型并未消灭模块化语音栈：Mistral Voxtral Transcribe 3/Realtime 3、Clipstral 跨模态嵌入与 Gemini 3.5 Transcribe 语音改写证明，说话人分离、热词偏置与可控文本编辑仍需要专用原语。",
-          "视觉生成从“单次抽卡”全面转向多轮状态一致：Gemini Omni 1.2 Flash、OpenAI Images 2.6、字节 Seedream 5.5 与开源权重 MiniMax H3-Image 均把多轮编辑稳定性与工具协同作为核心卖点。",
-          "整合期的能力缺口与自动路由需要提前设防：GPT-Live 暂未覆盖实时视频与屏幕共享，而 gemini-omni-1.1-flash 自 12 月 3 日起自动路由至 1.2 Flash 也会带来隐性行为变化。"
+          "旧式「外挂语音模式」正按明确时间表退场，OpenAI 将于 2026 年 12 月 11 日在 ChatGPT 下线高级与标准语音并统一至 GPT-Live，Gemini 4 Live 则在同一端点内收拢极速对话与后台多步推理。",
+          "端到端语音大模型并没有消灭模块化语音栈，Mistral Voxtral Transcribe 3/Realtime 3、Clipstral 跨模态嵌入与 Gemini 3.5 Transcribe 语音改写证明，说话人分离、热词偏置与可控文本编辑仍需要专用原语。",
+          "视觉生成从「单次抽卡」全面转向多轮状态稳定，Gemini Omni 1.2 Flash、OpenAI Images 2.6、字节 Seedream 5.5 与开源权重 MiniMax H3-Image 都把多轮编辑一致性和工具协同放在最前排。",
+          "整合期的能力缺口和自动路由必须提前设防，GPT-Live 暂未覆盖实时视频与屏幕共享，gemini-omni-1.1-flash 自 12 月 3 日起自动路由至 1.2 Flash 也会带来隐性行为变化。"
         ],
         "dataTables": [
           {
@@ -1118,7 +1250,7 @@
         ],
         "sections": [
           {
-            "heading": "Q4 转折点：旧语音模式集中退场，原生实时端点接管主流入口",
+            "heading": "旧式语音模式集中退场，原生实时端点接管主流入口",
             "kind": "documented",
             "sourceIds": [
               "gemini-api-changelog",
@@ -1132,13 +1264,15 @@
               "minimax-h3-image"
             ],
             "paragraphs": [
-              "过去两年里，许多 AI 产品的语音功能都夹在尴尬的“模式切换”中：一端是把 ASR、文本大模型与 TTS 硬拼在一起的标准语音，另一端则是牺牲推理深度换取自然度的早期高级语音。2026 年 Q4 正式进入清理与收拢阶段。11 月 10 日，OpenAI 宣布将于 12 月 11 日在 ChatGPT 中退役高级语音与标准语音，将体验全面收归 7 月推出的 GPT-Live（官方称上线以来语音使用量接近翻倍）；紧接着在 11 月 18 日推出面向全平台与全套餐的实时听写（Live Dictation），取消原有的 10 分钟录制上限，实现边说边转字。",
-              "12 月 2 日，Google DeepMind 在 Gemini Live API 端再进一步，发布 Gemini 4 Live 与 Gemini 4 Live Translate。前者在同一接口下融合了极速日常对话与深度后台推理：缺省或设置 thinking_level 为 MINIMAL 时，官方披露其首音延迟（TTFA）比 Gemini 3.8 Live 快逾 3 倍；切换至 LOW/MEDIUM/HIGH 则可开启多步推理与异步工具调用，同时新增 2,000+ 预设音色、Tier 3 音色复刻、主动视频感知、会话中动态上下文更新（send_context_update）及增强型电话 VAD。Gemini 4 Live Translate 支持 70 多种语言实时语音互译，首句起播等待缩短至两秒以内。放眼行业，xAI 推出 Grok Voice 3.0（10 月 14 日，官方称在 Full Duplex Bench 达 97%、τ-Voice 亚秒延迟下达 71.6%），字节 Seed 布局全双工音视频模型 SeedRealtime（8 月 5 日）与支持 100 轮稳定编辑的 Seedream 5.5（11 月 9 日），Mistral 连续发布 Clipstral（11 月 30 日）与 Voxtral Transcribe 3/Realtime 3（12 月 1 日），Google 将 Gemini Omni 1.2 Flash 推向 GA（11 月 5 日）并为 Gemini 3.5 Transcribe 补上语音改写（11 月 17 日），OpenAI 发布 Images 2.6（11 月 4 日），MiniMax 开源 4K 图像模型 H3-Image（11 月 10 日）。"
+              "过去两年里，AI 产品的语音体验一直卡在尴尬的模式切换里。一头是拿 ASR、文本大模型和 TTS 硬拼出来的标准语音，另一头是听着自然、一碰复杂问题就掉链子的早期高级语音。",
+              "2026 年 Q4 正式进入清场收口阶段。11 月 10 日，OpenAI 宣布将于 12 月 11 日在 ChatGPT 中退役高级语音与标准语音，把产品线全面收拢到 7 月推出的 GPT-Live（官方披露上线以来语音使用量接近翻倍）。八天后的 11 月 18 日，OpenAI 又面向全平台和全套餐铺开实时听写（Live Dictation），取消原有的 10 分钟录制上限，实现边说边转字。",
+              "12 月 2 日，Google DeepMind 在开发者接口侧跨出更大一步，推出 Gemini 4 Live 与 Gemini 4 Live Translate。Gemini 4 Live 用一个端点同时扛起日常快聊与深度后台思考。缺省或把 thinking_level 设为 MINIMAL 时，官方日志显示其首音延迟（TTFA）比 Gemini 3.8 Live 快逾 3 倍，切到 LOW、MEDIUM 或 HIGH 则开启多步推理与异步工具调用，同时带上 2,000+ 预设音色、Tier 3 音色复刻、主动视频感知、会话中动态上下文更新（send_context_update）和增强型电话 VAD。Gemini 4 Live Translate 则覆盖 70 多种语言实时语音互译，首句起播等待压到两秒以内。",
+              "全行业的多模态更新几乎同频落地。xAI 在 10 月 14 日发布 Grok Voice 3.0（官方报告 Full Duplex Bench 达 97%，τ-Voice 亚秒延迟下达 71.6%）。字节 Seed 在 8 月 5 日推出音视频全双工模型 SeedRealtime 后，又在 11 月 9 日发布主打 100 轮稳定编辑的 Seedream 5.5。Mistral 连发 Clipstral（11 月 30 日）与 Voxtral Transcribe 3/Realtime 3（12 月 1 日），Google 将 Gemini Omni 1.2 Flash 推向 GA（11 月 5 日）并为 Gemini 3.5 Transcribe 补上语音改写（11 月 17 日），OpenAI 推出 Images 2.6（11 月 4 日），MiniMax 开源 4K 图像模型 H3-Image（11 月 10 日）。"
             ],
             "items": []
           },
           {
-            "heading": "全双工 Live API 与模块化语音原语：并非替代，而是清晰分工",
+            "heading": "全双工 Live API 与模块化语音原语并非替代，而是清晰分工",
             "kind": "comparison",
             "sourceIds": [
               "gemini-api-changelog",
@@ -1147,13 +1281,14 @@
               "bytedance-seedrealtime"
             ],
             "paragraphs": [
-              "看到 GPT-Live 与 Gemini 4 Live 统一入口后，最容易产生的误判是“独立 ASR 与转写流水线即将消亡”。Q4 的真实发布记录给出了相反答案。当业务核心指标是自然抢话打断、拟人韵律与毫秒级交互反馈时——例如基于 Grok Voice 3.0 的实时热线客服、Gemini 4 Live Translate 的跨语种同传或 SeedRealtime 类音视频助手——原生端到端语音模型拥有压倒性优势。尤其是 Gemini 4 Live 引入可调 thinking_level 后，终于化解了语音端到端模型长期“能闲聊却不擅复杂工具调用”的短板。",
-              "然而，Mistral 12 月 1 日对 Voxtral Transcribe 3 与 Realtime 3 的技术深潜，以及 Google 11 月 17 日在 Gemini 3.5 Transcribe 中新增的 source_text 语音改写能力，清晰说明专用语音原语不可替代。在金融合规录音质检、医疗病历听写与多方会议纪要等场景，工程团队强依赖精准说话人分离、专有名词热词偏置、可审计的开源评估标准化工具以及面向既有文稿的确定性改写能力，这些都不是黑盒式端到端语音对话接口能轻易承接的。"
+              "看到 GPT-Live 与 Gemini 4 Live 统一收编语音入口，最容易得出的草率判断就是「独立 ASR 和转写流水线要凉了」。Q4 真实落地的发布清单给出了截然不同的答案。",
+              "只要业务核心指标是自然抢话打断、拟人韵律和亚秒级反馈，原生端到端语音模型就是绝对主力。无论是跑在 Grok Voice 3.0 上的实时热线客服、Gemini 4 Live Translate 支撑的跨语种同传，还是 SeedRealtime 这类音视频助手，都离不了单模型全双工控制。特别是 Gemini 4 Live 把 thinking_level 直接做到实时会话里，终于解开了语音端到端模型「能寒暄、难调复杂工具」的老死结。",
+              "可一旦换到金融录音质检、医疗病历听写或法律会议纪要，专用语音原语立刻显出不可替代的价值。Mistral 在 12 月 1 日拆解的 Voxtral Transcribe 3 与 Realtime 3，外加 Google 在 11 月 17 日给 Gemini 3.5 Transcribe 补上的 source_text 语音改写，全都瞄准同一组硬需求，也就是 50+ 语种精准说话人分离、行业热词与自由文本上下文偏置、确定性轮次结束检测、开源可审计评估工具，以及面向既有文稿的可控改写。黑盒式语音对话端点根本接不住这类强审计工作流。"
             ],
             "items": []
           },
           {
-            "heading": "视觉生成与跨模态嵌入汇流：从单次出图走向有状态智能体管线",
+            "heading": "视觉生成与跨模态嵌入合流，从单次出图迈向有状态智能体管线",
             "kind": "commentary",
             "sourceIds": [
               "gemini-api-changelog",
@@ -1163,26 +1298,49 @@
               "mistral-clipstral"
             ],
             "paragraphs": [
-              "11 月的图像与视频更新呈现出与语音高度同频的转向：竞争重心从“第一张图好不好看”彻底转移到“连续多轮编辑稳不稳定、能否直接接入智能体工具链”。Gemini Omni 1.2 Flash 支持最长 15 秒视频生成、3–10 秒首尾帧插值与对话式续写（总长可达 30 秒）、最多 6 张参考图的主体一致性保持，并将视频输出单价下调 30% 至每百万令牌 12 美元；对开发者更具架构意义的是，它补齐了多模态函数返回能力，允许外部工具直接把音频、视频与 Office/OpenDocument 文档或 Files API URI 返回给模型继续推理。同一窗口内，OpenAI Images 2.6 加入 GIF 生成与细节保真编辑，Seedream 5.5 主打高达 100 轮连续编辑不崩坏，MiniMax H3-Image 则把高速 4K 图像生成带入开源权重阵营。",
-              "Mistral 开源的 1.2B 参数模型 Clipstral 恰好补齐了最后一块拼图：把原生分辨率图像、视频与任意长度多语种文本压缩进同一共享向量空间。当智能体既能接收工具回传的音视频，又能跨几十轮一致地修改视觉素材，还能在一个向量索引里检索图文视频时，“多模态”就不再是孤立的外围微服务，而是应用架构的常规管道。"
+              "11 月的图像与视频更新踩在完全相同的节拍上。各厂比拼的重心不再是「第一张图有多惊艳」，而是连续修改几十轮还能不能稳住主体，以及能不能直接插进智能体工具链。",
+              "Gemini Omni 1.2 Flash 带来最长 15 秒视频生成、3 到 10 秒首尾帧插值与最高 30 秒对话式续写、最多 6 张参考图的主体一致性保持，同时把视频输出单价砍掉 30%，降至每百万令牌 12 美元。对开发者更具架构分量的变化是多模态函数返回，外部工具现在可以直接把音频、视频、Office/OpenDocument 文档或 Files API URI 交回模型继续推理。",
+              "其余几家也紧扣连续生产发力。OpenAI Images 2.6 加入 GIF 生成和更稳的迭代细节保真，字节 Seedream 5.5 明确主打高达 100 轮连续编辑不崩坏，MiniMax H3-Image 则把高速 4K 图像生成送进开源权重阵营。",
+              "Mistral 开源的 1.2B 参数模型 Clipstral 补齐了检索侧的关键拼图，把原生分辨率图像、视频与任意长度多语种文本压进同一共享向量空间。当智能体既能接住工具回传的音视频文件，又能跨几十轮一致改图，还能在一个索引里检索混合媒体时，「多模态」就不再是挂在边上的脆弱外围服务，而是应用架构里的常规管道。"
             ],
             "items": []
           },
           {
-            "heading": "整合期暗礁：功能缺口与自动路由带来的回归风险",
+            "heading": "模式收拢背后的迁移暗礁，能力缺口与自动路由回归",
             "kind": "commentary",
             "sourceIds": [
               "chatgpt-release-notes",
               "gemini-api-changelog"
             ],
             "paragraphs": [
-              "旧语音与旧多模态端点的退场很少在第一天做到百分之百等价替代。OpenAI 在 11 月 10 日的退场公告中特意留下例外条款：实时视频与屏幕共享将继续由高级语音底层驱动，直至 GPT-Live 补齐对应能力。面向企业内部培训或客服指引的产品团队，在 12 月 11 日切换前后必须把纯语音对话与带视频/共享屏幕的协作流分开验收。",
-              "在 API 侧，Gemini Omni 1.2 Flash 的 GA 公告再次展示了“自动路由升级”的双刃剑效应：自 2026 年 12 月 3 日起，指向 gemini-omni-1.1-flash 的请求将自动路由至 gemini-omni-1.2-flash 并按新价计费。即便视频成本立省 30%，一旦插帧风格、提示词遵循或新增办公文档解析规则出现细微差异，把旧模型名当成“冻结快照”的视觉回归测试仍可能在一夜之间批量报警。"
+              "厂商下线老语音模式很容易理解，同时养三套架构既烧算力又拖慢迭代。可真到切换窗口，旧端点退场几乎从不会在第一天做到一比一拉齐。",
+              "OpenAI 在 11 月 10 日的退场公告里专门留出一条例外，实时视频与屏幕共享暂时仍由高级语音底层承接，直到 GPT-Live 补齐对应能力。如果企业内部培训或客服指引依赖 ChatGPT 语音，在 12 月 11 日前后必须把纯语音通话和带摄像头或共享屏幕的协作流分开验收。",
+              "API 侧的 Gemini Omni 1.2 Flash GA 公告则展示出自动路由升级的两面性。自 2026 年 12 月 3 日起，调用 gemini-omni-1.1-flash 的请求会自动路由到 gemini-omni-1.2-flash 并执行新价。不用改代码就能直接省掉三成视频成本当然划算，可插帧风格、提示词遵循度或新增办公文档解析逻辑只要有一点微妙变化，把旧模型名当成冻结快照的视觉回归测试就会一夜之间批量报警。"
             ],
             "items": []
           },
           {
-            "heading": "实操清单：为 2026 年末多模态产品选定正确技术栈",
+            "heading": "未来 6–12 个月语音与多模态趋势与观察信号",
+            "kind": "commentary",
+            "sourceIds": [
+              "gemini-api-changelog",
+              "chatgpt-release-notes",
+              "mistral-voxtral-transcribe-3",
+              "mistral-clipstral",
+              "xai-grok-voice-3",
+              "bytedance-seedrealtime",
+              "bytedance-seedream-5-5",
+              "minimax-h3-image"
+            ],
+            "paragraphs": [
+              "我们的判断是，接下来半年到一年，像 Gemini 4 Live 这样「默认极速口语、按需异步深思」的双速实时端点，会把交互式产品里残存的级联 ASR-LLM-TTS 语音外挂彻底挤出主流。另一边，Voxtral Transcribe 3 与 Gemini 3.5 Transcribe 这类模块化语音原语不仅不会萎缩，反而会往强合规深水区扎根，围绕说话人分离、专词偏置、确定性 source_text 改写和可核验评估工具继续拉开与端到端语音黑盒的边界。",
+              "音视频全双工与多模态工具回传也会在主流智能体 SDK 里加速合龙。GPT-Live 眼下留着的实时视频缺口，反衬出相比 SeedRealtime 与 Gemini 4 Live 主动视频感知的追赶压力，补齐实时摄像头与屏幕共享几乎是各家实时接口的必争项。底层管线上，多模态函数返回配上 1.2B Clipstral 这类轻量开源跨模态嵌入，会把视觉编辑与媒资检索从独立创意工具变成智能体默认工具栏。",
+              "在 ReleaseLog 上可以重点跟踪三个可验证信号。看 OpenAI 的 ChatGPT 与 API 更新日志何时补齐 GPT-Live 的实时视频和屏幕共享，以及是否开放类似 thinking_level 的逐轮推理耗时旋钮。看 xai-team 与 openai-team 是否为实时语音端点补上电话级 VAD、会话中动态上下文注入或对标 Gemini 4 Live Translate 的 70+ 语种实时互译。看 gemini-omni-1.1-flash 向 1.2 Flash 这类自动路由切换是否蔓延成多模态 API 常态，或者逼出厂商提供更严格的快照锁定承诺。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单，为 2026 年末多模态产品选定正确技术栈",
             "kind": "checklist",
             "sourceIds": [
               "gemini-api-changelog",
@@ -1192,11 +1350,11 @@
             ],
             "paragraphs": [],
             "items": [
-              "高频打断、追求拟人低延迟的语音客服与实时同传优先选用原生全双工端点（Gemini 4 Live、Grok Voice 3.0），并按意图动态调节 thinking_level 避免简单寒暄浪费推理耗时。",
-              "涉及说话人分离、行业专词偏置或对既有文稿做可控改写的业务，保留 Voxtral Transcribe 3/Realtime 3 或支持 source_text 的 Gemini 3.5 Transcribe 模块化管线。",
-              "在配合旧语音模式退场做用户迁移时，单独核查实时视频与屏幕共享等尚未完全拉齐的依赖路径。",
-              "针对 gemini-omni-1.1-flash 向 1.2 Flash 自动路由等平台切换节点，提前冻结关键视觉回归样本并显式升级模型版本号。",
-              "当智能体需要在工具调用间流转图片、视频或办公文档时，优先评估共享多模态嵌入（Clipstral）与原生多模态函数返回，减少脆弱的中间转文本拼接。"
+              "高频打断、追求低延迟拟人对话的语音客服与实时同传优先选用原生全双工端点（Gemini 4 Live、Grok Voice 3.0），并按意图动态调节 thinking_level，别让简单寒暄白烧推理耗时。",
+              "涉及说话人分离、行业专词偏置或对既有文稿做可控改写的场景，保留 Voxtral Transcribe 3/Realtime 3 或支持 source_text 的 Gemini 3.5 Transcribe 模块化管线。",
+              "配合旧语音模式退场做用户迁移时，单独排查实时视频与屏幕共享等尚未拉齐的依赖路径。",
+              "面对 gemini-omni-1.1-flash 向 1.2 Flash 自动路由等平台切换节点，提前固化关键视觉回归样本并显式升级版本号，别默认老模型名永远冻结不变。",
+              "只要智能体需要在工具调用间流转图片、视频或办公文档，优先评估共享多模态嵌入（Clipstral）与原生多模态函数返回，减少脆弱的中间转文本拼接。"
             ]
           }
         ]
@@ -1263,10 +1421,10 @@
       "reviewedAt": "2026-12-03",
       "authorMethod": "ReleaseLog editorial analysis grounded in official September–November 2026 model launches, API changelogs, and pricing announcements across eight frontier labs.",
       "keyTakeaways": [
-        "The old small/medium/large ladder is gone: late-2026 portfolios now partition models across reasoning horizon, verification-gated security access, zero-output classification, and open-weight vs. on-device execution.",
-        "Tunable thinking controls (Gemini's four levels, Claude's adaptive effort, Mistral Large 4's Low/Medium/High) mean output and thinking-token burn now drive total cost far more than headline input rates.",
-        "Two new specialized rungs are carving traffic away from general flagships: zero-output-token calibrated routers like Gemini Decision 1 and local edge agents like Meta's Muse Glimmer.",
-        "Programmatic discovery matters now that naming schemes have diverged across planets, elements, and mythologies—underscored by Anthropic adding a dedicated line field to GET /v1/models."
+        "The old small, medium, and large ladder is over. Late-2026 lineups partition models across reasoning horizon, security-gated access, zero-output classification, and open-weight or on-device execution.",
+        "Tunable thinking controls (Gemini's four levels, Claude's adaptive effort, Mistral Large 4's Low/Medium/High) mean hidden output and thinking-token burn now swing monthly bills far harder than headline input prices.",
+        "Two specialized rungs are peeling traffic away from general flagships: zero-output calibrated routers like Gemini Decision 1 and local edge agents like Meta's Muse Glimmer.",
+        "Programmatic capability discovery is now mandatory across celestial, periodic-table, and mythic names—confirmed by Anthropic adding a dedicated line field to GET /v1/models."
       ],
       "dataTables": [
         {
@@ -1334,8 +1492,10 @@
             "moonshot-kimi-k3-1-pro"
           ],
           "paragraphs": [
-            "Between late September and late November 2026, eight frontier labs replaced straightforward numeric ladders with sprawling thematic lineups. OpenAI rolled out GPT-6 with Intelligent UI in October by splitting ChatGPT Chat traffic across GPT-6 Sol (paid), GPT-6 Luna (Free and Go), and GPT-6 Astra (Pro reasoning, without Intelligent UI), then added GPT-6.1 Terra for Work and Codex on October 26, and refreshed GPT-6.2 Astra and Sol across Work, Codex, and the API on November 17. Google DeepMind moved its flagship lineup to periodic-table names: Gemini 4 Carbon (announced October 28 for cyber defenders and Fairwind partners, standard pricing $4/$20 after its $2/$10 introductory window), Gemini 4 Hydrogen (GA November 12 at $1.50/$7.50 plus free tier, default for the Antigravity agent), and Gemini 4 Neon (GA November 18 at $3/$15 with a unified 1M-token window and up to 1M-token long decode), plus Gemini Decision 1 on November 11.",
-            "Anthropic split its catalog into two interlocking families: the everyday 5.5 line—Opus 5.5, Sonnet 5.5 (September 28, reported 30%+ faster and up to 30% cheaper per task than Sonnet 5), and Haiku 5.5 (October 7, 1M context, 128K output, adaptive thinking)—and the heavy-reasoning 5.2 line, launching Claude Fable 5.2 and verification-gated Claude Mythos 5.2 on November 9 at $8/$40 per million tokens (down from $10/$50 for 5.1). Meanwhile, Meta mapped out a four-tier Muse lineup spanning Muse Wonder (frontier agents), Muse Spark Open (flagship open weights), Muse Ember (smallest compute-efficient tier), and Muse Glimmer (open on-device agentic model). Completing the global map, Mistral cut Mistral Large 4 (Le Chonk, ~1.05T total / 52B active multimodal MoE, 1M context) from $1.36/$4.18 in preview (October 6) to $0.70/$2.10 at open-weight GA (October 29); xAI shipped Grok 4.7 at unchanged $2/$6 pricing (September 21); Moonshot launched Kimi K3.1 Pro (October 24); and Z.ai introduced its Loop Transformer flagship GLM-5.4 (November 23)."
+            "Between late September and late November 2026, eight frontier labs abandoned tidy numeric ladders for sprawling thematic catalogs. OpenAI rolled out GPT-6 and Intelligent UI on October 7 by splitting ChatGPT Chat traffic across GPT-6 Sol (paid), GPT-6 Luna (Free and Go), and GPT-6 Astra (Pro reasoning, without Intelligent UI). On October 26 it added GPT-6.1 Terra for Work and Codex with visual and computer-use focus, then refreshed GPT-6.2 Astra and Sol across Work, Codex, and the API on November 17 at lower cost than the prior generation.",
+            "Google DeepMind rebuilt its naming around the periodic table. Gemini 4 Carbon launched on October 28 for cyber defenders and Fairwind partners (moving from its $2/$10 introductory window to $4/$20 standard pricing after November 30). Gemini 4 Hydrogen hit GA on November 12 at $1.50/$7.50 plus a free tier as the default for the Antigravity agent, followed by Gemini 4 Neon on November 18 at $3/$15 with a unified 1M-token context and up to 1M-token long decode, alongside zero-output classifier Gemini Decision 1 on November 11.",
+            "Anthropic split its catalog across two interlocking tracks. The everyday 5.5 family pairs Opus 5.5 with Sonnet 5.5 (September 28, reported 30%+ faster and up to 30% cheaper per task than Sonnet 5, with cache reads cut to $0.10/MTok) and Haiku 5.5 (October 7, 1M context, 128K output, adaptive thinking). On the heavy-reasoning 5.2 track, Claude Fable 5.2 and verification-gated Claude Mythos 5.2 launched on November 9 at $8/$40 per million tokens, down from $10/$50 on 5.1.",
+            "Meta and the open-weight challengers filled out the rest of the map. Meta laid out four Muse tiers: Muse Wonder (frontier agents), Muse Spark Open (flagship open weights), Muse Ember (smallest compute-efficient tier), and Muse Glimmer (open on-device agentic model). Mistral slashed Mistral Large 4 (Le Chonk, ~1.05T total / 52B active multimodal MoE, 1M context) from $1.36/$4.18 in preview (October 6) to $0.70/$2.10 at open-weight GA (October 29, $0.07 cached). xAI shipped Grok 4.7 at unchanged $2/$6 pricing (September 21), Moonshot released Kimi K3.1 Pro (October 24), and Z.ai introduced its Loop Transformer flagship GLM-5.4 (November 23)."
           ],
           "items": []
         },
@@ -1354,13 +1514,15 @@
             "moonshot-kimi-k3-1-pro"
           ],
           "paragraphs": [
-            "Strip away celestial bodies, chemical elements, and mythic nouns, and late-2026 portfolios converge onto four functional tiers. At the very top sit long-horizon and verification-gated specialists—Gemini 4 Carbon, Claude Fable 5.2 and Mythos 5.2, GPT-6.2 Astra—engineered for multi-hour or multi-day coding, research, and defensive cybersecurity runs where $8/$40 or $4/$20 pricing buys autonomous reliability rather than chat responsiveness.",
-            "Directly beneath them is the crowded $0.70–$3.00 input workhorse band that now handles most production software and knowledge automation: Gemini 4 Neon ($3/$15) and Hydrogen ($1.50/$7.50), Claude Sonnet 5.5 and Haiku 5.5, GPT-6.2 Sol and 6.1 Terra, Grok 4.7 ($2/$6), Mistral Large 4 ($0.70/$2.10), Kimi K3.1 Pro, GLM-5.4, and Meta's Muse Wonder and Spark Open. Below the workhorses, however, two brand-new specialized rungs emerged in Q4: zero-output-token calibrated decision engines (Gemini Decision 1, scoring binary, categorical, and rubric judgments across text, image, audio, video, and PDFs without generating prose tokens) and local on-device agentic weights (Muse Glimmer, complemented in the cloud by Muse Ember). Calling a 1M-context reasoning flagship to classify a support ticket or run a local device action is now visibly wasteful."
+            "Labs did not drop small, medium, and large out of vanity alone. A single parameter ladder cannot express reasoning horizon, security gating, zero-output routing, and on-device execution at the same time. Strip away the planets, elements, and mythic labels, however, and late-2026 portfolios converge cleanly onto four engineering tiers.",
+            "At the top sit long-horizon and verification-gated specialists: Gemini 4 Carbon, Claude Fable 5.2 and Mythos 5.2, and GPT-6.2 Astra. Teams paying $4/$20 or $8/$40 here are buying autonomous reliability across multi-hour or multi-day coding, research, and defensive cybersecurity tasks rather than brisk chat latency.",
+            "Directly below sits the fierce $0.70–$3.00 input workhorse band carrying day-to-day software and knowledge automation: Gemini 4 Neon ($3/$15) and Hydrogen ($1.50/$7.50), Claude Sonnet 5.5 and Haiku 5.5, GPT-6.2 Sol and 6.1 Terra, Grok 4.7 ($2/$6), Mistral Large 4 ($0.70/$2.10), Kimi K3.1 Pro, GLM-5.4, and Meta's Muse Wonder and Spark Open.",
+            "Beneath the workhorses, Q4 carved out two brand-new specialized rungs. Zero-output-token decision engines like Gemini Decision 1 score binary, categorical, and rubric judgments across text, image, audio, video, and PDFs without emitting prose tokens, while local edge weights like Muse Glimmer (complemented in the cloud by Muse Ember) run agent actions directly on device. Burning 1M-context flagship tokens to triage a support ticket now looks visibly wasteful."
           ],
           "items": []
         },
         {
-          "heading": "Why reasoning knobs and access gates now outweigh raw parameter counts",
+          "heading": "Reasoning knobs and access gates now outweigh raw parameter counts",
           "kind": "commentary",
           "sourceIds": [
             "gemini-api-changelog",
@@ -1369,8 +1531,9 @@
             "google-gemini-4-carbon"
           ],
           "paragraphs": [
-            "Two pricing and governance dynamics from Q4 should immediately reshape how engineering teams build model routers. First, reasoning effort has become a first-class price multiplier inside a single model ID. Gemini 4 Hydrogen and Neon both expose four thinking levels (low, medium, default high, and xhigh), Claude Haiku 5.5 turns adaptive thinking on by default with an effort knob (while returning 400 errors on legacy budget_tokens and sampling parameters), and Mistral Large 4 ships Low, Medium, and default High modes after RL trimmed its output token count by 30% on Terminal-Bench 4.0 relative to its preview. Because thinking tokens are billed at output rates—explicitly $20/1M tokens on standard Gemini 4 Carbon and $40/1M on Fable 5.2—a misconfigured default effort level swings monthly spend far more violently than picking between two neighboring models.",
-            "Second, capability gating is no longer hypothetical. Anthropic ships Claude Mythos 5.2 exclusively to verified organizations (such as Cyber Verification Program members) while offering Claude Fable 5.2 broadly, and Google staged Gemini 4 Carbon through cyber defenders and the Fairwind Program before broad availability. Enterprise architects now have to model eligibility and residency constraints directly in routing metadata—including quirks like GPT-6.1 Terra not supporting UAE inference residency or Mistral Large 4's modified MIT license excluding uncontracted Model-as-a-Service reselling."
+            "Two operational shifts from Q4 should rewrite how engineering teams configure model routers right now.",
+            "The biggest budget lever now lives inside a single model ID rather than between models. Gemini 4 Hydrogen and Neon expose four thinking levels (low, medium, default high, and xhigh). Claude Haiku 5.5 turns adaptive thinking on by default with an effort knob while returning 400 errors on legacy budget_tokens and sampling parameters. Mistral Large 4 ships Low, Medium, and default High modes after RL trimmed its output token count by 30% on Terminal-Bench 4.0 relative to preview. Because thinking tokens bill at output rates—$20/1M on standard Gemini 4 Carbon and $40/1M on Fable 5.2—leaving default high reasoning unchecked can blow past monthly budgets faster than moving up a model tier.",
+            "Capability gating has also moved from policy papers into production onboarding. Restricting frontier cyber capabilities makes sense from a dual-use risk standpoint, so Anthropic limits Claude Mythos 5.2 to verified organizations (such as Cyber Verification Program members) while shipping Fable 5.2 broadly, and Google staged Gemini 4 Carbon through cyber defenders and the Fairwind Program. Add geographic and licensing edges—GPT-6.1 Terra lacks UAE inference residency, and Mistral Large 4's modified MIT license bars uncontracted Model-as-a-Service reselling—and routing metadata must track eligibility, residency, and license terms right beside token price."
           ],
           "items": []
         },
@@ -1383,8 +1546,28 @@
             "openai-gpt-6-2-astra-sol"
           ],
           "paragraphs": [
-            "Perhaps the most honest admission of late-2026 taxonomy fatigue came from Anthropic's own API changelog on October 1: GET /v1/models added an explicit line field (reporting values such as opus) specifically so developers stop guessing model families by regex-parsing IDs. Pair that with Google deprecating Gemini 4 Argon on December 1—less than seven weeks after its October 13 GA—and OpenAI iterating from GPT-6 to 6.1 Terra to 6.2 Astra and Sol inside six weeks, and the operational takeaway is blunt.",
-            "Hardcoding vendor marketing names across application code creates brittle migrations and surprise cost jumps whenever introductory pricing expires or default presets shift (such as Plus and Pro presets swapping GPT-6.1 Sol at Light for GPT-6.1 Terra at Medium). Durable production systems map internal task classes—zero-token routing, fast extraction, daily coding, deep verification, and on-device execution—through a thin capability registry that tracks context window, effort mode, regional residency, and retirement dates independently of whatever planet or element a lab picks next."
+            "The clearest admission of late-2026 taxonomy fatigue arrived in Anthropic's October 1 changelog: GET /v1/models added a dedicated line field (returning values like opus) specifically so developers stop guessing model families with brittle regexes.",
+            "Look at the churn rate across peer labs and the message gets louder. Google deprecated Gemini 4 Argon on December 1, less than seven weeks after its October 13 GA. OpenAI marched from GPT-6 to 6.1 Terra to 6.2 Astra and Sol inside six weeks.",
+            "Hardcoding marketing slugs across application services invites painful migrations and silent cost spikes whenever introductory pricing expires (like Carbon moving from $2/$10 to $4/$20 on December 1) or default presets shift (such as Plus and Pro presets swapping GPT-6.1 Sol at Light for GPT-6.1 Terra at Medium). Resilient stacks route through internal workload classes—zero-token triage, fast extraction, daily coding, deep verification, and on-device execution—backed by a thin capability registry tracking context window, effort preset, residency, and retirement dates independently of whatever planet or element ships next."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6–12 Month Outlook for Frontier Model Tiers and Signals to Watch",
+          "kind": "commentary",
+          "sourceIds": [
+            "claude-api-release-notes",
+            "gemini-api-changelog",
+            "google-gemini-4-carbon",
+            "openai-gpt-6-2-astra-sol",
+            "meta-muse-glimmer",
+            "mistral-large-4-oss",
+            "zai-glm-5-4"
+          ],
+          "paragraphs": [
+            "Our read is that over the next six to twelve months, Q4's four-tier shape will harden into the industry's standard routing map while price pressure intensifies right down the middle. Sub-dollar open-weight workhorses led by Mistral Large 4 at $0.70/$2.10 alongside fast challengers like GLM-5.4 and Kimi K3.1 Pro keep compressing margins on general $1.50–$3.00 proprietary APIs. To protect differentiation, frontier labs will compete less on raw headline intelligence alone and more on adaptive thinking efficiency, 1M-token long decode reliability, and non-chat endpoints like Gemini Decision 1.",
+            "We also expect programmatic model metadata and FinOps thinking-budget controls to become standard API surface area. When model lifespans can shrink under two months as with Gemini 4 Argon, hand-maintained allowlists break down. Other major labs face growing pressure to match Anthropic's GET /v1/models line field by exposing structured family tags, default thinking levels, regional residency flags, and retirement timestamps directly over API—while verification-gated access models expand beyond cybersecurity into other high-assurance enterprise workflows.",
+            "Three concrete signals on ReleaseLog will show how this unfolds. Watch whether OpenAI or Anthropic launches a zero-output-token classifier API to answer Gemini Decision 1, or whether Meta's Muse Glimmer prompts rival labs to publish open on-device agent weights. Watch openai-team and google-deepmind-team changelogs for structured family, effort-default, and deprecation metadata in model-listing endpoints following Anthropic's line precedent. Track how fast introductory pricing windows expire and whether labs lower default reasoning presets from high as enterprise FinOps teams push back on surprise thinking-token invoices."
           ],
           "items": []
         },
@@ -1399,23 +1582,23 @@
           ],
           "paragraphs": [],
           "items": [
-            "Abstract vendor model strings behind internal workload roles (classifier, low-latency workhorse, long-horizon agent, verified security) and consume provider metadata fields such as Claude's line and capabilities endpoints.",
-            "Pin explicit reasoning effort or thinking_level settings per route and alert on thinking-token ratios, since default High or adaptive thinking can multiply output spend silently.",
-            "Offload binary, rubric, and multimodal triage tasks onto zero-output classifiers such as Gemini Decision 1 rather than spending generative tokens on routing.",
-            "Verify licensing, residency, and verification eligibility before adopting new tiers—checking Mistral Large 4's MaaS commercial clause, GPT-6.1 Terra regional residency, and Mythos/Carbon verification gates.",
-            "Track introductory-pricing expiry dates (such as Gemini 4 Carbon's December 1 move from $2/$10 to $4/$20) in FinOps calendars alongside deprecation windows."
+            "Hide vendor model strings behind internal workload roles (classifier, low-latency workhorse, long-horizon agent, verified security) and read structured provider metadata such as Claude's line and capabilities fields.",
+            "Pin explicit reasoning effort or thinking_level settings on every route and alert on thinking-token share so default high or adaptive reasoning cannot inflate output bills silently.",
+            "Route binary, rubric, and multimodal triage tasks to zero-output classifiers like Gemini Decision 1 instead of spending generative flagship tokens on routing.",
+            "Verify license clauses, regional residency, and verification eligibility before adopting a new tier, including Mistral Large 4's MaaS commercial rule, GPT-6.1 Terra residency limits, and Mythos or Carbon verification gates.",
+            "Track introductory-pricing expiry dates (such as Gemini 4 Carbon shifting from $2/$10 to $4/$20 on December 1) inside FinOps calendars right alongside deprecation cutoffs."
           ]
         }
       ],
       "zh": {
         "title": "读懂 2026 年末前沿模型谱系：旗舰推理、元素周期表分级与端侧智能体全景拆解",
-        "description": "面向工程团队的 2026 年末前沿模型分级指南：横评 OpenAI GPT-6.x、Google Gemini 4 与 Decision 1、Anthropic Claude 5.5/5.2、Meta Muse、Mistral Large 4、Grok 4.7、GLM-5.4 与 Kimi K3.1 Pro 的真实定位与路由法则。",
+        "description": "面向工程团队的 2026 年末前沿模型分级指南，横评 OpenAI GPT-6.x、Google Gemini 4 与 Decision 1、Anthropic Claude 5.5/5.2、Meta Muse、Mistral Large 4、Grok 4.7、GLM-5.4 与 Kimi K3.1 Pro 的真实定位和路由法则。",
         "authorMethod": "ReleaseLog 原创编辑分析，严格依据 2026 年 9–11 月八家前沿实验室官方模型发布、API 变更日志与定价公告。",
         "keyTakeaways": [
-          "传统的“小/中/大”三级梯队已彻底失效：2026 年末各厂按推理时域、安全资质准入、零输出分类与开源/端侧形态重构产品线。",
-          "可调思考强度（Gemini 四档思考、Claude 自适应 effort、Mistral Large 4 三档模式）让隐藏思考令牌消耗比输入标价更能决定真实账单。",
-          "两类新型专用层级正在分流通用旗舰流量：零输出令牌校准分类器（Gemini Decision 1）与本地端侧开源智能体（Meta Muse Glimmer）。",
-          "在星球、化学元素与神话命名并行的混乱格局下，程序化能力发现变得不可或缺——Anthropic 在 GET /v1/models 新增 line 字段正是直接注脚。"
+          "传统的「小/中/大」三级梯队彻底失效，2026 年末各厂按推理时域、安全资质准入、零输出分类与开源端侧形态重构产品线。",
+          "可调思考强度（Gemini 四档思考、Claude 自适应 effort、Mistral Large 4 三档模式）让隐藏思考令牌消耗比输入标价更能左右月账单。",
+          "两类新型专用层级正在分流通用旗舰流量，一端是零输出令牌校准分类器（Gemini Decision 1），另一端是本地端侧开源智能体（Meta Muse Glimmer）。",
+          "星球、化学元素与神话命名全面并行后，程序化能力发现变成刚需，Anthropic 在 GET /v1/models 新增 line 字段就是最直接的证明。"
         ],
         "dataTables": [
           {
@@ -1462,7 +1645,7 @@
         ],
         "sections": [
           {
-            "heading": "为何 2026 年末的模型目录突然让人眼花缭乱",
+            "heading": "八家实验室同步换挡，2026 年末的模型目录为何突然难读",
             "kind": "documented",
             "sourceIds": [
               "openai-gpt-6-everyone",
@@ -1483,13 +1666,15 @@
               "moonshot-kimi-k3-1-pro"
             ],
             "paragraphs": [
-              "2026 年 9 月下旬至 11 月下旬，八家前沿实验室集体告别了简单的数字大小分级，转向高度风格化的主题谱系。OpenAI 于 10 月 7 日向全量用户推送 GPT-6 与 Intelligent UI 时，将 ChatGPT 流量细分为付费端 GPT-6 Sol、免费与 Go 端 GPT-6 Luna 以及不支持 Intelligent UI 的 Pro 推理版 GPT-6 Astra；10 月 26 日又在 Work 与 Codex 推出侧重视觉与计算机操控的 GPT-6.1 Terra，11 月 17 日再推出更高效且成本更低的 GPT-6.2 Astra 与 Sol。Google DeepMind 则全面启用元素周期表命名：10 月 28 日发布面向网络安全防御者与 Fairwind 合作伙伴的旗舰 Gemini 4 Carbon（优惠价 $2/$10，12 月 1 日起恢复标准价 $4/$20），11 月 12 日正式推出带免费档且为 Antigravity 默认模型的 Gemini 4 Hydrogen（$1.50/$7.50），11 月 18 日上线支持统一 1M 上下文与最高 1M 长解码的 Gemini 4 Neon（$3/$15），并在 11 月 11 日单独推出零输出分类模型 Gemini Decision 1。",
-              "Anthropic 形成了双轨并行结构：日常主力 5.5 家族涵盖 Opus 5.5、Sonnet 5.5（9 月 28 日发布，官方称较 Sonnet 5 提速逾 30% 且单任务成本最高降 30%）以及 Haiku 5.5（10 月 7 日发布，1M 上下文、128K 输出并默认开启自适应思考）；深度推理线 5.2 则于 11 月 9 日同步推出面向大众的 Claude Fable 5.2 与仅限验证机构使用的 Claude Mythos 5.2，定价由 5.1 的 $10/$50 下调至 $8/$40/MTok。Meta 推出完整的四层 Muse 家族，覆盖前沿智能体 Muse Wonder、开源旗舰 Muse Spark Open、极致轻量化 Muse Ember 以及端侧开源模型 Muse Glimmer。全球格局中，Mistral 将 1.05T 总参数/52B 激活的多模态 MoE 模型 Mistral Large 4（Le Chonk）在三周内从预览价 $1.36/$4.18 下调至开源正式价 $0.70/$2.10（10 月 29 日）；xAI 以不变的 $2/$6 价格发布长时程 RL 模型 Grok 4.7（9 月 21 日）；月之暗面发布 Kimi K3.1 Pro（10 月 24 日）；Z.ai 则在 11 月 23 日推出采用 Loop Transformer 架构的旗舰 GLM-5.4。"
+              "2026 年 9 月下旬到 11 月下旬，八家前沿实验室集体告别了清爽的数字大小梯队，换成一套套主题化家族谱系。OpenAI 在 10 月 7 日向全量用户推送 GPT-6 与 Intelligent UI 时，把 ChatGPT 流量拆成付费端 GPT-6 Sol、免费与 Go 端 GPT-6 Luna，以及不支持 Intelligent UI 的 Pro 推理版 GPT-6 Astra。10 月 26 日又在 Work 与 Codex 推出偏重视觉和计算机操控的 GPT-6.1 Terra，11 月 17 日再推出综合成本更低的 GPT-6.2 Astra 与 Sol，覆盖 Work、Codex 与 API。",
+              "Google DeepMind 直接搬出元素周期表。10 月 28 日发布面向网络安全防御者与 Fairwind 合作伙伴的旗舰 Gemini 4 Carbon，11 月 30 日前执行 $2/$10 优惠价，12 月 1 日起恢复 $4/$20 标准价。11 月 12 日正式推出含免费档、且作为 Antigravity 默认模型的 Gemini 4 Hydrogen（$1.50/$7.50），11 月 18 日上线支持统一 1M 上下文与最高 1M 长解码的 Gemini 4 Neon（$3/$15），还在 11 月 11 日单开一条线推出零输出分类器 Gemini Decision 1。",
+              "Anthropic 跑出双轨并行结构。日常主力 5.5 线囊括 Opus 5.5、Sonnet 5.5（9 月 28 日发布，官方称较 Sonnet 5 提速逾 30% 且单任务成本最高降 30%，缓存读降至 $0.10/MTok）和 Haiku 5.5（10 月 7 日发布，1M 上下文、128K 输出并默认开启自适应思考）。深度推理 5.2 线则在 11 月 9 日同步上线公开发售的 Claude Fable 5.2 与核验准入版 Claude Mythos 5.2，定价从 5.1 的 $10/$50 降到 $8/$40/MTok。",
+              "Meta 与全球开源挑战者补齐了其余版图。Meta 端出完整的四层 Muse 家族，覆盖前沿智能体 Muse Wonder、开源旗舰 Muse Spark Open、极致轻量档 Muse Ember 和端侧开源模型 Muse Glimmer。Mistral 在三周内把 1.05T 总参数/52B 激活的多模态 MoE 模型 Mistral Large 4（Le Chonk，1M 上下文）从 10 月 6 日预览价 $1.36/$4.18 砍到 10 月 29 日开源正式价 $0.70/$2.10（缓存 $0.07）。同期 xAI 以不变的 $2/$6 价格推出长时程 RL 模型 Grok 4.7（9 月 21 日），月之暗面发布 Kimi K3.1 Pro（10 月 24 日），Z.ai 于 11 月 23 日发布 Loop Transformer 旗舰 GLM-5.4。"
             ],
             "items": []
           },
           {
-            "heading": "剥开营销外衣：八大厂商收敛出的四个真实工程层级",
+            "heading": "剥开营销命名外衣，八大厂商收敛出四个真实工程层级",
             "kind": "comparison",
             "sourceIds": [
               "google-gemini-4-carbon",
@@ -1503,13 +1688,15 @@
               "moonshot-kimi-k3-1-pro"
             ],
             "paragraphs": [
-              "剥离星体、化学元素与神话前缀，2026 年末的前沿模型体系其实精准收敛为四个工程层级。位于金字塔顶端的是长时程自治与安全准入专家层——Gemini 4 Carbon、Claude Fable 5.2/Mythos 5.2 与 GPT-6.2 Astra——专为持续数小时乃至数天的复杂代码库改造、科研验证和攻防安全审计打造，客户为 $4/$20 乃至 $8/$40 买单的核心是极低幻觉与长程稳定性，而非聊天响应速度。",
-              "紧随其下的是竞争最白热化的 $0.70–$3.00 输入单价主力干活层，承担绝大多数生产研发与知识工作流：Gemini 4 Neon（$3/$15）与 Hydrogen（$1.50/$7.50）、Claude Sonnet 5.5 与 Haiku 5.5、GPT-6.2 Sol 与 6.1 Terra、Grok 4.7（$2/$6）、Mistral Large 4（$0.70/$2.10）、Kimi K3.1 Pro、GLM-5.4 以及 Meta Muse Wonder/Spark Open。更值得关注的是主力层之下在 Q4 新长出的两级专用底座：一端是零输出令牌的校准决策器 Gemini Decision 1，直接对文本、图像、音视频与 PDF 输出二分类、多分类或评分判定而不吐出冗余解释；另一端是本地端侧开源智能体 Muse Glimmer（云端对应轻量的 Muse Ember）。至此，再拿 1M 上下文旗舰推理模型去做工单路由或本地轻量操作，已成为显性的架构浪费。"
+              "实验室放弃「小/中/大」并不全是营销花活。一条单一参数轴已经装不下推理时域、安全准入、零输出分类和端侧运行这么多维度。把星球、化学元素和神话前缀统统剥掉，2026 年末的模型版图其实精准收敛成了四个工程层级。",
+              "最顶层是长时程自治与安全准入专家层，包括 Gemini 4 Carbon、Claude Fable 5.2/Mythos 5.2 与 GPT-6.2 Astra。团队愿意掏 $4/$20 甚至 $8/$40，买的是动辄数小时乃至数天的复杂代码库改造、科研验证和攻防安全审计稳定性，而不是聊天回复快几百毫秒。",
+              "紧贴其下的是拼得最凶的 $0.70–$3.00 输入单价主力干活层，扛下绝大多数生产研发和知识工作流，成员包括 Gemini 4 Neon（$3/$15）与 Hydrogen（$1.50/$7.50）、Claude Sonnet 5.5 与 Haiku 5.5、GPT-6.2 Sol 与 6.1 Terra、Grok 4.7（$2/$6）、Mistral Large 4（$0.70/$2.10）、Kimi K3.1 Pro、GLM-5.4，以及 Meta Muse Wonder 与 Spark Open。",
+              "主力层之下，Q4 新长出两级专用底座，直接从通用旗舰嘴里抢流量。一边是零输出令牌的校准决策器 Gemini Decision 1，对着文本、图像、音视频和 PDF 直接吐出二分类、多分类或量表打分，一个多余解释字都不生成。另一边是跑在用户设备上的端侧开源智能体 Muse Glimmer（云端对应轻量的 Muse Ember）。到这一步，再拿 1M 上下文旗舰推理模型去做工单路由或本地轻量动作，就已经是肉眼可见的架构浪费。"
             ],
             "items": []
           },
           {
-            "heading": "思考旋钮与准入门槛，比参数表更决定真实成本与可用性",
+            "heading": "思考旋钮与准入门槛，比参数表更能左右成本和可用性",
             "kind": "commentary",
             "sourceIds": [
               "gemini-api-changelog",
@@ -1518,13 +1705,14 @@
               "google-gemini-4-carbon"
             ],
             "paragraphs": [
-              "Q4 的两项机制变化应当立刻写入每一支工程团队的模型路由规范。第一，思考强度已成为单一模型 ID 内部的剧烈成本乘数。Gemini 4 Hydrogen 与 Neon 均开放 low、medium、默认 high 及 xhigh 四档思考；Claude Haiku 5.5 默认开启自适应思考与 effort 参数（同时对旧版 budget_tokens 与采样参数直接返回 400 报错）；Mistral Large 4 也在强化学习将 Terminal-Bench 4.0 输出令牌压缩 30% 后提供 Low、Medium 与默认 High 三档。由于思考令牌按高昂的输出单价计费（如 Gemini 4 Carbon 标准输出 $20/1M、Fable 5.2 $40/1M），默认思考档位失控对月账单的冲击往往远大于在相邻两款模型之间切换。",
-              "第二，高能力模型的资质门槛已全面制度化。Anthropic 将 Claude Mythos 5.2 严格限定于网络验证计划等获批机构，Google 也先向安全防御者与 Fairwind 伙伴分阶段放行 Gemini 4 Carbon。这意味着企业路由配置表不能只存模型名与单价，还必须把区域驻留与许可条款结构化建模——例如 GPT-6.1 Terra 不支持阿联酋推理驻留，以及 Mistral Large 4 改良 MIT 协议要求商业化 MaaS 提供商另行签约授权。"
+              "Q4 冒出的两项机制变化，应该立刻写进每一支工程团队的模型路由规范。",
+              "眼下最猛的成本放大器不在「选哪款模型」，而在同一个模型 ID 内部的思考旋钮。Gemini 4 Hydrogen 与 Neon 都开放 low、medium、默认 high 与 xhigh 四档思考。Claude Haiku 5.5 默认开启自适应思考与 effort 参数，碰到旧版 budget_tokens 和采样参数还会直接返回 400 报错。Mistral Large 4 在强化学习把 Terminal-Bench 4.0 输出令牌压低 30% 后，同样提供 Low、Medium 与默认 High 三档。思考令牌按高昂的输出单价计费（比如 Gemini 4 Carbon 标准输出 $20/1M、Fable 5.2 $40/1M），默认高档推理只要漏看一眼，对月账单的杀伤力远胜于在相邻两款模型之间切换。",
+              "高能力模型的资质准入也已经制度化。出于网安攻防两用风险，实验室把最强攻防能力先交给防御方合情合理。Anthropic 把 Claude Mythos 5.2 限定给网络验证计划等获批机构，同时把 Fable 5.2 面向大众开放，Google 也把 Gemini 4 Carbon 先向安全防御者与 Fairwind 伙伴分阶段放行。再叠加区域与许可细则，比如 GPT-6.1 Terra 不支持阿联酋推理驻留、Mistral Large 4 改良 MIT 协议禁止未经授权的商业 MaaS 转售，企业的路由配置表再也不能只存模型名和单价两列了。"
             ],
             "items": []
           },
           {
-            "heading": "告别手工正则解析模型名",
+            "heading": "别再手写正则猜模型名，把厂商代号挡在能力注册表后面",
             "kind": "commentary",
             "sourceIds": [
               "claude-api-release-notes",
@@ -1532,13 +1720,33 @@
               "openai-gpt-6-2-astra-sol"
             ],
             "paragraphs": [
-              "对 2026 年末命名膨胀最坦诚的回应，来自 Anthropic 10 月 1 日的官方变更日志：GET /v1/models 专门新增了 line 字段（如返回 opus），目的正是让开发者不必再靠字符串正则去猜一个模型归属哪条产品线。再看看迭代节奏——Google 在 Gemini 4 Argon 于 10 月 13 日 GA 不足七周后便于 12 月 1 日宣布弃用，OpenAI 在六周内连续推进 GPT-6、6.1 Terra 到 6.2 Astra 与 Sol——结论已经非常直白。",
-              "把厂商营销代号硬编码进业务代码，不仅在弃用潮来临时疲于奔命，还会因为优惠价到期或默认预设调整（例如部分 Plus/Pro 预设自动由 GPT-6.1 Sol Light 切换为 GPT-6.1 Terra Medium）触发意外费用与行为漂移。稳健的做法是在应用层维护抽象的任务角色（零令牌路由、低延迟提取、日常编码、长程核验与端侧执行），通过薄能力注册表动态绑定上下文上限、思考档位、区域驻留与退场日期，让底层模型名与业务逻辑彻底解耦。"
+              "对 2026 年末命名膨胀最实在的回应，来自 Anthropic 10 月 1 日的官方更新日志。GET /v1/models 专门多出一个 line 字段（比如返回 opus），目的很直白，别再逼开发者拿字符串正则去猜一个模型归属哪条线。",
+              "看看各厂的迭代速度，这套提醒一点都不夸张。Google 在 Gemini 4 Argon 于 10 月 13 日 GA 不满七周后，就在 12 月 1 日宣布弃用。OpenAI 六周之内一口气从 GPT-6 推到 6.1 Terra，又切到 6.2 Astra 与 Sol。",
+              "把厂商营销代号硬编码进业务代码，不光每次模型退场都要手忙脚乱改配置，碰上优惠期到期（如 Carbon 在 12 月 1 日从 $2/$10 切回 $4/$20）或默认预设替换（比如部分 Plus/Pro 预设把 GPT-6.1 Sol Light 换成 GPT-6.1 Terra Medium），还会悄悄引爆费用和行为漂移。稳妥的做法是在应用层立好内部任务角色（零令牌路由、低延迟提取、日常编码、长程核验、端侧执行），用一层薄能力注册表动态绑定上下文上限、思考档位、区域驻留与退场日期，不管下一代叫什么星球或化学元素，业务代码都不用跟着抖。"
             ],
             "items": []
           },
           {
-            "heading": "实操清单：在 2026 年末多模型谱系中建立稳健路由",
+            "heading": "未来 6–12 个月前沿模型分层趋势与观察信号",
+            "kind": "commentary",
+            "sourceIds": [
+              "claude-api-release-notes",
+              "gemini-api-changelog",
+              "google-gemini-4-carbon",
+              "openai-gpt-6-2-astra-sol",
+              "meta-muse-glimmer",
+              "mistral-large-4-oss",
+              "zai-glm-5-4"
+            ],
+            "paragraphs": [
+              "我们的判断是，接下来半年到一年，Q4 跑出来的四层分工结构会固化成行业通用路由范式，而中间主力层的价格挤压还会继续加剧。以 Mistral Large 4（$0.70/$2.10）打头的美元内开源主力，加上 GLM-5.4 和 Kimi K3.1 Pro 等高速挑战者，会持续压低 $1.50–$3.00 闭源主力 API 的毛利空间。前沿厂商为了守住差异化，会把竞争筹码从单纯堆高综合跑分，更多压在自适应思考效率、1M 长解码稳定性以及 Gemini Decision 1 这类专用非对话接口上。",
+              "另一条大概率落地的走向，是程序化模型元数据与 FinOps 思考预算控制变成大厂 API 标配。既然像 Gemini 4 Argon 这样的模型生命周期都能压缩到七周以内，靠人工维护白名单迟早失灵。其他主流厂商会面临越来越强的压力，去跟进 Anthropic GET /v1/models 的 line 字段做法，直接通过接口吐出家族归属、默认思考档、区域驻留标记和弃用倒计时。核验准入机制也可能同步从网络安全延伸到更多高敏感行业工作流。",
+              "读者可以在 ReleaseLog 上持续盯住三个信号。看 OpenAI 或 Anthropic 是否推出零输出令牌分类 API 正面回应 Gemini Decision 1，以及 Meta Muse Glimmer 是否带动更多厂商发布端侧开源智能体权重。看 openai-team 与 google-deepmind-team 的日志，是否在模型列表接口里补齐结构化家族、默认思考档位与退场日期字段。看各厂优惠价到期节奏，以及面对企业 FinOps 对高额思考令牌账单的反击，默认思考档位会不会开始从 high 往下调。"
+            ],
+            "items": []
+          },
+          {
+            "heading": "实操清单，在 2026 年末多模型谱系中建立稳健路由",
             "kind": "checklist",
             "sourceIds": [
               "claude-api-release-notes",
@@ -1549,10 +1757,10 @@
             "paragraphs": [],
             "items": [
               "用内部业务角色（分类器、高速主力、长程智能体、合规安全）隔离厂商模型字符串，优先读取 Claude Models API 的 line 与 capabilities 等结构化元数据。",
-              "为每条生产路由显式锁定 reasoning effort 或 thinking_level，并针对思考令牌占比设置异常告警，防止默认高档推理拉爆输出账单。",
-              "将二分类、评分量表与多模态分诊剥离至 Gemini Decision 1 等零输出分类接口，停止把生成式旗舰令牌耗在简单路由上。",
-              "引入新层级前核验商业许可、区域驻留与安全准入要求，重点核对 Mistral Large 4 的 MaaS 商用条款、GPT-6.1 Terra 区域限制及 Mythos/Carbon 资质门槛。",
-              "在 FinOps 日历中同步追踪优惠期截止日（如 Gemini 4 Carbon 在 12 月 1 日由 $2/$10 切至 $4/$20 标准价）与模型弃用倒计时。"
+              "给每条生产路由显式锁死 reasoning effort 或 thinking_level，并针对思考令牌占比配好异常告警，防止默认高档推理悄悄拉爆输出账单。",
+              "把二分类、评分量表与多模态分诊剥离到 Gemini Decision 1 等零输出分类接口，停止把生成式旗舰令牌耗在简单路由上。",
+              "引入新层级前核验商业许可、区域驻留与安全准入要求，重点核对 Mistral Large 4 的 MaaS 商用条款、GPT-6.1 Terra 区域限制以及 Mythos 与 Carbon 的资质门槛。",
+              "在 FinOps 日历里同步盯紧优惠期截止日（如 Gemini 4 Carbon 在 12 月 1 日从 $2/$10 切至 $4/$20 标准价）和模型弃用时间表。"
             ]
           }
         ]

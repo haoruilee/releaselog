@@ -58,9 +58,135 @@ const SUPPLEMENTAL_OFFICIAL_HOSTS = [
 export const BANNED_EDITORIAL_CLAIMS_RE =
   /we measured|our benchmark results|guaranteed approval|passed (?:the )?adsense/i;
 
+export const BANNED_AI_SLOP_EN_RE =
+  /\bin today['’]s rapidly evolving\b|\bit is worth noting\b|\bneedless to say\b|\bundeniably\b|\bin conclusion\s*,|\bgame[- ]changer\b|\bparadigm shift\b|\bdelve into\b|\bunderscores the importance\b|\bempowers teams to\b/i;
+
+export const BANNED_AI_SLOP_EN_ENUM_RE =
+  /\bfirst,\s[\s\S]*?\bsecond,\s[\s\S]*?\bfinally\b/i;
+
+export const BANNED_AI_SLOP_ZH_RE =
+  /说白了|意味着什么|这意味着|本质上|换句话说|不可否认|综上所述|总的来说|值得注意的是|不难发现|赋能|抓手|打造闭环|闭环|让我们来看看|在当今[^。！？\n]{0,24}的时代|随着[^。！？\n]{0,24}的[^。！？\n]{0,6}发展/;
+
+export const BANNED_AI_SLOP_ZH_ENUM_RE = /首先[\s\S]*?其次/;
+
+export const FUTURE_TREND_EN_HEADING_RE =
+  /\b(?:outlook|trends?|future|trajectory|signals?\s+to\s+watch|next\s+\d|6[–-]12\s+months?)\b/i;
+
+export const FUTURE_TREND_ZH_HEADING_RE = /趋势|展望|未来|观察信号|演进方向/;
+
 const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function stripCodeAndUrls(text) {
+  return String(text ?? '')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ');
+}
+
+function assertNoAiSlopEn(article) {
+  const fields = [
+    ['title', article.title],
+    ['description', article.description],
+    ...(article.keyTakeaways || []).map((t, i) => [`keyTakeaways[${i}]`, t]),
+    ...article.sections.flatMap((s, si) => [
+      [`sections[${si}].heading`, s.heading],
+      ...s.paragraphs.map((p, pi) => [`sections[${si}].paragraphs[${pi}]`, p]),
+      ...(s.items || []).map((it, ii) => [`sections[${si}].items[${ii}]`, it]),
+    ]),
+  ];
+  for (const [label, text] of fields) {
+    const cleaned = stripCodeAndUrls(text);
+    const hit = cleaned.match(BANNED_AI_SLOP_EN_RE);
+    assert(
+      !hit,
+      `Banned EN AI-slop phrase "${hit?.[0]}" in ${article.slug}.${label}`,
+    );
+  }
+  const enumBlocks = [
+    ['keyTakeaways', (article.keyTakeaways || []).join('\n')],
+    ...article.sections.map((s, si) => [
+      `sections[${si}]`,
+      [...s.paragraphs, ...(s.items || [])].join('\n'),
+    ]),
+  ];
+  for (const [label, block] of enumBlocks) {
+    const cleaned = stripCodeAndUrls(block);
+    assert(
+      !BANNED_AI_SLOP_EN_ENUM_RE.test(cleaned),
+      `Banned EN AI-slop enumeration ("First... Second... Finally") in ${article.slug}.${label}`,
+    );
+  }
+}
+
+function assertNoAiSlopZh(article) {
+  const zh = article.zh;
+  const allFields = [
+    ['zh.title', zh.title],
+    ['zh.description', zh.description],
+    ...(zh.keyTakeaways || []).map((t, i) => [`zh.keyTakeaways[${i}]`, t]),
+    ...zh.sections.flatMap((s, si) => [
+      [`zh.sections[${si}].heading`, s.heading],
+      ...s.paragraphs.map((p, pi) => [`zh.sections[${si}].paragraphs[${pi}]`, p]),
+      ...(s.items || []).map((it, ii) => [`zh.sections[${si}].items[${ii}]`, it]),
+    ]),
+  ];
+  for (const [label, text] of allFields) {
+    const cleaned = stripCodeAndUrls(text);
+    const hit = cleaned.match(BANNED_AI_SLOP_ZH_RE);
+    assert(
+      !hit,
+      `Banned ZH AI-slop phrase "${hit?.[0]}" in ${article.slug}.${label}`,
+    );
+  }
+  if (Array.isArray(zh.dataTables)) {
+    const tableCleaned = stripCodeAndUrls(collectTableText(zh.dataTables));
+    const hit = tableCleaned.match(BANNED_AI_SLOP_ZH_RE);
+    assert(
+      !hit,
+      `Banned ZH AI-slop phrase "${hit?.[0]}" in ${article.slug}.zh.dataTables`,
+    );
+  }
+  const enumBlocks = [
+    ['zh.keyTakeaways', (zh.keyTakeaways || []).join('\n')],
+    ...zh.sections.map((s, si) => [
+      `zh.sections[${si}]`,
+      [...s.paragraphs, ...(s.items || [])].join('\n'),
+    ]),
+  ];
+  for (const [label, block] of enumBlocks) {
+    const cleaned = stripCodeAndUrls(block);
+    assert(
+      !BANNED_AI_SLOP_ZH_ENUM_RE.test(cleaned),
+      `Banned ZH AI-slop enumeration ("首先...其次...最后") in ${article.slug}.${label}`,
+    );
+  }
+  const zhProseFields = [
+    ...(zh.keyTakeaways || []).map((t, i) => [`zh.keyTakeaways[${i}]`, t]),
+    ...zh.sections.flatMap((s, si) => [
+      ...s.paragraphs.map((p, pi) => [`zh.sections[${si}].paragraphs[${pi}]`, p]),
+      ...(s.items || []).map((it, ii) => [`zh.sections[${si}].items[${ii}]`, it]),
+    ]),
+  ];
+  for (const [label, text] of zhProseFields) {
+    const cleaned = stripCodeAndUrls(text);
+    assert(
+      !/——/.test(cleaned),
+      `Decorative "——" found in ZH prose at ${article.slug}.${label}`,
+    );
+    assert(
+      !/：/.test(cleaned),
+      `Prose full-width colon "：" found in ZH prose at ${article.slug}.${label}`,
+    );
+  }
+  if (typeof zh.description === 'string') {
+    const descCleaned = stripCodeAndUrls(zh.description);
+    assert(
+      !/——/.test(descCleaned),
+      `Decorative "——" found in ${article.slug}.zh.description`,
+    );
+  }
+}
 
 function readJson(relativePath) {
   return JSON.parse(readFileSync(new URL(relativePath, ROOT_URL), 'utf8'));
@@ -252,8 +378,10 @@ export function validateEditorialArticle(article, options = {}) {
     today = new Date().toISOString().slice(0, 10),
     seenSlugs = null,
     requireZh = !legacy,
+    requireFutureTrend = false,
+    checkAiSlop = !legacy,
     minWords = 400,
-    maxWords = legacy ? 1000 : 1400,
+    maxWords = legacy ? 1000 : 1800,
   } = options;
 
   assert(article && typeof article === 'object', 'Editorial article must be an object');
@@ -449,6 +577,22 @@ export function validateEditorialArticle(article, options = {}) {
         `Article ${article.slug} (${effectiveGenre}) must include an actionable checklist section`,
       );
     }
+    if (
+      requireFutureTrend &&
+      ['commentary', 'data-briefing'].includes(effectiveGenre)
+    ) {
+      assert(
+        article.sections.length >= 5,
+        `Analysis article ${article.slug} must include at least 5 sections including a future-trend/outlook section`,
+      );
+      const hasEnFutureTrend = article.sections.some((section) =>
+        FUTURE_TREND_EN_HEADING_RE.test(section.heading),
+      );
+      assert(
+        hasEnFutureTrend,
+        `Analysis article ${article.slug} must include a future-trend/outlook section heading (e.g. "6–12 Month Outlook and Signals to Watch")`,
+      );
+    }
   }
 
   const body = article.sections
@@ -471,6 +615,9 @@ export function validateEditorialArticle(article, options = {}) {
     !BANNED_EDITORIAL_CLAIMS_RE.test(enFullText),
     `Unsupported first-hand or approval claim in ${article.slug}`,
   );
+  if (checkAiSlop) {
+    assertNoAiSlopEn(article);
+  }
 
   let zhCharCount = 0;
   if (requireZh || article.zh !== undefined) {
@@ -565,6 +712,22 @@ export function validateEditorialArticle(article, options = {}) {
       !BANNED_EDITORIAL_CLAIMS_RE.test(zhFullText),
       `Unsupported first-hand or approval claim in zh text of ${article.slug}`,
     );
+    if (
+      requireFutureTrend &&
+      !legacy &&
+      ['commentary', 'data-briefing'].includes(effectiveGenre)
+    ) {
+      const hasZhFutureTrend = zh.sections.some((section) =>
+        FUTURE_TREND_ZH_HEADING_RE.test(section.heading),
+      );
+      assert(
+        hasZhFutureTrend,
+        `Analysis article ${article.slug} zh.sections must include a future-trend/outlook section heading (e.g. "未来 6–12 个月趋势与观察信号")`,
+      );
+    }
+    if (checkAiSlop) {
+      assertNoAiSlopZh(article);
+    }
   }
 
   return {
@@ -587,6 +750,8 @@ export function validateEditorialBundle(bundle, options = {}) {
     allowedHosts = legacy ? LEGACY_HOSTS : getAllowedEditorialHosts(),
     allowedGithubOrgs = getAllowedGithubOrgs(),
     validEntityIds = legacy ? LEGACY_ENTITY_IDS : getValidEntityIds(),
+    requireFutureTrend = !legacy,
+    checkAiSlop = !legacy,
   } = options;
 
   assert(bundle && typeof bundle === 'object', 'Editorial bundle must be an object');
@@ -613,6 +778,8 @@ export function validateEditorialBundle(bundle, options = {}) {
       evidence,
       today,
       seenSlugs,
+      requireFutureTrend,
+      checkAiSlop,
     });
     results.push(res);
   }

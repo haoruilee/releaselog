@@ -44,7 +44,10 @@
     "for": "For:",
     "before": "Before:",
     "event_badge": "event",
-    "releaselog_take": "ReleaseLog Take"
+    "releaselog_take": "ReleaseLog Take",
+    "take_layer_what": "What it is",
+    "take_layer_impact": "Industry impact",
+    "take_layer_trend": "Future trend"
   },
   "footer": {
     "subscribe_label": "Subscribe",
