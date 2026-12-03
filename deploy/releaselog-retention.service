@@ -1,0 +1,35 @@
+[Unit]
+Description=ReleaseLog batched database and var/ storage retention cleanup
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/releaselog
+Environment=RELEASELOG_ROOT=/root/releaselog
+Environment=RELEASELOG_DB_CONTAINER=releaselog-db-1
+Environment=RETENTION_BATCH_SIZE=5000
+Environment=RETENTION_PAUSE_MS=100
+Environment=RETENTION_FETCH_DAYS=14
+Environment=RETENTION_HARNESS_DAYS=30
+Environment=RETENTION_VAR_DAYS=14
+RuntimeDirectory=releaselog-retention
+UMask=0077
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+ExecStart=/usr/bin/flock -n -E 0 /run/releaselog-retention/lock /usr/bin/node /root/releaselog/scripts/retention-cleanup.mjs --apply
+TimeoutStartSec=15min
+TimeoutStopSec=45s
+KillSignal=SIGTERM
+SendSIGKILL=no
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/releaselog/var/ai-harness/context /root/releaselog/var/ai-harness/outbox /root/releaselog/var/queue-maintenance /root/releaselog/var/retention
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=512M

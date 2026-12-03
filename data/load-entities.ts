@@ -11,6 +11,14 @@ import mistralTeam from "./entities/mistral-team.json";
 import xaiTeam from "./entities/xai-team.json";
 import googleDeepmindTeam from "./entities/google-deepmind-team.json";
 import radixarkTeam from "./entities/radixark-team.json";
+import metaAiTeam from "./entities/meta-ai-team.json";
+import bytedanceSeedTeam from "./entities/bytedance-seed-team.json";
+import minimaxTeam from "./entities/minimax-team.json";
+import moonshotTeam from "./entities/moonshot-team.json";
+import zaiTeam from "./entities/zai-team.json";
+import nvidiaAiTeam from "./entities/nvidia-ai-team.json";
+import huggingfaceTeam from "./entities/huggingface-team.json";
+import cognitionTeam from "./entities/cognition-team.json";
 
 const entityByFile: Record<string, EntityConfig> = {
   "ai-events.json": aiEvents as EntityConfig,
@@ -24,6 +32,14 @@ const entityByFile: Record<string, EntityConfig> = {
   "xai-team.json": xaiTeam as EntityConfig,
   "mistral-team.json": mistralTeam as EntityConfig,
   "radixark-team.json": radixarkTeam as EntityConfig,
+  "meta-ai-team.json": metaAiTeam as EntityConfig,
+  "bytedance-seed-team.json": bytedanceSeedTeam as EntityConfig,
+  "minimax-team.json": minimaxTeam as EntityConfig,
+  "moonshot-team.json": moonshotTeam as EntityConfig,
+  "zai-team.json": zaiTeam as EntityConfig,
+  "nvidia-ai-team.json": nvidiaAiTeam as EntityConfig,
+  "huggingface-team.json": huggingfaceTeam as EntityConfig,
+  "cognition-team.json": cognitionTeam as EntityConfig,
 };
 
 export function loadEntitiesFromRegistry(): EntityConfig[] {

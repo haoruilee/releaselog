@@ -1,0 +1,34 @@
+[Unit]
+Description=ReleaseLog unattended weekly original analysis briefing runner
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/releaselog
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=RELEASELOG_ROOT=/root/releaselog
+Environment=RELEASELOG_ENV_FILE=/root/releaselog/.env.docker
+Environment=RELEASELOG_DB_CONTAINER=releaselog-db-1
+Environment=EDITORIAL_WEEKLY_DIR=/root/releaselog/var/editorial-weekly
+Environment=EDITORIAL_WEEKLY_PRIMARY_CLI=claude
+Environment=EDITORIAL_WEEKLY_FALLBACK_CLI=codex
+Environment=EDITORIAL_WEEKLY_WAIT_TIMEOUT_MS=1800000
+RuntimeDirectory=releaselog-editorial-weekly
+UMask=0077
+ExecStart=/usr/bin/flock -n -E 0 /run/releaselog-editorial-weekly/lock /usr/bin/node /root/releaselog/scripts/editorial-weekly.mjs --publish
+TimeoutStartSec=35min
+TimeoutStopSec=45s
+KillSignal=SIGTERM
+SendSIGKILL=no
+NoNewPrivileges=true
+PrivateTmp=true
+BindReadOnlyPaths=-/tmp/tmux-0
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/releaselog/var/editorial-weekly /root/releaselog/var/ai-harness
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=512M

@@ -49,8 +49,17 @@ export function commandExists(command) {
   return result.status === 0;
 }
 
+export function exactSessionTarget(sessionName) {
+  const clean = String(sessionName).replace(/^=/, "").replace(/:$/, "");
+  return `=${clean}`;
+}
+
+export function exactPaneTarget(sessionName) {
+  return `${exactSessionTarget(sessionName)}:`;
+}
+
 export function sessionExists(sessionName) {
-  const result = run("tmux", ["has-session", "-t", sessionName], { timeout: 5000 });
+  const result = run("tmux", ["has-session", "-t", exactSessionTarget(sessionName)], { timeout: 5000 });
   return result.status === 0;
 }
 
@@ -68,10 +77,10 @@ export function providerConfig(provider, cwd = root) {
   }
   return {
     provider: "codex",
-      command: "codex",
-      sessionName: process.env.AI_HARNESS_CODEX_SESSION || process.env.AI_HARNESS_SESSION || "releaselog-ai-goal",
-      service: process.env.AI_HARNESS_CODEX_SERVICE || "releaselog-ai-goal-session.service",
-      launchCommand: `exec codex -C ${shellQuote(cwd)} --dangerously-bypass-approvals-and-sandbox --no-alt-screen`,
+    command: "codex",
+    sessionName: process.env.AI_HARNESS_CODEX_SESSION || process.env.AI_HARNESS_SESSION || "releaselog-ai-goal",
+    service: process.env.AI_HARNESS_CODEX_SERVICE || "releaselog-ai-goal-session.service",
+    launchCommand: `exec codex -c check_for_update_on_startup=false -c suppress_unstable_features_warning=true -C ${shellQuote(cwd)} --dangerously-bypass-approvals-and-sandbox --no-alt-screen`,
   };
 }
 
@@ -80,9 +89,21 @@ export function providerPromptCommand(provider, prompt, cwd = root) {
   const quotedPrompt = shellQuote(prompt);
   if (normalized === "claude") {
     const allowedTools = process.env.AI_HARNESS_CLAUDE_ALLOWED_TOOLS || "Read,Glob,Grep,LS,Bash,Write,Edit,MultiEdit";
+    if (process.env.AI_HARNESS_INTENT === "release_publish") {
+      // Set these inside the tmux command: a persistent tmux server may retain
+      // an old environment instead of inheriting the systemd runner's values.
+      const outputTokens = process.env.AI_HARNESS_CLAUDE_MAX_OUTPUT_TOKENS || "32768";
+      const thinkingTokens = process.env.AI_HARNESS_CLAUDE_THINKING_TOKENS || "2048";
+      return `exec env CLAUDE_CODE_MAX_OUTPUT_TOKENS=${shellQuote(outputTokens)} MAX_THINKING_TOKENS=${shellQuote(thinkingTokens)} claude ${quotedPrompt} --effort low --disable-slash-commands --tools Read,Write --permission-mode dontAsk --allowedTools Read,Write --add-dir ${shellQuote(cwd)}`;
+    }
     return `exec claude ${quotedPrompt} --permission-mode dontAsk --allowedTools ${shellQuote(allowedTools)} --add-dir ${shellQuote(cwd)}`;
   }
-  return `exec codex -C ${shellQuote(cwd)} --dangerously-bypass-approvals-and-sandbox --no-alt-screen ${quotedPrompt}`;
+  if (process.env.AI_HARNESS_CODEX_INTERACTIVE === "1") {
+    return `exec codex -c check_for_update_on_startup=false -c suppress_unstable_features_warning=true -C ${shellQuote(cwd)} --dangerously-bypass-approvals-and-sandbox --no-alt-screen ${quotedPrompt}`;
+  }
+  // Use non-interactive `codex exec` with update checks disabled so unattended
+  // fallback runs can never block on TUI update/migration/NUX prompts.
+  return `exec codex exec -c check_for_update_on_startup=false -c suppress_unstable_features_warning=true -C ${shellQuote(cwd)} --dangerously-bypass-approvals-and-sandbox --ephemeral --color never ${quotedPrompt}`;
 }
 
 function startSessionViaSystemd(service) {
@@ -132,13 +153,16 @@ export async function restartProviderSessionWithPrompt(provider, prompt, options
   if (!commandExists(config.command)) {
     throw new Error(`${config.command}_not_found`);
   }
-  run("tmux", ["kill-session", "-t", config.sessionName], { timeout: 10000 });
+  run("tmux", ["kill-session", "-t", exactSessionTarget(config.sessionName)], { timeout: 10000 });
   const result = run("tmux", ["new-session", "-d", "-s", config.sessionName, "-c", cwd, providerPromptCommand(provider, prompt, cwd)], {
     timeout: 30000,
   });
   if (result.status !== 0) {
     throw new Error(`tmux_start_prompt_session_failed:${result.stderr || result.stdout}`);
   }
+  // Preserve pane output and exit status for non-interactive runs (`codex exec`)
+  // or unexpected CLI crashes so operators and the harness can inspect them.
+  run("tmux", ["set-option", "-t", exactPaneTarget(config.sessionName), "remain-on-exit", "on"], { timeout: 5000 });
   const deadline = Date.now() + (options.waitMs ?? 15000);
   while (Date.now() < deadline) {
     if (sessionExists(config.sessionName)) return config;
@@ -147,16 +171,48 @@ export async function restartProviderSessionWithPrompt(provider, prompt, options
   throw new Error(`session_not_ready:${config.sessionName}`);
 }
 
+export function getSessionPaneState(sessionName) {
+  const listed = run("tmux", ["list-panes", "-t", exactPaneTarget(sessionName), "-F", "#{pane_dead} #{pane_dead_status}"], { timeout: 5000 });
+  if (listed.status !== 0) {
+    const exists = sessionExists(sessionName);
+    return { exists, dead: !exists, exitCode: null };
+  }
+  const firstLine = String(listed.stdout || "").trim().split(/\r?\n/)[0]?.trim() || "";
+  const match = firstLine.match(/^([01])(?:\s+(-?\d+))?$/);
+  if (!match) {
+    return { exists: true, dead: false, exitCode: null };
+  }
+  return {
+    exists: true,
+    dead: match[1] === "1",
+    exitCode: match[2] !== undefined ? Number.parseInt(match[2], 10) : null,
+  };
+}
+
+export function captureSessionTail(sessionName, lines = 40, maxChars = 2000) {
+  const result = run("tmux", ["capture-pane", "-p", "-t", exactPaneTarget(sessionName), "-S", `-${lines}`], { timeout: 5000 });
+  if (result.status !== 0) return "";
+  const text = String(result.stdout || "").trim();
+  return text.length > maxChars ? text.slice(-maxChars) : text;
+}
+
+export function stopProviderSession(sessionName) {
+  if (!sessionName) return false;
+  const result = run("tmux", ["kill-session", "-t", exactSessionTarget(sessionName)], { timeout: 10000 });
+  return result.status === 0;
+}
+
 export function sendTextToSession(sessionName, text) {
+  const target = exactPaneTarget(sessionName);
   if (!sessionExists(sessionName)) {
     throw new Error(`tmux_session_missing:${sessionName}`);
   }
   if (text.length <= 3500 && !text.includes("\n")) {
-    const literal = run("tmux", ["send-keys", "-t", sessionName, "-l", text], { timeout: 10000 });
+    const literal = run("tmux", ["send-keys", "-t", target, "-l", text], { timeout: 10000 });
     if (literal.status !== 0) {
       throw new Error(`tmux_send_literal_failed:${literal.stderr || literal.stdout}`);
     }
-    const submit = run("tmux", ["send-keys", "-t", sessionName, "Enter"], { timeout: 10000 });
+    const submit = run("tmux", ["send-keys", "-t", target, "Enter"], { timeout: 10000 });
     if (submit.status !== 0) {
       throw new Error(`tmux_submit_failed:${submit.stderr || submit.stdout}`);
     }
@@ -168,11 +224,11 @@ export function sendTextToSession(sessionName, text) {
   if (load.status !== 0) {
     throw new Error(`tmux_load_buffer_failed:${load.stderr || load.stdout}`);
   }
-  const paste = run("tmux", ["paste-buffer", "-b", bufferName, "-t", sessionName], { timeout: 10000 });
+  const paste = run("tmux", ["paste-buffer", "-b", bufferName, "-t", target], { timeout: 10000 });
   if (paste.status !== 0) {
     throw new Error(`tmux_paste_failed:${paste.stderr || paste.stdout}`);
   }
-  const enter = run("tmux", ["send-keys", "-t", sessionName, "Enter"], { timeout: 10000 });
+  const enter = run("tmux", ["send-keys", "-t", target, "Enter"], { timeout: 10000 });
   if (enter.status !== 0) {
     throw new Error(`tmux_enter_failed:${enter.stderr || enter.stdout}`);
   }

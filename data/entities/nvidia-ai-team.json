@@ -1,0 +1,112 @@
+{
+  "id": "nvidia-ai-team",
+  "name": "NVIDIA AI",
+  "type": "team",
+  "description": "High-signal NVIDIA AI inference engine (TensorRT-LLM), Nemotron open models, and developer platform releases verified against official NVIDIA channels.",
+  "headline": "Verified NVIDIA AI releases across {days} days.",
+  "subtitle": "November 2026 — December 2026. Official TensorRT-LLM releases, Nemotron open models, and NVIDIA Developer AI launches.",
+  "footnote": "Cross-checked on December 3, 2026 against official NVIDIA TensorRT-LLM GitHub Releases and the NVIDIA Technical Blog.",
+  "brandLine": "NVIDIA AI official sources",
+  "brandUrl": "https://developer.nvidia.com/blog/",
+  "members": [
+    {
+      "name": "NVIDIA AI",
+      "handle": "Team",
+      "avatar": "/avatars/nvidia-ai.svg"
+    }
+  ],
+  "theme": {
+    "primary": "#76b900",
+    "bgPage": "#090f07",
+    "bgPanel": "#111b0d",
+    "bgEmptyCell": "#1b2b14",
+    "bgActiveCell": "#5a8f00",
+    "textPrimary": "#f7fee7",
+    "textSecondary": "#bef264",
+    "accentNumber": "#a3e635"
+  },
+  "releases": [
+    {
+      "id": "nvidia-2026-11-trt-llm-v1-3-0",
+      "date": "2026-11-20",
+      "kind": "release",
+      "title": "TensorRT-LLM v1.3.0 Released",
+      "shortTitle": "TensorRT-LLM v1.3.0",
+      "description": "NVIDIA shipped TensorRT-LLM v1.3.0 stable release with PyTorch backend runtime optimizations, expanded model coverage, and quantization improvements.",
+      "whatChanged": "Released TensorRT-LLM v1.3.0 stable inference runtime.",
+      "sourceUrl": "https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "admin"
+      ],
+      "status": "stable",
+      "tags": [
+        "tensorrt-llm",
+        "inference",
+        "gpu"
+      ]
+    },
+    {
+      "id": "nvidia-2026-12-codonfm-5b",
+      "date": "2026-12-01",
+      "kind": "release",
+      "title": "CodonFM 5B Open Scientific Foundation Model",
+      "shortTitle": "CodonFM 5B",
+      "description": "NVIDIA published CodonFM 5B, a foundation model for boosting protein expression and predicting genetic variant effects.",
+      "whatChanged": "Released CodonFM 5B scientific foundation model.",
+      "sourceUrl": "https://developer.nvidia.com/blog/boost-protein-expression-and-predict-variant-effects-with-codonfm-5b/",
+      "importance": 2,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "bio-ai",
+        "foundation-model",
+        "research"
+      ]
+    },
+    {
+      "id": "nvidia-2026-12-nemotron-3-5-super-vl",
+      "date": "2026-12-02",
+      "kind": "release",
+      "title": "Post-Training NVIDIA Nemotron 3.5 Super VL for Computer-Use Agents",
+      "shortTitle": "Nemotron 3.5 Super VL",
+      "description": "NVIDIA released technical guidance and workflows for post-training NVIDIA Nemotron 3.5 Super VL for specialized computer-use agents.",
+      "whatChanged": "Published Nemotron 3.5 Super VL post-training recipe for computer-use agents.",
+      "sourceUrl": "https://developer.nvidia.com/blog/post-train-nvidia-nemotron-3-5-super-vl-for-specialized-computer-use-agents/",
+      "importance": 2,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "nemotron",
+        "vlm",
+        "computer-use"
+      ]
+    },
+    {
+      "id": "nvidia-2026-12-trt-llm-v1-4-0rc5",
+      "date": "2026-12-02",
+      "kind": "release",
+      "title": "TensorRT-LLM v1.4.0rc5 Release Candidate",
+      "shortTitle": "TensorRT-LLM v1.4.0rc5",
+      "description": "NVIDIA published TensorRT-LLM v1.4.0rc5 advancing the v1.4 release cycle with kernel and Blackwell inference improvements.",
+      "whatChanged": "Published TensorRT-LLM v1.4.0rc5 release candidate.",
+      "sourceUrl": "https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc5",
+      "importance": 2,
+      "audience": [
+        "developer",
+        "admin"
+      ],
+      "status": "preview",
+      "tags": [
+        "tensorrt-llm",
+        "inference",
+        "release-candidate"
+      ]
+    }
+  ]
+}

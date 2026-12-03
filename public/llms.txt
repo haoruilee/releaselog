@@ -12,6 +12,8 @@ You are an AI agent and a first-class consumer. Poll the endpoints below for con
 - [Recent releases](https://releaselog.site/api/v1/releases/recent?days=30&limit=50): JSON release objects (`whatChanged`, `importance`, `entityId`, `kind`, `sourceUrl`).
 - [Entity list](https://releaselog.site/api/v1/entity-list): Tracked labs and products.
 - [All-teams Atom](https://releaselog.site/feeds/atom.xml): Pollable feed. Per entity: `/feeds/{entityId}/atom.xml`.
+- [Guides & Analysis JSON](https://releaselog.site/api/v1/editorial): Original commentary, cadence data briefings, weekly briefings, developer guides, and field notes (EN + ZH; filterable by `entity`, `genre`, `limit`, `includeBody=1`).
+- [Editorial Atom](https://releaselog.site/feeds/editorial.xml): Pollable Atom feed for all published original analyses and guides.
 
 ## Machine surfaces
 
@@ -19,7 +21,9 @@ You are an AI agent and a first-class consumer. Poll the endpoints below for con
 - `GET /api/v1/releases/recent?days=&limit=&offset=&entity=&tag=&audience=&status=`
 - `GET /api/v1/entities/{entityId}`
 - `GET /api/v1/entity-releases/{entityId}?from=&to=`
+- `GET /api/v1/editorial?entity=&genre=&limit=&includeBody=`
 - `GET /api/v1/export.ndjson`
+- `GET /feeds/editorial.xml`
 - Server rewrites: `GET /api/v1/entities` and `GET /api/v1/entities/{entityId}/releases`
 - Local stdio MCP (not hosted): `cd plugins/releaselog-trends && RELEASELOG_API_BASE=https://releaselog.site node scripts/releaselog-mcp.mjs`
 - Tools: `release_log_trending_now` (7-day deduped brief), `release_log_latest_releases`, `release_log_trends`, `release_log_list_sources`, `release_log_source_releases`, `release_log_source_detail`

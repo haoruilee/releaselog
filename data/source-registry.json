@@ -9,8 +9,8 @@
       "pollIntervalSeconds": 300,
       "priority": 5,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "inferPublishedAt": true
       }
     },
@@ -23,8 +23,8 @@
       "pollIntervalSeconds": 300,
       "priority": 7,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "extractDatedSections": true,
         "sectionLimit": 12,
         "suppressGenericPageChange": true
@@ -69,8 +69,8 @@
       "pollIntervalSeconds": 300,
       "priority": 9,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "extractDatedSections": true,
         "sectionLimit": 12,
         "suppressGenericPageChange": true
@@ -79,17 +79,39 @@
     {
       "id": "claude-product:blog-sitemap",
       "entityId": "claude-product",
-      "type": "sitemap",
-      "label": "Claude blog sitemap",
-      "url": "https://claude.com/sitemap.xml",
+      "type": "page_change",
+      "label": "Claude articles",
+      "url": "https://claude.com/resources/articles",
       "pollIntervalSeconds": 300,
       "priority": 8,
       "config": {
         "discoverPageLinks": true,
         "discoveredEventType": "news_article",
         "inferPublishedAt": true,
+        "preferStructuredDate": true,
         "linkLimit": 12,
-        "linkPattern": "^https://claude\\.com/blog/"
+        "linkPattern": "^https://claude\\.com/resources/articles/[a-zA-Z0-9][a-zA-Z0-9_-]+$"
+      }
+    },
+    {
+      "id": "claude-product:claudedevs-x-usage-reset-2026-05-15",
+      "entityId": "claude-product",
+      "type": "page_change",
+      "label": "ClaudeDevs X usage reset",
+      "url": "https://x.com/claudedevs/status/2055347539923308703",
+      "enabled": false,
+      "pollIntervalSeconds": 300,
+      "priority": 10,
+      "config": {
+        "alternateUrls": [
+          "https://api.fxtwitter.com/claudedevs/status/2055347539923308703"
+        ],
+        "readerFallback": true,
+        "browserFallback": true,
+        "createCandidate": false,
+        "eventType": "manual_reset",
+        "eventTitle": "Claude Code 5-hour and weekly rate limits reset",
+        "publishedAt": "2026-05-15T18:00:14.000Z"
       }
     },
     {
@@ -101,8 +123,8 @@
       "pollIntervalSeconds": 300,
       "priority": 9,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "extractDatedSections": true,
         "sectionLimit": 12,
         "suppressGenericPageChange": true
@@ -125,13 +147,14 @@
       "entityId": "openai-team",
       "type": "page_change",
       "label": "OpenAI API changelog",
-      "url": "https://platform.openai.com/docs/changelog",
+      "url": "https://developers.openai.com/api/docs/changelog.md",
       "pollIntervalSeconds": 300,
       "priority": 8,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "extractDatedSections": true,
+        "sectionFormat": "markdown_month_year",
         "sectionLimit": 12,
         "suppressGenericPageChange": true
       }
@@ -141,11 +164,12 @@
       "entityId": "deepseek-team",
       "type": "page_change",
       "label": "DeepSeek API updates",
-      "url": "https://api-docs.deepseek.com/updates",
+      "url": "https://api-docs.deepseek.com/updates/",
       "pollIntervalSeconds": 300,
       "priority": 9,
       "config": {
         "extractDatedSections": true,
+        "sectionFormat": "iso_date_headings",
         "sectionLimit": 12,
         "suppressGenericPageChange": true
       }
@@ -160,11 +184,23 @@
       "priority": 6,
       "config": {
         "discoverPageLinks": true,
-        "discoveredEventType": "docs_page",
+        "discoveredEventType": "news_article",
         "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "sortByUrlDesc": true,
         "linkLimit": 8,
-        "linkPattern": "^https://api-docs\\.deepseek\\.com/updates"
+        "linkPattern": "^https://api-docs\\.deepseek\\.com/news/news2[5-9]\\d{4}/?$"
       }
+    },
+    {
+      "id": "vllm-team:brand",
+      "entityId": "vllm-team",
+      "type": "github_releases",
+      "label": "vLLM official sources",
+      "url": "https://github.com/vllm-project/vllm/releases",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {}
     },
     {
       "id": "vllm-team:blog-sitemap",
@@ -181,6 +217,17 @@
         "linkLimit": 12,
         "linkPattern": "^https://vllm\\.ai/blog/\\d{4}-\\d{2}-\\d{2}-"
       }
+    },
+    {
+      "id": "google-deepmind-team:brand",
+      "entityId": "google-deepmind-team",
+      "type": "page_change",
+      "label": "Google DeepMind official sources",
+      "url": "https://deepmind.google/blog/",
+      "enabled": false,
+      "pollIntervalSeconds": 600,
+      "priority": 5,
+      "config": {}
     },
     {
       "id": "google-deepmind-team:deepmind-rss",
@@ -223,15 +270,13 @@
     {
       "id": "google-deepmind-team:vertex-release-notes",
       "entityId": "google-deepmind-team",
-      "type": "page_change",
-      "label": "Vertex AI release notes",
-      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/release-notes",
+      "type": "feed",
+      "label": "Gemini Enterprise Agent Platform release notes",
+      "url": "https://docs.cloud.google.com/feeds/gemini-enterprise-agent-platform-release-notes.xml",
       "pollIntervalSeconds": 300,
       "priority": 8,
       "config": {
-        "extractDatedSections": true,
-        "sectionLimit": 12,
-        "suppressGenericPageChange": true
+        "entryLimit": 12
       }
     },
     {
@@ -239,12 +284,12 @@
       "entityId": "mistral-team",
       "type": "page_change",
       "label": "Mistral changelog",
-      "url": "https://docs.mistral.ai/resources/changelogs",
+      "url": "https://docs.mistral.ai/resources/release-notes",
       "pollIntervalSeconds": 300,
       "priority": 9,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "extractDatedSections": true,
         "sectionLimit": 12,
         "suppressGenericPageChange": true
@@ -253,9 +298,9 @@
     {
       "id": "mistral-team:site-sitemap",
       "entityId": "mistral-team",
-      "type": "sitemap",
-      "label": "Mistral news sitemap",
-      "url": "https://mistral.ai/sitemap.xml",
+      "type": "page_change",
+      "label": "Mistral news",
+      "url": "https://mistral.ai/news",
       "pollIntervalSeconds": 300,
       "priority": 8,
       "config": {
@@ -263,7 +308,9 @@
         "discoveredEventType": "news_article",
         "inferPublishedAt": true,
         "linkLimit": 12,
-        "linkPattern": "^https://mistral\\.ai/news/"
+        "linkPattern": "^https://mistral\\.ai/news/",
+        "readerFallback": true,
+        "browserFallback": true
       }
     },
     {
@@ -288,8 +335,9 @@
         "discoverPageLinks": true,
         "discoveredEventType": "news_article",
         "inferPublishedAt": true,
+        "preferStructuredDate": true,
         "linkLimit": 8,
-        "linkPattern": "^https://lmsys\\.org/blog/\\d{4}-\\d{2}-\\d{2}-"
+        "linkPattern": "^https://(?:www\\.)?lmsys\\.org/blog/\\d{4}-\\d{2}-\\d{2}-"
       }
     },
     {
@@ -313,11 +361,12 @@
       "entityId": "xai-team",
       "type": "page_change",
       "label": "xAI official sources",
-      "url": "https://docs.x.ai/developers/release-notes",
+      "url": "https://docs.grok.com/developers/release-notes",
       "pollIntervalSeconds": 300,
       "priority": 5,
       "config": {
         "extractDatedSections": true,
+        "sectionFormat": "month_year_headings",
         "sectionLimit": 8,
         "suppressGenericPageChange": true
       }
@@ -326,37 +375,37 @@
       "id": "xai-team:sitemap",
       "entityId": "xai-team",
       "type": "page_change",
-      "label": "xAI sitemap",
-      "url": "https://x.ai/sitemap.xml",
+      "label": "Grok News",
+      "url": "https://grok.com/news",
       "pollIntervalSeconds": 300,
       "priority": 10,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "discoverPageLinks": true,
         "discoveredEventType": "news_article",
         "inferPublishedAt": true,
+        "preferStructuredDate": true,
         "linkLimit": 12,
-        "linkPattern": "^https://x\\.ai/news/"
+        "linkPattern": "^https://grok\\.com/news/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
       }
     },
     {
       "id": "xai-team:news",
       "entityId": "xai-team",
-      "type": "browser_page",
-      "label": "xAI News",
-      "url": "https://x.ai/news",
-      "enabled": false,
-      "pollIntervalSeconds": 300,
-      "priority": 1,
+      "type": "sitemap",
+      "label": "xAI / SpaceXSI News sitemap",
+      "url": "https://spacexsi.com/sitemap.xml",
+      "enabled": true,
+      "pollIntervalSeconds": 600,
+      "priority": 7,
       "config": {
-        "browserFallback": true,
-        "readerFallback": true,
         "discoverPageLinks": true,
         "discoveredEventType": "news_article",
         "inferPublishedAt": true,
-        "linkLimit": 12,
-        "linkPattern": "^https://x\\.ai/news/"
+        "preferStructuredDate": true,
+        "linkLimit": 8,
+        "linkPattern": "^https://spacexsi\\.com/news/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
       }
     },
     {
@@ -365,14 +414,364 @@
       "type": "browser_page",
       "label": "xAI News",
       "url": "https://x.ai/news/grok-build-cli",
+      "enabled": false,
       "pollIntervalSeconds": 300,
       "priority": 10,
       "config": {
-        "readerOnly": true,
         "readerFallback": true,
+        "browserFallback": true,
         "eventType": "news_article",
         "eventTitle": "Introducing Grok Build Early Beta",
         "publishedAt": "2026-05-14T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "claude-product:claude-code-changelog",
+      "entityId": "claude-product",
+      "type": "page_change",
+      "label": "Claude Code changelog",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "extractDatedSections": true,
+        "sectionLimit": 12,
+        "suppressGenericPageChange": true
+      }
+    },
+    {
+      "id": "openai-team:codex-releases",
+      "entityId": "openai-team",
+      "type": "feed",
+      "label": "OpenAI Codex CLI releases",
+      "url": "https://github.com/openai/codex/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "google-deepmind-team:dev-tools-rss",
+      "entityId": "google-deepmind-team",
+      "type": "feed",
+      "label": "Google Developers & AI Tools RSS",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/rss/",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "entryLimit": 10
+      }
+    },
+    {
+      "id": "google-deepmind-team:gemini-cli-releases",
+      "entityId": "google-deepmind-team",
+      "type": "feed",
+      "label": "Gemini CLI releases",
+      "url": "https://github.com/google-gemini/gemini-cli/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 7,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "xai-team:grok-build-changelog",
+      "entityId": "xai-team",
+      "type": "page_change",
+      "label": "Grok Build (Cursor) changelog",
+      "url": "https://cursor.com/changelog",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 8,
+        "linkPattern": "^https://cursor\\.com/changelog/(?!page/)[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "radixark-team:blog",
+      "entityId": "radixark-team",
+      "type": "page_change",
+      "label": "RadixArk blog",
+      "url": "https://www.radixark.com/blog",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 8,
+        "linkPattern": "^https://www\\.radixark\\.com/blog/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "radixark-team:miles-releases",
+      "entityId": "radixark-team",
+      "type": "feed",
+      "label": "RadixArk Miles releases",
+      "url": "https://github.com/radixark/miles/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 7,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "mistral-team:vibe-releases",
+      "entityId": "mistral-team",
+      "type": "feed",
+      "label": "Mistral Vibe CLI releases",
+      "url": "https://github.com/mistralai/mistral-vibe/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 7,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "meta-ai-team:brand",
+      "entityId": "meta-ai-team",
+      "type": "sitemap",
+      "label": "Meta AI Research sitemap",
+      "url": "https://research.meta.ai/sitemap.xml",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://research\\.meta\\.ai/blog/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "meta-ai-team:dev-blog",
+      "entityId": "meta-ai-team",
+      "type": "sitemap",
+      "label": "Meta AI Developers blog sitemap",
+      "url": "https://dev.meta.ai/sitemap.xml",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://dev\\.meta\\.ai/resources/blog/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "bytedance-seed-team:brand",
+      "entityId": "bytedance-seed-team",
+      "type": "sitemap",
+      "label": "ByteDance Seed blog sitemap",
+      "url": "https://seed.bytedance.com/sitemap.xml",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://seed\\.bytedance\\.com/(?:en/)?blog/(?!.*(?:recruitment|looking-for-global-talents))[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "minimax-team:brand",
+      "entityId": "minimax-team",
+      "type": "page_change",
+      "label": "MiniMax News & Research",
+      "url": "https://www.minimax.io/news",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://www\\.minimax\\.io/(?:blog|news)/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "moonshot-team:brand",
+      "entityId": "moonshot-team",
+      "type": "page_change",
+      "label": "Kimi Research Blog",
+      "url": "https://www.kimi.com/blog/",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://www\\.kimi\\.com/(?:en/)?blog/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "moonshot-team:kimi-code-whats-new",
+      "entityId": "moonshot-team",
+      "type": "page_change",
+      "label": "Kimi Code What's New",
+      "url": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "extractDatedSections": true,
+        "sectionLimit": 10,
+        "suppressGenericPageChange": true
+      }
+    },
+    {
+      "id": "zai-team:brand",
+      "entityId": "zai-team",
+      "type": "page_change",
+      "label": "Z.ai GLM release notes",
+      "url": "https://docs.z.ai/release-notes/new-released.md",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "extractDatedSections": true,
+        "sectionFormat": "markdown_iso_bold",
+        "sectionLimit": 12,
+        "suppressGenericPageChange": true
+      }
+    },
+    {
+      "id": "zai-team:docs-models",
+      "entityId": "zai-team",
+      "type": "sitemap",
+      "label": "Z.ai GLM model docs sitemap",
+      "url": "https://docs.z.ai/sitemap.xml",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "docs_page",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 8,
+        "linkPattern": "^https://docs\\.z\\.ai/guides/(?:llm|vlm)/glm-[a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "nvidia-ai-team:brand",
+      "entityId": "nvidia-ai-team",
+      "type": "feed",
+      "label": "NVIDIA Technical Blog Atom",
+      "url": "https://developer.nvidia.com/blog/feed/",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "entryLimit": 10
+      }
+    },
+    {
+      "id": "nvidia-ai-team:tensorrt-llm-releases",
+      "entityId": "nvidia-ai-team",
+      "type": "feed",
+      "label": "TensorRT-LLM GitHub releases",
+      "url": "https://github.com/NVIDIA/TensorRT-LLM/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "huggingface-team:brand",
+      "entityId": "huggingface-team",
+      "type": "page_change",
+      "label": "Hugging Face official blog",
+      "url": "https://huggingface.co/blog",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://huggingface\\.co/blog/(?!community$|feed\\.xml$)[a-z0-9][a-z0-9-]+$"
+      }
+    },
+    {
+      "id": "huggingface-team:transformers-releases",
+      "entityId": "huggingface-team",
+      "type": "feed",
+      "label": "Transformers GitHub releases",
+      "url": "https://github.com/huggingface/transformers/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "huggingface-team:hub-releases",
+      "entityId": "huggingface-team",
+      "type": "feed",
+      "label": "huggingface_hub GitHub releases",
+      "url": "https://github.com/huggingface/huggingface_hub/releases.atom",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "entryLimit": 8
+      }
+    },
+    {
+      "id": "cognition-team:brand",
+      "entityId": "cognition-team",
+      "type": "sitemap",
+      "label": "Cognition blog sitemap",
+      "url": "https://cognition.com/sitemap.xml",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "discoverPageLinks": true,
+        "discoveredEventType": "news_article",
+        "inferPublishedAt": true,
+        "preferStructuredDate": true,
+        "linkLimit": 10,
+        "linkPattern": "^https://cognition\\.com/blog/[a-zA-Z0-9][a-zA-Z0-9._-]+$"
+      }
+    },
+    {
+      "id": "cognition-team:devin-release-notes",
+      "entityId": "cognition-team",
+      "type": "page_change",
+      "label": "Devin release notes",
+      "url": "https://docs.devin.ai/release-notes/overview.md",
+      "pollIntervalSeconds": 600,
+      "priority": 9,
+      "config": {
+        "extractDatedSections": true,
+        "sectionLimit": 12,
+        "suppressGenericPageChange": true
+      }
+    },
+    {
+      "id": "cognition-team:desktop-changelog",
+      "entityId": "cognition-team",
+      "type": "page_change",
+      "label": "Devin Desktop (Windsurf) changelog",
+      "url": "https://docs.devin.ai/desktop/changelog",
+      "pollIntervalSeconds": 600,
+      "priority": 8,
+      "config": {
+        "extractDatedSections": true,
+        "sectionLimit": 12,
+        "suppressGenericPageChange": true
       }
     }
   ]

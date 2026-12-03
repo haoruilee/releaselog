@@ -1,0 +1,122 @@
+{
+  "id": "meta-ai-team",
+  "name": "Meta AI Team",
+  "type": "team",
+  "description": "High-signal Meta AI model, research, and developer platform launches verified against official Meta AI Research and Meta AI Developers channels.",
+  "headline": "Verified Meta AI releases across {days} days.",
+  "subtitle": "August 2026 — December 2026. Official Meta AI Research and Meta AI Developers model and platform launches.",
+  "footnote": "Cross-checked on December 3, 2026 against official Meta AI Research (research.meta.ai) and Meta AI Developers (dev.meta.ai) announcements.",
+  "brandLine": "Meta AI official sources",
+  "brandUrl": "https://research.meta.ai/",
+  "members": [
+    {
+      "name": "Meta AI",
+      "handle": "Team",
+      "avatar": "/avatars/meta-ai.svg"
+    }
+  ],
+  "theme": {
+    "primary": "#0064e0",
+    "bgPage": "#080d18",
+    "bgPanel": "#0e1729",
+    "bgEmptyCell": "#15233d",
+    "bgActiveCell": "#0055bf",
+    "textPrimary": "#eff6ff",
+    "textSecondary": "#93c5fd",
+    "accentNumber": "#60a5fa"
+  },
+  "releases": [
+    {
+      "id": "meta-ai-2026-08-muse-glimmer",
+      "date": "2026-08-10",
+      "kind": "release",
+      "title": "Introducing Muse Glimmer: An Open Agentic Model That Runs on Your Device",
+      "shortTitle": "Muse Glimmer",
+      "description": "Meta AI Research introduced Muse Glimmer, an open-weight agentic model engineered to run locally on edge and consumer devices.",
+      "whatChanged": "Released open-weight Muse Glimmer for on-device agentic execution.",
+      "sourceUrl": "https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model",
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "muse",
+        "open-weights",
+        "agents",
+        "on-device"
+      ]
+    },
+    {
+      "id": "meta-ai-2026-10-muse-wonder",
+      "date": "2026-10-12",
+      "kind": "release",
+      "title": "Muse Wonder: A Frontier Model For Personal & Professional AI Agents",
+      "shortTitle": "Muse Wonder",
+      "description": "Meta AI Research launched Muse Wonder, Meta's frontier foundation model designed for personal and professional AI agents.",
+      "whatChanged": "Launched Meta's frontier Muse Wonder model for agentic workflows.",
+      "sourceUrl": "https://research.meta.ai/blog/muse-wonder",
+      "docUrls": [
+        "https://dev.meta.ai/resources/blog/build-with-muse-wonder"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer",
+        "end_user"
+      ],
+      "status": "stable",
+      "tags": [
+        "muse",
+        "frontier",
+        "agents"
+      ]
+    },
+    {
+      "id": "meta-ai-2026-10-muse-spark-open",
+      "date": "2026-10-15",
+      "kind": "release",
+      "title": "Introducing Muse Spark Open",
+      "shortTitle": "Muse Spark Open",
+      "description": "Meta AI Research released Muse Spark Open, Meta's flagship open-weight model in the Muse family for developer deployment and customization.",
+      "whatChanged": "Released Muse Spark Open weights and developer documentation.",
+      "sourceUrl": "https://research.meta.ai/blog/muse-spark-open",
+      "docUrls": [
+        "https://dev.meta.ai/resources/blog/build-with-muse-spark"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "muse",
+        "open-weights",
+        "launch"
+      ]
+    },
+    {
+      "id": "meta-ai-2026-11-muse-ember",
+      "date": "2026-11-09",
+      "kind": "release",
+      "title": "Introducing Muse Ember: Smallest, Most Efficient Muse Model",
+      "shortTitle": "Muse Ember",
+      "description": "Meta AI Research released Muse Ember, the smallest and most compute-efficient model in the Muse lineup for low-latency production workloads.",
+      "whatChanged": "Launched compact high-efficiency Muse Ember model.",
+      "sourceUrl": "https://research.meta.ai/blog/muse-ember",
+      "docUrls": [
+        "https://dev.meta.ai/resources/blog/build-with-muse-ember"
+      ],
+      "importance": 3,
+      "audience": [
+        "developer"
+      ],
+      "status": "stable",
+      "tags": [
+        "muse",
+        "efficiency",
+        "launch"
+      ]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ function activateAdSlot(root: HTMLElement, clientId: string, slotId: string) {
     document.head.appendChild(script);
   }
 
-  const adsWindow = window as Window & { adsbygoogle?: unknown[] };
+  const adsWindow = window as Window & { adsbygoogle?: Record<string, unknown>[] };
   adsWindow.adsbygoogle = adsWindow.adsbygoogle || [];
   adsWindow.adsbygoogle.push({});
   root.dataset.adState = "requested";

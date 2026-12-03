@@ -41,6 +41,10 @@ export type ReleaseItem = {
   description?: string;
   /** One-line “what changed” for lists and agent summaries. */
   whatChanged?: string;
+  /** Original ReleaseLog editorial commentary (English). */
+  editorialTake?: string;
+  /** Original ReleaseLog editorial commentary (Chinese). */
+  editorialTakeZh?: string;
   howTo?: ReleaseHowTo;
   /** Extra docs beyond the primary announcement (`sourceUrl`). */
   docUrls?: string[];

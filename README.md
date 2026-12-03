@@ -9,6 +9,8 @@ Static ReleaseLog: curated release data in `data/entities/`, listed in `data/ent
 - **Pro / subscriptions:** deploy on a server runtime. Set `DATABASE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY`, `RESEND_API_KEY`, optional `MAIL_PROVIDER`, `DIGEST_FROM_EMAIL`, optional `AUTH_FROM_EMAIL`, optional `VIP_FROM_EMAIL`, `ADMIN_EMAILS`, `PRIVATE_FEED_SIGNING_SECRET`, and `CRON_SECRET`. Sign-in uses magic links, billing uses Stripe Checkout + Customer Portal, and private RSS lives at `/feeds/private/{token}.xml`. When `VIP_FROM_EMAIL` is set, active subscribers receive login and release emails from that sender. Set `MAIL_PROVIDER=resend` to prefer Resend over SMTP when both are configured.
 - **Admin + ingest:** `/admin/candidates`, `/admin/releases`, `/admin/subscribers`. Release notifications are enqueued at approval and delivered asynchronously by the `/api/cron/send-notifications` worker (paired timer `deploy/releaselog-send.timer`). Ingestion cron is `/api/cron/ingest` (paired timer `deploy/releaselog-ingest.timer`).
 
+Set **`NEXT_PUBLIC_SITE_URL`** to your canonical origin (e.g. `https://your-domain.com`) so feeds and emails use correct absolute links.
+
 ## For agents
 
 AI agents are a primary consumer of this feed. Public reads need no API key and no human click.
@@ -22,8 +24,6 @@ AI agents are a primary consumer of this feed. Public reads need no API key and 
 Tutorials: [搞懂AI · gaodong.ai](https://gaodong.ai/) — free step-by-step AI tutorials, including [breakdowns of the AI labs tracked here](https://gaodong.ai/ai-companies/1-start/00-hub) (OpenAI, Anthropic, Google DeepMind, xAI, DeepSeek) and [how to build your own agent](https://gaodong.ai/agent-dev/1-start/00-hub).
 
 Related catalog: [Agent-Native Index](https://theagentnative.com) (`Read https://theagentnative.com/skill.md`) and [haoruilee/awesome-agent-native-services](https://github.com/haoruilee/awesome-agent-native-services).
-
-Set **`NEXT_PUBLIC_SITE_URL`** to your canonical origin (e.g. `https://your-domain.com`) so feeds and emails use correct absolute links.
 
 ### GitHub Pages
 

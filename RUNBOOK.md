@@ -1,7 +1,139 @@
+# Current news pipeline: rolling queue (2026-11-14)
+
+This section supersedes older eight-hour review and unbounded-backfill instructions.
+- News candidates expire after seven rolling days; historical backfill is separate.
+- Deterministic cleanup runs every fifteen minutes and before review, retaining
+  snapshots and rejection reasons. Final acceptance: 2,251 pending -> 0;
+  2,237 policy rejections, five new publications and nine review rejections.
+- AI review runs hourly, eight candidates per batch, using the existing AIPing GLM
+  route. Empty queues make no model call. Recent database publications are included
+  for duplicate detection; a publication freshness gate rejects old/missing dates.
+- Timers: `releaselog-queue-maintenance.timer`, `releaselog-ai-review.timer`.
+  Fast review timer remains disabled. Public app, workers and shared tunnels retain
+  their existing identities.
+- See `docs/news-queue-operations.md` for exact rules, limits, receipts and recovery.
+
+# Current public deployment: original project field notes (2026-11-10)
+
+This section supersedes previous public-container details below.
+- Public app: `releaselog-app-field-notes-20261110`, `127.0.0.1:3006`.
+  Immutable image `releaselog/app:field-notes-20261110-579c90a`; build source `579c90a`.
+- Seven reviewed articles are live at `/guides`: four original project field notes
+  and the prior three developer guides. Each field note links evidence and states
+  its scope. The homepage features the four new notes. No automatic editorial
+  publication timer was introduced.
+- Build/validation and AI-assisted drafting disclosures are documented in
+  `docs/editorial-field-notes-20261110.md`. The build gate deliberately pins
+  seven articles and four field notes; extend schema/QA together for later batches.
+- The dedicated public tunnel alone moved to 3006. Shared tunnels, DNS, control
+  app, DB, workers and advertising/CMP settings were not changed.
+- Old public app on 3005 is retained and healthy. Verify localhost health, then:
+  `python3 /root/ops-private/releaselog-field-notes-20261110/switch-public.py 3005`.
+  Traffic rollback does not restore the database.
+- Private acceptance/provenance receipts: `/root/ops-private/releaselog-field-notes-20261110/`.
+
+# Current public deployment: editorial guides (2026-11-10)
+
+This section supersedes previous public-container details below.
+- Container `releaselog-app-editorial-20261110`, 127.0.0.1:3005, immutable image
+  `releaselog/app:editorial-20261110-6d88621`; source/build acceptance is described
+  in `docs/editorial-batch-20261110.md`.
+- `/guides` and three source-reviewed English explainers are live, with navigation,
+  source dates, disclosed AI drafting/review and a browser-only token ledger.
+- Source data: `data/editorial-guides.json`; build gate: `scripts/validate-editorial.mjs`.
+  The first-batch checks pin three reviewed guides; extend the validator and QA cases
+  deliberately for later batches. Never bypass review by copying a raw model outbox.
+- Existing calendar, Reset Log, account routes, API, feeds and advertising connection
+  remain compatible. The old control app and four workers keep their identities.
+- Old public app on port 3004 is retained. Verify its localhost health, then roll back:
+  `python3 /root/ops-private/releaselog-editorial-20261110/switch-public.py 3004`.
+  No DB restore, DNS mutation or shared tunnel restart is required.
+- Private acceptance/provenance receipts and the explicitly recorded gate-sequencing
+  correction: `/root/ops-private/releaselog-editorial-20261110/`.
+
+# Current public deployment: privacy and AdSense connection (2026-11-10)
+
+This section supersedes previous public-container and advertising settings below.
+- Public container: `releaselog-app-privacy-20261110`, loopback port 3004,
+  immutable image `releaselog/app:privacy-20261110-994d731` built solely on
+  `li@www.xzhtai.cn:2077` from source revision `994d731` and 190 verified inputs.
+- Dedicated public tunnel points to port 3004. Shared tunnels, DNS, Postgres,
+  port-3000 control app and all four workers retain their prior identities.
+- `/privacy` is published. The owner-provided AdSense connection script and
+  account meta identify `ca-pub-7668037987581637`; `/ads.txt` lists its direct
+  seller record. Manual ad slots remain gated by disabled publisher slots and
+  missing consent integration. Google account approval and automatic ads are
+  separate publisher-account settings. Privacy text describes the connection.
+- Runtime environment/network were reproduced from the old public container.
+  Old/new immutable static assets are merged, with no path collisions.
+- Old public container `releaselog-app-sidebar-20261105` on port 3003 remains
+  running. Traffic rollback, after checking localhost port 3003 health:
+  `python3 /root/ops-private/releaselog-privacy-20261110/switch-public.py 3003`.
+  It performs a graceful dedicated-connector handoff; no DNS or DB restore.
+- Evidence: `/root/ops-private/releaselog-privacy-20261110/`. Builder synthetic
+  browser cases and public browser cases passed at 390/1536px in EN/ZH, including
+  footer navigation to privacy, correct publisher script/meta, no overflow or
+  JS errors, and ads.txt. Vendor requests were intercepted during browser tests.
+  Fifteen public HTTP entry checks passed, including feeds/API/sitemap and old
+  account flows. No paid generation or mail/account mutation was performed.
+- Review timer remains every eight hours. Host-side review fixes are independent
+  of this public image release and remain in `/root/releaselog`.
+
 # ReleaseLog Runbook
 
+## Current production release (2026-11-03, light editorial redesign + left sidebar)
+
+This section supersedes the historical build/restart examples below. All
+compilation, frontend builds and Docker image builds run only on
+`li@www.xzhtai.cn:2077`, in an isolated allowlisted context. Never run
+`compose up --build` on this host. Use verified immutable images, not mutable
+tags, and keep traffic rollback independent of database restoration.
+
+- Public app: `releaselog-app-sidebar-20261103`, `127.0.0.1:3003`,
+  network `releaselog_default`, unique alias `releaselog-app-sidebar`.
+  Immutable image: `releaselog/app:sidebar-20261103-r1`.
+- Public tunnel: `cloudflared-releaselog-public.service`, dedicated config
+  `/root/.cloudflared/releaselog-public-independent.yml`. It routes only
+  `releaselog.site` to port 3003. Metrics/readiness: `127.0.0.1:20451/ready`.
+- The older `cloudflared-releaselog.service` serves many unrelated domains.
+  **Do not restart it or replace its shared configuration for this site.**
+- Previous public app `releaselog-app-light-20261103` on port 3002 remains
+  available for immediate traffic rollback. Old control app `releaselog-app-1`
+  on port 3000 and its four HTTP-only workers retain the compatible background
+  plane. Do not start duplicate schedulers, senders or collectors.
+- AI review: only `releaselog-ai-review.timer`, every eight hours (00:00, 08:00, 16:00 UTC), explicit
+  `AI_HARNESS_INTENT=release_publish`. The fast timer is disabled. Native CLI
+  project settings are private/ignored under `.claude/settings.local.json`.
+- Review prompts include the complete decision contract and skip repository exploration.
+  Per-candidate evidence fingerprints suppress unchanged failed/blocked work for
+  24 hours and successful work for seven days, even when batch membership changes.
+  Changed evidence is eligible immediately; database terminal status remains authoritative.
+  A 50-item pending window is filtered before selecting the bounded eight-item batch.
+- Source archives refresh lazily with a one-hour public-fetch cache. Published
+  historical seed records remain available if archives fail. No SQL migration
+  or paid LLM request is required for the Reset Log public feeds.
+- Runtime advertising settings use `ADSENSE_CLIENT_ID`,
+  `ADSENSE_SLOT_CALENDAR`, `ADSENSE_SLOT_RESET`, `ADSENSE_SLOT_FOOTER`,
+  `AD_CONTACT_EMAIL`, and optionally `SPONSOR_NAME`, `SPONSOR_URL`,
+  `SPONSOR_IMAGE_URL`. These require a green-container env refresh, not a
+  frontend rebuild. No advertiser is activated in this release.
+
+Release evidence is private at `/root/ops-private/releaselog-sidebar-20261103/`.
+Traffic rollback, after checking port 3002 health:
+`python3 /root/ops-private/releaselog-sidebar-20261103/switch-public.py 3002`.
+It starts a healthy dedicated-tunnel replica before gracefully replacing the
+canonical connector, then stops the temporary replica. No DNS or database
+restoration is needed. The latest release retained all 122 sitemap URLs; the
+old/new immutable static paths are merged read-only for existing browser tabs.
+The shared multi-domain tunnel was not restarted. Retain both images and the
+previous verified DB dump under the site-refresh-20261103 evidence directory.
+
+See [frontend design practices](docs/frontend-design.md) and the private build,
+synthetic/public browser acceptance and connector handoff receipts. The previous
+functional release is documented in [site-refresh-20261103.md](docs/site-refresh-20261103.md).
+
 Operational notes for the production deploy at `https://releaselog.site`
-(Ubuntu 24.04 + systemd + named Cloudflare tunnel + Postgres + Next.js).
+(Ubuntu 24.04 + Docker Compose + systemd timers + named Cloudflare tunnel).
 
 See `README.md` for product/feature documentation. This file is for operators.
 
@@ -12,37 +144,44 @@ See `README.md` for product/feature documentation. This file is for operators.
 | Piece | Where |
 |---|---|
 | App code | `/root/releaselog` |
-| Env file | `/root/releaselog/.env.local` (gitignored) |
-| App service | `systemctl status releaselog.service` → runs `npm run start` on `PORT=3000` |
+| Env file | `/root/releaselog/.env.docker` (gitignored) |
+| App service | Docker Compose service `app`, bound to `127.0.0.1:3000` via `compose.prod.yaml` |
+| Workers | Docker Compose services from `compose.workers.yaml` |
 | Public URL | `https://releaselog.site` via `cloudflared-releaselog.service` |
 | Tunnel config | `/root/.cloudflared/config.yml` (named tunnel `71a2a91d-...`) |
-| Database | Local Postgres, URL in `.env.local` as `DATABASE_URL` |
+| Database | Docker Compose service `db`, persisted in the `releaselog_postgres-data` volume |
+| AI review/deploy harness | Host systemd timers `releaselog-ai-review.timer` and `releaselog-ai-review-fast.timer` |
 
-The app process does NOT hot-reload `.env.local` — it reads env at startup only
-(via `source .env.local` in the systemd unit). Any env change requires a
-restart.
+The app process does NOT hot-reload `.env.docker`. `NEXT_PUBLIC_*` values can
+also be embedded during the Docker build. Any env change requires rebuilding
+and recreating the Compose services.
 
 ---
 
 ## Restart / rebuild cheatsheet
 
 ```bash
-# Code change only (no dep/schema change): rebuild + restart
-cd /root/releaselog && npm run build && sudo systemctl restart releaselog.service
+# Code or env change: rebuild and recreate app/workers
+cd /root/releaselog
+docker compose --env-file .env.docker \
+  -f compose.yaml -f compose.prod.yaml -f compose.workers.yaml \
+  up -d --build --remove-orphans
 
-# Env change only (no code change): restart is enough
-sudo systemctl restart releaselog.service
-
-# Verify the service came up
-systemctl is-active releaselog.service          # expect: active
+docker compose --env-file .env.docker \
+  -f compose.yaml -f compose.prod.yaml -f compose.workers.yaml \
+  ps
+curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/  # expect: 200
 curl -sS -o /dev/null -w "%{http_code}\n" https://releaselog.site/  # expect: 200
 
-# Tail logs
-sudo journalctl -u releaselog.service -f
+# Tail app logs
+docker compose --env-file .env.docker \
+  -f compose.yaml -f compose.prod.yaml -f compose.workers.yaml \
+  logs -f app
 ```
 
-If `npm run build` fails, the previous `.next/` build still runs — safe to
-inspect and retry. Don't `systemctl stop` until the rebuild succeeds.
+The legacy host `releaselog.service` runs `npm run start` on the same
+`127.0.0.1:3000` endpoint and must stay stopped during Docker production. If it
+is running, Docker deploy gates fail with `address already in use`.
 
 ## Dockerized layout
 
@@ -821,7 +960,7 @@ systemctl is-active cloudflared-releaselog.service
 # Notification timers
 systemctl list-timers --all | grep releaselog
 
-# AI review timers: hourly deep review plus fast pending-candidate review
+# AI review: eight-hour review only; fast timer remains disabled
 systemctl list-timers --all 'releaselog-ai-review*' --no-pager
 systemctl is-active releaselog-ai-review.timer releaselog-ai-review-fast.timer
 

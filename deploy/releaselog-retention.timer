@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ReleaseLog storage retention cleanup daily (off-peak UTC)
+
+[Timer]
+OnCalendar=*-*-* 03:22:00 UTC
+RandomizedDelaySec=120
+Persistent=true
+Unit=releaselog-retention.service
+
+[Install]
+WantedBy=timers.target

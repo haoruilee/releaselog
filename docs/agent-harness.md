@@ -587,3 +587,27 @@ agent CLI 运行在 host 上，有较强观察能力和 repo 写入能力。因�
 - 事件全量入库。
 
 Docker volume 保存生产数据；`var/ai-harness/` 保存 agent 协议运行文件。前者是产品状态，后者是审阅和审计状态，两者不要混用。
+
+## 2026-11-07 审核输出超限修复
+
+凌晨运行因 CLI 的 8192 token 输出上限中断，未写 outbox，最终出现
+`outbox_timeout`。`scripts/ai-session-send.mjs` 现在仅在 release_publish
+启动命令内显式设置 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=32768` 和
+`MAX_THINKING_TOKENS=2048`，避免常驻 tmux server 沿用旧环境。
+可分别通过 `AI_HARNESS_CLAUDE_MAX_OUTPUT_TOKENS` 和
+`AI_HARNESS_CLAUDE_THINKING_TOKENS` 覆盖；修改后由下一轮启动生效。
+审核仍只允许 Read/Write，发布仍由 harness 校验后通过控制 API 执行。
+
+无需编译的隔离回归：
+`node --test scripts/ai-autonomy.test.mjs scripts/ai-review-flow.test.mjs`。
+测试使用临时目录、合成候选和本地 mock API，不连接生产数据库或模型服务。
+运行验收需核对 systemd 成功退出、run-specific outbox、数据库 apply 结果，
+并从公网读 API 确认已批准条目可见；仅有 tmux 输出不算成功。
+
+注意：项目 `.claude/settings.local.json` 的 env 同样固定了旧输出上限，
+本次也已将其同步为 32768 / 2048；不能只检查进程 environ。
+验收 run `b9d84312-ec4f-4e60-adaa-42150e584ab5` 于
+2026-11-07 05:12:51 UTC 成功：8 applied、1 approved、7 rejected、
+0 needsReview、0 skipped，公网 recent API 已确认新发布条目存在。
+解除凌晨输出超限 run 对 8 个候选的 failed 冷却前保存了 checkpoint 副本；
+下轮仍按现有每 8 小时定时执行，历史积压未批量删除或自动放行。

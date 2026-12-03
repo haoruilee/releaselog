@@ -1,5 +1,7 @@
 "use client";
+import featuredEditorial from "@/data/editorial-featured.json";
 
+import { AdPlacement } from "./Advertising";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -15,12 +17,35 @@ import type { ReleaseItem } from "@/data/types";
 import { buildCalendarMonths, filterReleasesInRange } from "@/lib/calendar";
 import { computeSummaryStats, getRangeBounds } from "@/lib/stats";
 import { resolveTheme, themeToCssVars } from "@/lib/theme";
-import { useT } from "@/components/I18nProvider";
-import { ReservedAdSlot } from "@/components/ReservedAdSlot";
-import { AD_SLOT_KEYS } from "@/lib/adsense-gate";
+import { useLocale, useT } from "@/components/I18nProvider";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const USE_SERVER_DATA = process.env.NEXT_PUBLIC_USE_SERVER_DATA !== "0";
+
+type EditorialPromoItem = {
+  slug: string;
+  title: string;
+  description?: string;
+  genre?: string;
+  publishedAt?: string;
+  zh?: {
+    title?: string;
+    description?: string;
+  };
+};
+
+const FALLBACK_EDITORIAL: EditorialPromoItem[] =
+  featuredEditorial as EditorialPromoItem[];
+
+function formatPromoGenre(genre: string | undefined, isZh: boolean): string | null {
+  if (!genre) return null;
+  if (genre === "commentary") return isZh ? "深度评论" : "Commentary";
+  if (genre === "data-briefing") return isZh ? "数据简报" : "Data briefing";
+  if (genre === "weekly-briefing") return isZh ? "每周简报" : "Weekly briefing";
+  if (genre === "field-note") return isZh ? "项目手记" : "Field note";
+  if (genre === "guide") return isZh ? "实践指南" : "Guide";
+  return null;
+}
 
 function todayNoon(): Date {
   const d = new Date();
@@ -32,6 +57,14 @@ function dateKey(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
+function extractFirstTakeParagraph(text?: string | null): string | undefined {
+  const trimmed = text?.trim();
+  if (!trimmed) return undefined;
+  const firstParagraph = trimmed.split(/\n\s*\n+/)[0] ?? "";
+  const singleLine = firstParagraph.replace(/\s+/g, " ").trim();
+  return singleLine || undefined;
+}
+
 interface Props {
   initialEntityId?: string;
 }
@@ -39,6 +72,8 @@ interface Props {
 export default function HomeClient({ initialEntityId }: Props) {
   const router = useRouter();
   const t = useT();
+  const locale = useLocale();
+  const isZh = locale === "zh";
   const [selectedEntityId, setSelectedEntityId] = useState(
     initialEntityId ?? entityMetas[0]?.id ?? "",
   );
@@ -47,6 +82,12 @@ export default function HomeClient({ initialEntityId }: Props) {
   const [posterMode, setPosterMode] = useState(false);
 
   const [releases, setReleases] = useState<ReleaseItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [editorialCards, setEditorialCards] =
+    useState<EditorialPromoItem[]>(FALLBACK_EDITORIAL);
+  const [editorialMatchedEntity, setEditorialMatchedEntity] = useState(false);
   const pendingReleaseIdRef = useRef<string | null>(null);
 
   const exportTargetRef = useRef<HTMLDivElement>(null);
@@ -65,13 +106,17 @@ export default function HomeClient({ initialEntityId }: Props) {
   const todayKey = useMemo(() => dateKey(todayNoon()), []);
 
   useEffect(() => {
+    const controller = new AbortController();
     setReleases([]);
+    setLoading(true);
+    setLoadError(false);
     const endpoint = USE_SERVER_DATA
       ? `${BASE_PATH}/api/v1/entity-releases/${selectedEntityId}`
       : `${BASE_PATH}/data/${selectedEntityId}-releases.json`;
-    fetch(endpoint)
-      .then((r) => r.json())
+    fetch(endpoint, { signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error("release_fetch_failed"); return r.json(); })
       .then((data: ReleaseItem[] | { releases?: ReleaseItem[] }) => {
+        if (controller.signal.aborted) return;
         const releasesList = Array.isArray(data) ? data : data.releases ?? [];
         setReleases(releasesList);
         if (pendingReleaseIdRef.current) {
@@ -80,7 +125,44 @@ export default function HomeClient({ initialEntityId }: Props) {
           pendingReleaseIdRef.current = null;
         }
       })
-      .catch(() => setReleases([]));
+      .catch(() => { if (!controller.signal.aborted) setLoadError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [selectedEntityId, retry]);
+
+  useEffect(() => {
+    if (!USE_SERVER_DATA || !selectedEntityId) {
+      setEditorialCards(FALLBACK_EDITORIAL);
+      setEditorialMatchedEntity(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetch(
+      `${BASE_PATH}/api/v1/editorial?entity=${encodeURIComponent(selectedEntityId)}&limit=4`,
+      { signal: controller.signal },
+    )
+      .then((r) => {
+        if (!r.ok) throw new Error("editorial_fetch_failed");
+        return r.json();
+      })
+      .then((data: { articles?: EditorialPromoItem[] }) => {
+        if (controller.signal.aborted) return;
+        const list = Array.isArray(data?.articles) ? data.articles : [];
+        if (list.length > 0) {
+          setEditorialCards(list);
+          setEditorialMatchedEntity(true);
+        } else {
+          setEditorialCards(FALLBACK_EDITORIAL);
+          setEditorialMatchedEntity(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setEditorialCards(FALLBACK_EDITORIAL);
+          setEditorialMatchedEntity(false);
+        }
+      });
+    return () => controller.abort();
   }, [selectedEntityId]);
 
   // Hash-based deep linking: #feed-{entityId}-{releaseId}
@@ -124,11 +206,14 @@ export default function HomeClient({ initialEntityId }: Props) {
   if (!entityMeta) return null;
 
   return (
-    <div className="min-h-screen bg-page" style={themeToCssVars(theme)}>
-      <div ref={exportTargetRef} className="mx-auto max-w-6xl px-4 pt-8 sm:px-8 md:px-12">
+    <div data-poster-mode={posterMode} className="min-h-screen bg-page" style={themeToCssVars(theme)}>
+      <div ref={exportTargetRef} className="mx-auto max-w-[1344px] px-6 pt-8 sm:px-10 sm:pt-10 lg:px-12">
+        <div className={posterMode ? "block" : "grid gap-8 lg:grid-cols-[208px_minmax(0,1fr)]"}>
+          {!posterMode && <aside data-export-exclude className="hidden lg:block"><div className="sticky top-6"><EntitySwitcher variant="sidebar" entities={entityMetas} selectedId={entityMeta.id} onChange={id => { setSelectedEntityId(id); setSelectedDate(null); router.push(`/${id}`); }} posterMode={posterMode} /></div></aside>}
+          <div className="min-w-0">
         <div
           data-export-root
-          className="space-y-10 rounded-2xl bg-page p-4 sm:p-6 md:p-8"
+          className="space-y-7 bg-page"
         >
           <Header
             entity={entityMeta}
@@ -136,48 +221,24 @@ export default function HomeClient({ initialEntityId }: Props) {
             posterMode={posterMode}
           />
 
-          {!posterMode && <ReservedAdSlot slotKey={AD_SLOT_KEYS.homeBanner} />}
-
           {!posterMode && (
             <div
               data-export-exclude
-              className="space-y-5 rounded-2xl bg-panel/40 p-4 ring-1 ring-white/5"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4"
             >
-              <EntitySwitcher
-                entities={entityMetas}
-                selectedId={entityMeta.id}
-                onChange={(id) => {
-                  setSelectedEntityId(id);
-                  setSelectedDate(null);
-                  router.push(`/${id}`);
-                }}
+              <div className="lg:hidden"><EntitySwitcher entities={entityMetas} selectedId={entityMeta.id} onChange={id => { setSelectedEntityId(id); setSelectedDate(null); router.push(`/${id}`); }} posterMode={posterMode} /></div>
+              <RangeSwitcher
+                value={selectedRange}
+                onChange={value => { setSelectedRange(value); setSelectedDate(null); }}
                 posterMode={posterMode}
               />
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex flex-wrap items-center gap-4">
-                  <RangeSwitcher
-                    value={selectedRange}
-                    onChange={(v) => {
-                      setSelectedRange(v);
-                      setSelectedDate(null);
-                    }}
-                    posterMode={posterMode}
-                  />
-                  <div className="rounded-full bg-empty-cell/50 px-3 py-1 text-xs text-secondary ring-1 ring-white/5">
-                    {t("switcher.theme")}{" "}
-                    <span className="font-medium text-accent">{entityMeta.name}</span>
-                  </div>
-                </div>
-                <PosterToolbar
-                  posterMode={posterMode}
-                  onPosterModeChange={setPosterMode}
-                  exportTargetRef={exportTargetRef}
-                />
-              </div>
+              <PosterToolbar posterMode={posterMode} onPosterModeChange={setPosterMode} exportTargetRef={exportTargetRef} />
             </div>
           )}
 
-          <SummaryStats stats={stats} compact={selectedRange === 6} />
+          <SummaryStats stats={stats} compact={selectedRange === 6} loading={loading} />
+
+          {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"><p>{t("site.load_error")}</p><button type="button" onClick={() => setRetry(v => v + 1)} className="rounded-md border border-red-300 px-4 py-2 font-medium">{t("site.retry")}</button></div>}
 
           <CalendarBoard
             months={calendarMonths}
@@ -186,11 +247,108 @@ export default function HomeClient({ initialEntityId }: Props) {
             todayKey={todayKey}
             onSelectDate={setSelectedDate}
           />
+          {!posterMode && (
+            <aside
+              data-export-exclude
+              className="rounded-xl border border-slate-200 bg-panel p-5"
+              data-guides-promo
+              data-entity-editorial={editorialMatchedEntity ? selectedEntityId : "featured"}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-serif text-2xl">
+                  {editorialMatchedEntity
+                    ? t("site.entity_analysis_title", { name: entityMeta.name })
+                    : t("site.guides_title")}
+                </h2>
+                <Link
+                  href="/guides"
+                  className="text-xs font-medium text-accent hover:underline"
+                >
+                  {t("site.guides_link")} →
+                </Link>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-secondary">
+                {t("site.guides_intro")}
+              </p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {editorialCards.map((item) => {
+                  const title =
+                    isZh && item.zh?.title ? item.zh.title : item.title;
+                  const description =
+                    isZh && item.zh?.description
+                      ? item.zh.description
+                      : item.description;
+                  const genreText = formatPromoGenre(item.genre, isZh);
+                  const cardLang = isZh && item.zh?.title ? "zh" : "en";
+                  return (
+                    <li
+                      key={item.slug}
+                      lang={cardLang}
+                      className="rounded-lg border border-slate-200/90 bg-white/80 p-3.5 transition-colors hover:border-accent/40"
+                    >
+                      {genreText && (
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">
+                          {genreText}
+                          {item.publishedAt ? ` · ${item.publishedAt}` : ""}
+                        </p>
+                      )}
+                      <Link
+                        href={`/guides/${item.slug}`}
+                        className="mt-1 block text-sm font-medium leading-snug text-primary hover:text-accent hover:underline"
+                      >
+                        {title} →
+                      </Link>
+                      {description && (
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-secondary">
+                          {description}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          )}
+          {!posterMode && <AdPlacement position="calendar-banner" />}
+          {!posterMode && <section data-export-exclude className="pb-4" aria-busy={loading}>
+            <h2 className="font-serif text-3xl text-primary">{t("site.recent")}</h2>
+            {loading ? <p role="status" className="py-8 text-sm text-secondary">{t("site.loading")}</p> : !loadError && releasesInRange.length === 0 ? <p className="py-8 text-sm text-secondary">{t("site.no_releases")}</p> : <ol className="mt-5 divide-y divide-slate-200 border-y border-slate-200">{[...releasesInRange].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map(item => {
+              const rawTake = isZh
+                ? item.editorialTakeZh?.trim() || item.editorialTake?.trim()
+                : item.editorialTake?.trim() || item.editorialTakeZh?.trim();
+              const takePreview = extractFirstTakeParagraph(rawTake);
+              const takeLang = isZh
+                ? item.editorialTakeZh?.trim()
+                  ? "zh"
+                  : "en"
+                : item.editorialTake?.trim()
+                  ? "en"
+                  : "zh";
+              return (
+                <li key={item.id} className="grid gap-2 py-4 sm:grid-cols-[120px_1fr_auto] sm:gap-6">
+                  <time dateTime={item.date} className="text-xs text-secondary sm:pt-1">{item.date}</time>
+                  <div className="min-w-0">
+                    <button type="button" data-release-row onClick={() => setSelectedDate(item.date)} className="text-left text-sm font-medium leading-relaxed text-primary hover:text-accent">{item.title}</button>
+                    {takePreview && (
+                      <p
+                        data-release-take-preview
+                        lang={takeLang}
+                        className="mt-1.5 line-clamp-2 rounded-md border-l-2 border-accent/70 bg-amber-50/60 px-2.5 py-1 text-xs leading-relaxed text-secondary"
+                      >
+                        <span className="mr-1.5 font-semibold text-accent">{t("day.releaselog_take")}:</span>
+                        <span className="text-primary/90">{takePreview}</span>
+                      </p>
+                    )}
+                  </div>
+                  {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-accent sm:pt-1">{t("site.source")} ↗</a>}
+                </li>
+              );
+            })}</ol>}
+          </section>}
         </div>
 
-        <div className="mt-10 pb-24">
-          <footer className="space-y-4 border-t border-white/5 pt-8 text-sm text-secondary/70">
-            {!posterMode && <ReservedAdSlot slotKey={AD_SLOT_KEYS.contentFooter} />}
+        <div className="mt-8 pb-12">
+          <footer className="space-y-4 border-t border-slate-200 pt-8 text-sm text-secondary">
             {entityMeta.footnote && <p>{entityMeta.footnote}</p>}
             <p>
               {entityMeta.brandLine ?? "ReleaseLog"}
@@ -215,32 +373,25 @@ export default function HomeClient({ initialEntityId }: Props) {
                   >
                     {t("footer.subscribe_label")}
                   </Link>
-                  <span className="text-secondary/80">
+                  <span className="text-secondary">
                     {t("footer.subscribe_intro")}
                   </span>
                 </p>
-                <p className="text-secondary/70">
+                <p className="text-secondary">
                   {t("footer.share_hint")}
                 </p>
-                <p>
-                  <Link
-                    href="/privacy"
-                    className="text-accent underline-offset-4 hover:underline"
-                  >
-                    {t("nav.privacy")}
-                  </Link>
-                </p>
-                <p>
+                <p className="text-secondary/80">
                   <a
-                    href={`${BASE_PATH}/skill.md`}
+                    href="/skill.md"
                     className="text-accent underline-offset-4 hover:underline"
                   >
                     {t("footer.for_agents")}
                   </a>
-                  {" · "}
+                  <span>{" · "}</span>
                   <a
                     href="https://theagentnative.com"
                     className="text-accent underline-offset-4 hover:underline"
+                    target="_blank"
                     rel="noreferrer"
                   >
                     {t("footer.agent_native_index")}
@@ -249,6 +400,8 @@ export default function HomeClient({ initialEntityId }: Props) {
               </div>
             )}
           </footer>
+        </div>
+          </div>
         </div>
       </div>
 

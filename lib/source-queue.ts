@@ -3,6 +3,19 @@ import { XMLParser } from "fast-xml-parser";
 import { entities } from "@/data";
 import { ensureDb } from "@/lib/db";
 import { sha256 } from "@/lib/security";
+import {
+  datedSectionPattern,
+  discoverXmlSitemapEntries,
+  enrichFeedEntryTitle,
+  extractDatedReleaseSections,
+  extractFeedBody,
+  extractXmlText,
+  inferPublishedAtFromResult,
+  normalizeOptionalDate,
+  normalizePageFingerprintText,
+  normalizeWhitespace,
+  stripHtml,
+} from "@/lib/source-parsers";
 import { syncReleaseSources, type ReleaseSourceRecord, type ReleaseSourceType } from "@/lib/source-registry";
 
 type SourceRow = {
@@ -62,32 +75,6 @@ const xmlParser = new XMLParser({
   trimValues: true,
 });
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function normalizeWhitespace(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function normalizePageFingerprintText(value: string): string {
-  return normalizeWhitespace(value)
-    .replace(/\bUpdated:?\s+(?:just now|\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago)\b/gi, "Updated")
-    .replace(/\bLast updated:?\s+(?:just now|\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago)\b/gi, "Last updated")
-    .replace(/\bUpdated\s+\d+\s+(?:minute|minutes|hour|hours|day|days)\s+ago\b/gi, "Updated")
-    .replace(/\b\d+\s+(?:minute|minutes|hour|hours)\s+ago\b/gi, "")
-    .replace(/\bToday at \d{1,2}:\d{2}(?:\s?[AP]M)?\b/gi, "Today")
-    .replace(/\bYesterday at \d{1,2}:\d{2}(?:\s?[AP]M)?\b/gi, "Yesterday")
-    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:AM|PM)?\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function normalizeReleaseTitle(value: string): string {
   return normalizeWhitespace(value)
     .replace(datedSectionPattern, " ")
@@ -103,65 +90,28 @@ function titleLooksSame(candidateTitle: string, releaseTitle: string): boolean {
   return candidate === release || candidate.includes(release) || release.includes(candidate);
 }
 
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
-const datedSectionPattern = new RegExp(`\\b(${monthNames.join("|")})\\s+(\\d{1,2}),\\s+(\\d{4})\\b`, "g");
-
-function monthNumber(month: string): string {
-  const index = monthNames.findIndex((entry) => entry.toLowerCase() === month.toLowerCase());
-  return String(Math.max(0, index) + 1).padStart(2, "0");
-}
-
-function dateFromMatch(match: RegExpExecArray | RegExpMatchArray): string {
-  return `${match[3]}-${monthNumber(match[1] ?? "")}-${String(match[2] ?? "").padStart(2, "0")}`;
-}
-
-function titleFromDatedSection(dateText: string, sectionText: string): string {
-  const withoutDate = normalizeWhitespace(sectionText.slice(dateText.length));
-  const words = withoutDate.split(" ").filter(Boolean);
-  const titleWords = words.slice(0, 14);
-  return normalizeWhitespace(`${dateText} — ${titleWords.join(" ")}`) || dateText;
-}
-
 function eventsFromDatedReleaseSections(source: ReleaseSourceRecord, result: FetchResult, text: string): CollectorEvent[] {
-  const normalized = normalizePageFingerprintText(text);
-  const matches = [...normalized.matchAll(datedSectionPattern)];
-  if (matches.length === 0) return [];
-
   const maxSections = Math.max(1, Math.min(20, getConfigNumber(source.config, "sectionLimit", 8)));
-  return matches.slice(0, maxSections).map((match, index) => {
-    const next = matches[index + 1];
-    const section = normalizeWhitespace(normalized.slice(match.index ?? 0, next?.index ?? normalized.length)).slice(0, 2400);
-    const dateText = match[0] ?? "";
-    const publishedDate = dateFromMatch(match);
-    const title = titleFromDatedSection(dateText, section);
-    const fingerprintSource = `${source.id}\n${publishedDate}\n${result.finalUrl}\n${section.slice(0, 1200)}`;
+  const sectionFormat = getConfigString(source.config, "sectionFormat");
+  const sections = extractDatedReleaseSections(result.body, text, { maxSections, sectionFormat });
+  if (sections.length === 0) return [];
+
+  return sections.map((entry) => {
+    const fingerprintSource = `${source.id}\n${entry.publishedDate}\n${result.finalUrl}\n${entry.body.slice(0, 1200)}`;
     return {
       eventType: "release_note_section",
-      title,
-      body: section,
+      title: entry.title,
+      body: entry.body,
       sourceUrl: result.finalUrl,
-      publishedAt: `${publishedDate}T00:00:00.000Z`,
+      publishedAt: `${entry.publishedDate}T00:00:00.000Z`,
       fingerprint: sha256(fingerprintSource),
       confidence: 0.78,
       raw: {
         extractor: "dated_release_sections",
         sourceExtractor: source.type,
+        sectionFormat: sectionFormat ?? "default",
         contentType: result.contentType,
-        sectionDate: publishedDate,
+        sectionDate: entry.publishedDate,
       },
     };
   });
@@ -198,45 +148,108 @@ function getLink(value: unknown): string | null {
   return String(record.href ?? record.url ?? "").trim() || null;
 }
 
-async function fetchText(url: string, source: ReleaseSourceRecord): Promise<FetchResult> {
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+const GOOGLEBOT_USER_AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+const BOT_USER_AGENT = "ReleaseLogBot/2.0 (+https://releaselog.site)";
+const FETCH_USER_AGENTS = [BROWSER_USER_AGENT, GOOGLEBOT_USER_AGENT, BOT_USER_AGENT];
+
+function fetchHeaders(url: string, userAgent: string): Record<string, string> {
   const headers: Record<string, string> = {
-    "User-Agent": "ReleaseLogBot/2.0 (+https://releaselog.site)",
-    Accept: "text/html,application/xml,text/xml,application/rss+xml,application/atom+xml,application/json;q=0.9,*/*;q=0.8",
+    "User-Agent": userAgent,
+    Accept: "text/html,application/xhtml+xml,application/xml,text/xml,application/rss+xml,application/atom+xml,application/json;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
   };
+  if (userAgent === BROWSER_USER_AGENT) {
+    headers["Upgrade-Insecure-Requests"] = "1";
+    headers["Sec-Fetch-Dest"] = "document";
+    headers["Sec-Fetch-Mode"] = "navigate";
+    headers["Sec-Fetch-Site"] = "none";
+    headers["sec-ch-ua"] = '"Chromium";v="128", "Not;A=Brand";v="24", "Google Chrome";v="128"';
+    headers["sec-ch-ua-mobile"] = "?0";
+    headers["sec-ch-ua-platform"] = '"Windows"';
+    try {
+      headers.Referer = new URL(url).origin + "/";
+    } catch {
+      // Keep the request even if the candidate URL is not absolute.
+    }
+  }
   const githubToken = process.env.GITHUB_TOKEN?.trim();
   if (githubToken && url.includes("api.github.com")) {
     headers.Authorization = `Bearer ${githubToken}`;
   }
+  const jinaToken = process.env.JINA_API_KEY?.trim();
+  if (jinaToken && url.includes("r.jina.ai")) {
+    headers.Authorization = `Bearer ${jinaToken}`;
+    headers["X-Respond-With"] = "markdown";
+  }
+  return headers;
+}
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      headers,
-      cache: "no-store",
-      redirect: "follow",
-      signal: AbortSignal.timeout(getFetchTimeoutMs(source)),
-    });
-  } catch (error) {
-    const message = error instanceof Error && error.name === "TimeoutError" ? "fetch_timeout" : "fetch_network_error";
-    const wrapped = new FetchSourceError(message);
-    wrapped.metadata = {
-      url,
-      message: error instanceof Error ? error.message : String(error),
+function getConfigStringArray(config: Record<string, unknown>, key: string): string[] {
+  const value = config[key];
+  if (Array.isArray(value)) {
+    return value.filter((entry): entry is string => typeof entry === "string" && Boolean(entry.trim())).map((entry) => entry.trim());
+  }
+  return typeof value === "string" && value.trim() ? [value.trim()] : [];
+}
+
+function rewriteFetchUrls(url: string): string[] {
+  const match = url.match(/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([^/?#]+)\/status\/(\d+)/i);
+  if (!match) return [];
+  return [`https://api.fxtwitter.com/${match[1]}/status/${match[2]}`];
+}
+
+function candidateFetchUrls(source: ReleaseSourceRecord, url: string): string[] {
+  return [...new Set([url, ...rewriteFetchUrls(url), ...getConfigStringArray(source.config, "alternateUrls")])];
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 401 || status === 403 || status === 408 || status === 429 || status === 503;
+}
+
+async function fetchText(url: string, source: ReleaseSourceRecord): Promise<FetchResult> {
+  let lastError: FetchSourceError | null = null;
+  for (const userAgent of FETCH_USER_AGENTS) {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: fetchHeaders(url, userAgent),
+        cache: "no-store",
+        redirect: "follow",
+        signal: AbortSignal.timeout(getFetchTimeoutMs(source)),
+      });
+    } catch (error) {
+      const message = error instanceof Error && error.name === "TimeoutError" ? "fetch_timeout" : "fetch_network_error";
+      const wrapped = new FetchSourceError(message);
+      wrapped.metadata = {
+        url,
+        message: error instanceof Error ? error.message : String(error),
+        userAgent,
+      };
+      lastError = wrapped;
+      continue;
+    }
+    const result: FetchResult = {
+      statusCode: response.status,
+      contentType: response.headers.get("content-type") ?? "",
+      body: await response.text(),
+      finalUrl: response.url || url,
     };
-    throw wrapped;
+    if (response.ok && !isBlockedFetchResult(result)) {
+      return result;
+    }
+    const error = new FetchSourceError(response.ok ? "fetch_blocked" : `fetch_failed:${response.status}`);
+    error.statusCode = response.ok ? 403 : response.status;
+    error.metadata = { finalUrl: response.url, userAgent, blocked: response.ok };
+    lastError = error;
+    if (!response.ok && !isRetryableStatus(response.status)) {
+      throw error;
+    }
   }
-  if (!response.ok) {
-    const error = new FetchSourceError(`fetch_failed:${response.status}`);
-    error.statusCode = response.status;
-    error.metadata = { finalUrl: response.url };
-    throw error;
-  }
-  return {
-    statusCode: response.status,
-    contentType: response.headers.get("content-type") ?? "",
-    body: await response.text(),
-    finalUrl: response.url || source.url,
-  };
+  throw lastError ?? new FetchSourceError("fetch_failed");
 }
 
 async function fetchBrowserText(source: ReleaseSourceRecord): Promise<FetchResult> {
@@ -266,50 +279,94 @@ async function fetchBrowserText(source: ReleaseSourceRecord): Promise<FetchResul
 function isBlockedFetchResult(result: FetchResult): boolean {
   const text = stripHtml(result.body).toLowerCase();
   return (
-    (text.includes("cloudflare") && text.includes("you have been blocked")) ||
+    (text.includes("cloudflare") && (text.includes("you have been blocked") || text.includes("just a moment"))) ||
     (text.includes("attention required") && text.includes("please enable cookies")) ||
+    (text.includes("checking your browser") && text.includes("cloudflare")) ||
+    text.includes("enable javascript and cookies") ||
     text.includes("access denied")
   );
 }
 
-function readerFallbackUrl(url: string, source: ReleaseSourceRecord): string {
+function readerFallbackUrls(url: string, source: ReleaseSourceRecord): string[] {
   const template = getConfigString(source.config, "readerUrlTemplate");
-  if (template) return template.replace(/\{url\}/g, encodeURI(url));
-  return `https://r.jina.ai/${url}`;
+  const urls = [
+    template ? template.replace(/\{url\}/g, encodeURI(url)) : `https://r.jina.ai/${url}`,
+    `https://web.archive.org/web/2id_/${url}`,
+  ];
+  return [...new Set(urls)];
 }
 
 async function fetchReaderText(url: string, source: ReleaseSourceRecord): Promise<FetchResult> {
-  const readerUrl = readerFallbackUrl(url, source);
-  const result = await fetchText(readerUrl, { ...source, url: readerUrl });
-  return {
-    ...result,
-    finalUrl: url,
-    contentType: `${result.contentType || "text/plain"}; reader-fallback`,
-  };
+  const errors: unknown[] = [];
+  for (const readerUrl of readerFallbackUrls(url, source)) {
+    try {
+      const result = await fetchText(readerUrl, { ...source, url: readerUrl });
+      if (isBlockedFetchResult(result)) continue;
+      return {
+        ...result,
+        finalUrl: url,
+        contentType: `${result.contentType || "text/plain"}; reader-fallback`,
+      };
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  throw errors[errors.length - 1] ?? new FetchSourceError("reader_fetch_failed");
+}
+
+async function fetchDirectOrBrowser(source: ReleaseSourceRecord, url: string): Promise<FetchResult> {
+  if (source.type === "browser_page") {
+    return fetchBrowserText({ ...source, url });
+  }
+  return fetchText(url, { ...source, url });
+}
+
+async function fetchSingleUrlWithFallback(source: ReleaseSourceRecord, url: string): Promise<FetchResult> {
+  const sourceForUrl: ReleaseSourceRecord = { ...source, url };
+  const errors: unknown[] = [];
+  if (source.config.readerOnly === true) {
+    try {
+      return await fetchReaderText(url, sourceForUrl);
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  try {
+    const result = await fetchDirectOrBrowser(sourceForUrl, url);
+    if (isBlockedFetchResult(result) && source.config.readerFallback !== false) {
+      return fetchReaderText(url, sourceForUrl);
+    }
+    return result;
+  } catch (error) {
+    errors.push(error);
+    if (source.type !== "browser_page" && source.config.browserFallback !== false) {
+      try {
+        return await fetchBrowserText(sourceForUrl);
+      } catch (browserError) {
+        errors.push(browserError);
+      }
+    }
+    if (source.config.readerFallback !== false) {
+      try {
+        return await fetchReaderText(url, sourceForUrl);
+      } catch (readerError) {
+        errors.push(readerError);
+      }
+    }
+    throw errors[errors.length - 1];
+  }
 }
 
 async function fetchPageWithFallback(source: ReleaseSourceRecord, url = source.url): Promise<FetchResult> {
-  const sourceForUrl: ReleaseSourceRecord = { ...source, url };
-  if (source.config.readerOnly === true) {
-    return fetchReaderText(url, sourceForUrl);
-  }
-  let result: FetchResult;
-  try {
-    result = source.type === "browser_page" ? await fetchBrowserText(sourceForUrl) : await fetchText(url, sourceForUrl);
-  } catch (error) {
-    if (source.config.browserFallback === true) {
-      result = await fetchBrowserText(sourceForUrl);
-    } else if (source.config.readerFallback === true) {
-      return fetchReaderText(url, sourceForUrl);
-    } else {
-      throw error;
+  const errors: unknown[] = [];
+  for (const candidate of candidateFetchUrls(source, url)) {
+    try {
+      return await fetchSingleUrlWithFallback(source, candidate);
+    } catch (error) {
+      errors.push(error);
     }
   }
-
-  if (source.config.readerFallback === true && isBlockedFetchResult(result)) {
-    return fetchReaderText(url, sourceForUrl);
-  }
-  return result;
+  throw errors[errors.length - 1] ?? new FetchSourceError("fetch_failed");
 }
 
 function eventsFromFeed(source: ReleaseSourceRecord, result: FetchResult): CollectorEvent[] {
@@ -326,10 +383,11 @@ function eventsFromFeed(source: ReleaseSourceRecord, result: FetchResult): Colle
     .filter((entry): entry is Record<string, unknown> => Boolean(entry))
     .slice(0, limit)
     .map((entry) => {
-      const title = String(entry.title ?? "Feed updated").trim();
-      const publishedAt = String(entry.updated ?? entry.published ?? entry.pubDate ?? "").trim() || null;
+      const rawTitle = extractXmlText(entry.title) || "Feed updated";
+      const publishedAt = extractXmlText(entry.updated ?? entry.published ?? entry.pubDate) || null;
       const sourceUrl = getLink(entry.link) ?? getLink(entry.id) ?? getLink(entry.guid) ?? source.url;
-      const body = String(entry.summary ?? entry.description ?? entry.content ?? "").slice(0, 2400);
+      const body = extractFeedBody(entry);
+      const title = enrichFeedEntryTitle(rawTitle, body);
       const fingerprintSource = `${title}\n${publishedAt ?? ""}\n${sourceUrl}\n${body}`.trim();
       return {
         eventType: "feed_entry",
@@ -408,7 +466,7 @@ function eventsFromSitemap(source: ReleaseSourceRecord, result: FetchResult): Co
 }
 
 function firstHtmlText(html: string, tagName: string): string | null {
-  const match = html.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
+  const match = html.match(new RegExp(`<${tagName}(?:[^>"']|"[^"]*"|'[^']*')*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
   return match?.[1] ? stripHtml(match[1]) : null;
 }
 
@@ -423,26 +481,7 @@ function titleFromPage(source: ReleaseSourceRecord, result: FetchResult): string
   return titleMatch?.[1]?.trim() || `${source.label} updated`;
 }
 
-function normalizeOptionalDate(value: string | null): string | null {
-  if (!value) return null;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
-}
-
-function inferPublishedAtFromText(text: string): string | null {
-  const readerPublishedAt = (
-    text.match(/Published Time:\s*([0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9:.+-]+Z?)?)/i)?.[1] ??
-    text.match(/^Published Time:\s*(.+)$/im)?.[1]
-  )?.trim();
-  const normalizedReaderPublishedAt = normalizeOptionalDate(readerPublishedAt ?? null);
-  if (normalizedReaderPublishedAt) return normalizedReaderPublishedAt;
-  const normalized = normalizePageFingerprintText(text);
-  const match = [...normalized.matchAll(datedSectionPattern)][0];
-  if (!match) return null;
-  return `${dateFromMatch(match)}T00:00:00.000Z`;
-}
-
-function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult): CollectorEvent[] {
+function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult, fallbackPublishedAt: string | null = null): CollectorEvent[] {
   const text = stripHtml(result.body);
   if (source.config.extractDatedSections === true) {
     const sectionEvents = eventsFromDatedReleaseSections(source, result, text);
@@ -455,7 +494,10 @@ function eventsFromPage(source: ReleaseSourceRecord, result: FetchResult): Colle
   }
   const configuredPublishedAt = normalizeOptionalDate(getConfigString(source.config, "publishedAt"));
   const inferredPublishedAt = getConfigBoolean(source.config, "inferPublishedAt")
-    ? inferPublishedAtFromText(text)
+    ? inferPublishedAtFromResult(result, text, {
+        preferStructuredDate: getConfigBoolean(source.config, "preferStructuredDate"),
+        fallbackPublishedAt,
+      })
     : null;
   const publishedAt = configuredPublishedAt ?? inferredPublishedAt;
   const configuredEventType = getConfigString(source.config, "eventType");
@@ -502,57 +544,30 @@ function linkMatchesSourceConfig(source: ReleaseSourceRecord, url: string): bool
   }
 }
 
-function arrayFromXmlValue(value: unknown): unknown[] {
-  if (Array.isArray(value)) return value;
-  return value === undefined || value === null ? [] : [value];
-}
+type DiscoveredLink = {
+  url: string;
+  lastmod: string | null;
+};
 
-function stringFromXmlValue(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  const record = asRecord(value);
-  if (!record) return "";
-  return String(record["#text"] ?? "").trim();
-}
-
-function discoverXmlSitemapLinks(source: ReleaseSourceRecord, body: string): string[] {
-  if (!body.includes("<urlset") || !body.includes("<url")) return [];
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = xmlParser.parse(body) as Record<string, unknown>;
-  } catch {
-    return [];
-  }
-  const urlset = asRecord(parsed.urlset);
-  if (!urlset) return [];
-
-  const entries: Array<{ url: string; lastmod: string }> = [];
-  for (const rawEntry of arrayFromXmlValue(urlset.url)) {
-    const entry = asRecord(rawEntry);
-    if (!entry) continue;
-    const url = stringFromXmlValue(entry.loc);
-    if (!url) continue;
-    if (!linkMatchesSourceConfig(source, url)) continue;
-    const lastmod = stringFromXmlValue(entry.lastmod);
-    entries.push({ url, lastmod });
-  }
-
-  return entries
-    .sort((a, b) => b.lastmod.localeCompare(a.lastmod))
-    .map((entry) => entry.url);
-}
-
-function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): string[] {
-  const links = new Set<string>();
-  for (const url of discoverXmlSitemapLinks(source, result.body)) {
-    links.add(url);
+function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): DiscoveredLink[] {
+  const links = new Map<string, string | null>();
+  const sitemapEntries = discoverXmlSitemapEntries(
+    result.body,
+    (url) => linkMatchesSourceConfig(source, url),
+    { sortByUrlDesc: getConfigBoolean(source.config, "sortByUrlDesc") },
+  );
+  for (const entry of sitemapEntries) {
+    if (!links.has(entry.url)) {
+      links.set(entry.url, entry.lastmod || null);
+    }
   }
   const hrefPattern = /href=["']([^"'#]+)["']/gi;
   let match: RegExpExecArray | null;
   while ((match = hrefPattern.exec(result.body))) {
     try {
       const url = new URL(match[1]!, result.finalUrl).toString();
-      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url)) {
-        links.add(url);
+      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url) && !links.has(url)) {
+        links.set(url, null);
       }
     } catch {
       // Ignore malformed hrefs; source pages frequently contain framework internals.
@@ -562,21 +577,21 @@ function discoverPageLinks(source: ReleaseSourceRecord, result: FetchResult): st
   while ((match = markdownLinkPattern.exec(result.body))) {
     try {
       const url = new URL(match[1]!, result.finalUrl).toString();
-      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url)) {
-        links.add(url);
+      if (url !== result.finalUrl && linkMatchesSourceConfig(source, url) && !links.has(url)) {
+        links.set(url, null);
       }
     } catch {
       // Ignore malformed markdown links from reader fallbacks.
     }
   }
   const limit = Math.max(1, Math.min(20, getConfigNumber(source.config, "linkLimit", 8)));
-  return [...links].slice(0, limit);
+  return [...links.entries()].slice(0, limit).map(([url, lastmod]) => ({ url, lastmod }));
 }
 
 async function eventsFromDiscoveredPages(source: ReleaseSourceRecord, result: FetchResult): Promise<CollectorEvent[]> {
   const links = discoverPageLinks(source, result);
   const events: CollectorEvent[] = [];
-  for (const url of links) {
+  for (const { url, lastmod } of links) {
     try {
       const childSource: ReleaseSourceRecord = {
         ...source,
@@ -588,13 +603,14 @@ async function eventsFromDiscoveredPages(source: ReleaseSourceRecord, result: Fe
         },
       };
       const childResult = await fetchPageWithFallback(childSource, url);
-      const [event] = eventsFromPage(childSource, childResult);
+      const [event] = eventsFromPage(childSource, childResult, lastmod);
       if (event) {
         events.push({
           ...event,
           raw: {
             ...event.raw,
             discoveredFrom: result.finalUrl,
+            ...(lastmod ? { sitemapLastmod: lastmod } : {}),
           },
         });
       }
@@ -854,6 +870,7 @@ async function processFetchJob(workerId: string, job: JobRow): Promise<{ created
     const aggregateFingerprint = sha256(result.events.map((event) => event.fingerprint).join("\n"));
     let created = 0;
     let unchanged = 0;
+    let skippedCandidates = 0;
     let lastCandidateId: string | null = null;
 
     for (const event of result.events) {
@@ -892,6 +909,10 @@ async function processFetchJob(workerId: string, job: JobRow): Promise<{ created
         unchanged += 1;
         continue;
       }
+      if (getConfigBoolean(source.config, "createCandidate", true) === false) {
+        skippedCandidates += 1;
+        continue;
+      }
       const candidateId = await createCandidateForEvent(source, event, inserted[0].id);
       if (candidateId) {
         lastCandidateId = candidateId;
@@ -916,7 +937,7 @@ async function processFetchJob(workerId: string, job: JobRow): Promise<{ created
           finished_at = now(),
           status_code = ${result.statusCode},
           fingerprint = ${aggregateFingerprint || null},
-          metadata = ${sql.json({ ...result.metadata, eventCount: result.events.length, created, unchanged } as never)}
+          metadata = ${sql.json({ ...result.metadata, eventCount: result.events.length, created, unchanged, skippedCandidates } as never)}
       where id = ${runId}
     `;
     await sql`

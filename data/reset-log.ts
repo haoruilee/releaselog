@@ -16,6 +16,7 @@ export const RESET_AGENT_SLUGS: ResetAgent[] = ["claude-code", "codex"];
 
 export type ResetEventType =
   | "policy_change" // a new quota / rate-limit policy was introduced or changed
+  | "banked_reset" // a redeemable credit, not an automatic global reset
   | "manual_reset" // a one-time vendor-granted reset of existing quotas
   | "limit_increase" // limits were raised
   | "limit_decrease" // limits were lowered
@@ -51,6 +52,7 @@ export interface ResetEvent {
   source: ResetSource;
   /** Additional corroborating links (staff posts, follow-ups, related help-center pages). */
   secondarySources?: ResetSource[];
+  verification?: "source-linked" | "official-record";
 }
 
 export const AGENT_LABELS: Record<ResetAgent, string> = {
@@ -66,6 +68,7 @@ export const AGENT_VENDORS: Record<ResetAgent, string> = {
 export const RESET_EVENT_TYPE_LABELS: Record<ResetEventType, string> = {
   policy_change: "Policy change",
   manual_reset: "Manual reset",
+  banked_reset: "Banked reset credit",
   limit_increase: "Limit increase",
   limit_decrease: "Limit decrease",
   schedule_change: "Schedule change",
@@ -90,14 +93,14 @@ export interface AgentAccent {
 
 export const AGENT_ACCENT: Record<ResetAgent, AgentAccent> = {
   "claude-code": {
-    bg: "#c2410c",
-    text: "#fef3e2",
-    badge: "#ea580c",
+    bg: "#eaf5ee",
+    text: "#205b3d",
+    badge: "#205b3d",
   },
   codex: {
-    bg: "#f5f5f5",
-    text: "#0c0a09",
-    badge: "#ffffff",
+    bg: "#fff0e6",
+    text: "#9a3412",
+    badge: "#9a3412",
   },
 };
 
@@ -253,6 +256,32 @@ export const RESET_EVENTS: ResetEvent[] = [
   },
 
   // ─────────────────────────────────────── Claude Code ─────────────────────────────────────────
+  {
+    id: "cc-2026-05-15-5h-weekly-reset",
+    slug: "claude-code-5-hour-weekly-rate-limits-reset-2026-05-15",
+    date: "2026-05-15",
+    agent: "claude-code",
+    plans: ["Claude Code subscribers"],
+    type: "manual_reset",
+    title: "Claude Code 5-hour and weekly rate limits reset",
+    summary:
+      "@ClaudeDevs announced that Claude Code had reset everyone's 5-hour and weekly rate limits. This is recorded as a one-time manual reset, not a permanent rate-limit policy change.",
+    details: [
+      "Announcement posted at 18:00 UTC on May 15, 2026.",
+      "Scope stated by the official Claude developer account: everyone's 5-hour and weekly rate limits.",
+      "No durable quota increase, billing change, or new reset schedule was announced in the post.",
+    ],
+    source: {
+      label: "@ClaudeDevs on X (May 15, 2026)",
+      url: "https://x.com/claudedevs/status/2055347539923308703",
+    },
+    secondarySources: [
+      {
+        label: "X post mirror via FxTwitter",
+        url: "https://api.fxtwitter.com/claudedevs/status/2055347539923308703",
+      },
+    ],
+  },
   {
     id: "cc-2026-04-07-max-plan-weekly-resets",
     slug: "claude-code-max-plan-weekly-resets-2026-04-07",

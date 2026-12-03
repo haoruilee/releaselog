@@ -1,3 +1,7 @@
+import publisherConfig from "@/publisher-config.json";
+import { AdvertisingProvider, SiteSponsorFooter } from "@/components/Advertising";
+import { getAdvertisingConfig } from "@/lib/advertising";
+import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import type { Metadata } from "next";
 import { Instrument_Serif, DM_Sans } from "next/font/google";
 import Script from "next/script";
@@ -27,35 +31,24 @@ const sans = DM_Sans({
   display: "swap",
 });
 
-const TITLE = "ReleaseLog — Verified AI Release Intelligence for Agents";
 const DESCRIPTION =
-  "Verified AI release intelligence for AI agents: structured changelogs with what changed, importance, entity, and kind from Anthropic, Claude, OpenAI, and other labs, plus a human shipping calendar.";
+  "Verified AI release intelligence for agents: structured changelogs and Atom feeds you can poll, plus a human shipping calendar for Anthropic, Claude, OpenAI, and more.";
 
 export const metadata: Metadata = {
   metadataBase: metadataBaseUrl(),
-  title: { default: TITLE, template: "%s · ReleaseLog" },
+  title: { default: "ReleaseLog — AI release intelligence for agents", template: "%s · ReleaseLog" },
   description: DESCRIPTION,
-  keywords: [
-    "release log",
-    "AI releases",
-    "AI agents",
-    "structured changelog",
-    "Anthropic",
-    "Claude",
-    "OpenAI",
-    "changelog",
-    "shipping calendar",
-  ],
+  keywords: ["release log", "AI releases", "Anthropic", "Claude", "OpenAI", "changelog", "shipping calendar"],
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   openGraph: {
     type: "website",
     siteName: "ReleaseLog",
-    title: TITLE,
+    title: "ReleaseLog — AI release intelligence for agents",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary",
-    title: TITLE,
+    title: "ReleaseLog — AI release intelligence for agents",
     description: DESCRIPTION,
   },
   alternates: {
@@ -66,6 +59,7 @@ export const metadata: Metadata = {
 };
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
+const adsenseClient = publisherConfig.adsense.clientId;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -73,10 +67,7 @@ const jsonLd = {
   name: "ReleaseLog",
   description: DESCRIPTION,
   url: getSiteUrl(),
-  audience: {
-    "@type": "Audience",
-    audienceType: "AI agents",
-  },
+  audience: { "@type": "Audience", audienceType: "AI agents" },
 };
 
 export default async function RootLayout({
@@ -89,14 +80,27 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${serif.variable} ${sans.variable}`}>
       <head>
+        <meta name="google-adsense-account" content={adsenseClient} />
+        <script
+          id="releaselog-adsense-sdk"
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+          crossOrigin="anonymous"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+
       </head>
       <body className="min-h-screen font-sans antialiased">
         <I18nProvider locale={locale} messages={messages}>
-          {children}
+          <AdvertisingProvider config={getAdvertisingConfig()}>
+            <SiteHeader />
+            <div id="main-content" tabIndex={-1} className="site-content outline-none">{children}</div>
+            <SiteSponsorFooter />
+            <SiteFooter />
+          </AdvertisingProvider>
         </I18nProvider>
         {gaId && (
           <>

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { entities } from "@/data";
 import configuredRegistry from "@/data/source-registry.json";
 import { ensureDb } from "@/lib/db";
@@ -41,7 +43,7 @@ function inferSourceType(url: string): ReleaseSourceType {
 }
 
 function defaultPollIntervalSeconds(type: ReleaseSourceType): number {
-  if (type === "feed" || type === "github_releases") return 60;
+  if (type === "feed" || type === "github_releases") return 300;
   if (type === "sitemap") return 300;
   if (type === "browser_page") return 600;
   return 300;
@@ -68,6 +70,19 @@ function normalizeSource(source: RegisteredReleaseSource): ReleaseSourceRecord {
   };
 }
 
+function loadConfiguredRegistry(): SourceRegistryFile {
+  const registryPath = process.env.SOURCE_REGISTRY_PATH?.trim() || path.join(process.cwd(), "data", "source-registry.json");
+  try {
+    const parsed = JSON.parse(readFileSync(registryPath, "utf8")) as SourceRegistryFile;
+    if (parsed && Array.isArray(parsed.sources)) {
+      return parsed;
+    }
+  } catch {
+    // Fall back to the build-time bundled registry when the disk file is unavailable.
+  }
+  return configuredRegistry as SourceRegistryFile;
+}
+
 export function getSourceRegistry(): ReleaseSourceRecord[] {
   const byId = new Map<string, ReleaseSourceRecord>();
 
@@ -86,7 +101,7 @@ export function getSourceRegistry(): ReleaseSourceRecord[] {
     );
   }
 
-  const configured = configuredRegistry as SourceRegistryFile;
+  const configured = loadConfiguredRegistry();
   for (const source of configured.sources ?? []) {
     byId.set(source.id, normalizeSource(source));
   }
@@ -137,6 +152,26 @@ export async function syncReleaseSources(): Promise<{ synced: number }> {
           priority = excluded.priority,
           config = excluded.config,
           updated_at = now()
+      where coalesce((release_sources.config->>'dbOverride')::boolean, false) = false
+        and (
+          release_sources.entity_id,
+          release_sources.source_type,
+          release_sources.label,
+          release_sources.url,
+          release_sources.enabled,
+          release_sources.poll_interval_seconds,
+          release_sources.priority,
+          release_sources.config
+        ) is distinct from (
+          excluded.entity_id,
+          excluded.source_type,
+          excluded.label,
+          excluded.url,
+          excluded.enabled,
+          excluded.poll_interval_seconds,
+          excluded.priority,
+          excluded.config
+        )
     `;
   }
 
